@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+frontend/node_modules/
+frontend/dist/
+local_data/
+local_data_runtime/

@@ -1,0 +1,143 @@
+.master-shell .config-modal { background: var(--ms-overlay) !important; }
+.config-modal .config-modal-card {
+  --config-padding: 26px;
+  max-width: 720px;
+  min-height: 0;
+  max-height: calc(100dvh - 40px);
+  border-radius: 16px !important;
+}
+.config-modal .config-modal-header {
+  padding: 22px var(--config-padding) 10px;
+  border-bottom: 0;
+}
+.config-modal-title, .config-modal-tab, .config-modal-close, .config-reset,
+.config-key-label, .config-key-label span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.config-modal .config-modal-title { font-size: 20px; letter-spacing: -.025em !important; }
+.config-modal-title svg { color: var(--ms-text-muted); }
+.config-modal-subtitle { line-height: 1.6; }
+.config-modal .config-modal-close {
+  align-self: start;
+  justify-content: center;
+  flex: none;
+  border: none;
+  background: var(--ms-surface-muted);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+}
+.config-modal-close:hover { background: var(--ms-surface-inset); }
+.config-modal .config-modal-tabs {
+  padding: 0 var(--config-padding) !important;
+  gap: 26px;
+  flex: none;
+}
+.config-modal .config-modal-tab {
+  padding: 0 !important;
+  height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ms-text-muted) !important;
+  border: none !important;
+  border-radius: 0;
+}
+.config-modal-tab:first-child svg { color: #4784e1; }
+.config-modal-tab:nth-child(2) svg { color: #9565da; }
+.config-modal-tab:last-child svg { color: #119477; }
+.config-modal .config-modal-tab.is-active, .config-modal .config-modal-tab:hover {
+  color: var(--ms-text) !important;
+  background: transparent !important;
+}
+.config-modal .config-modal-tab.is-active {
+  box-shadow: inset 0 -3px var(--ms-yellow);
+  font-weight: 650;
+}
+.config-modal .config-modal-body {
+  gap: 16px;
+  padding: 22px var(--config-padding) 24px;
+  overscroll-behavior: contain;
+}
+.config-modal-body h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+.config-modal-body h3:not(:first-of-type) {
+  border-top: 1px solid var(--ms-border);
+  margin-top: 4px;
+  padding-top: 18px;
+}
+.config-modal-body > * { flex: none; }
+.config-modal-body label { min-width: 0; font-weight: 500; }
+.config-field-row { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.config-modal-body :is(input:not([type="checkbox"]), select, textarea) {
+  padding: 9px 12px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  border-radius: 9px !important;
+  background: var(--ms-bg-soft) !important;
+}
+.config-modal-body :is(input, select, textarea):focus { background: #fff !important; }
+.config-modal-body :is(input, select, textarea):disabled { opacity: .65; }
+.config-modal-body textarea { min-height: 74px; resize: vertical; }
+.config-modal-body input[type="checkbox"] { flex: none; margin: 0; accent-color: var(--ms-accent); }
+.config-key-label span {
+  color: var(--ms-success-strong);
+  background: var(--ms-success-soft);
+  font-size: 11px;
+  border-radius: 5px;
+  padding: 2px 6px;
+  gap: 3px;
+}
+.config-hint {
+  color: var(--ms-text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+}
+.config-modal-body label + .config-hint { margin-top: -10px; }
+.config-hint code { background: var(--ms-surface-muted); padding: 2px 4px; border-radius: 4px; }
+.config-modal-body [role="alert"] {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  color: var(--ms-danger-strong) !important;
+  background: var(--ms-danger-soft) !important;
+  overflow-wrap: anywhere;
+}
+.config-modal .config-modal-footer {
+  padding: 16px var(--config-padding);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.config-status { overflow-wrap: anywhere; max-height: 14dvh; overflow: auto; }
+.config-status:empty { display: none; }
+.config-modal .config-actions { flex-wrap: nowrap; gap: 10px; }
+.config-modal .config-actions button { flex: none; width: auto !important; }
+.config-reset { background: transparent; color: var(--ms-text-muted); border: none; padding: 0; margin-right: auto; font-size: 13px; }
+.config-reset:disabled { opacity: .6; }
+.config-reset:hover:enabled { color: var(--ms-text); }
+@media (max-width: 640px) {
+  .master-shell .config-modal { align-items: center !important; }
+  .config-modal .config-modal-card { --config-padding: 16px; max-height: calc(100dvh - 16px) !important; }
+  .config-modal .config-modal-header, .config-modal .config-modal-footer {
+    padding: 14px var(--config-padding) !important;
+  }
+  .config-modal .config-modal-header { padding-bottom: 6px !important; }
+  .config-modal .config-modal-tabs { justify-content: space-between; gap: 6px; }
+  .config-modal .config-modal-tab { font-size: 13px; gap: 5px; }
+  .config-modal .config-modal-body { padding: var(--config-padding) !important; gap: 14px !important; }
+  .config-modal .config-actions button { padding-inline: 10px; }
+  .config-modal .config-actions .config-reset { padding-inline: 0; }
+  .config-modal .config-test-actions button { flex: 1 1 auto; }
+  .config-field-row { grid-template-columns: 1fr; gap: 14px; }
+}
+@media (max-width: 360px) {
+  .config-modal .config-modal-tab svg, .config-actions svg { display: none; }
+  .config-modal .config-actions button { padding-inline: 8px; font-size: 12px; }
+}

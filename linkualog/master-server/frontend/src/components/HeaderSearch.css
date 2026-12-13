@@ -1,0 +1,113 @@
+.header-search-dropdown {
+  position: absolute;
+  z-index: 10;
+  inset: calc(100% + 8px) auto auto 0;
+  width: max(100%, 360px);
+  max-height: min(420px, 58dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  border: 1px solid var(--ms-border);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 30px rgb(15 23 42 / 12%), 0 2px 5px rgb(15 23 42 / 5%);
+  color: var(--ms-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.header-search-dropdown [role="status"] {
+  padding: 12px;
+}
+
+.header-search-dropdown [role="option"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.header-search-dropdown [aria-selected="true"] {
+  background: #fff7db;
+}
+
+.header-search-dropdown [role="option"] > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header-search-dropdown strong {
+  color: var(--ms-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.header-search-dropdown span {
+  max-width: 120px;
+  font-size: 12px;
+}
+
+.header-search-dropdown small {
+  grid-column: 1 / -1;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .header-search-dropdown {
+    position: fixed;
+    inset: 52px 12px auto;
+    width: auto;
+  }
+}
+
+.header-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 400px;
+  height: 37px;
+  gap: 8px;
+  padding: 0 10px 0 12px;
+  background: var(--ms-bg-soft);
+  border: 1px solid var(--ms-border);
+  border-radius: 10px;
+  color: var(--ms-text-faint);
+}
+
+.header-search:focus-within {
+  background: white;
+  box-shadow: var(--ms-focus-ring);
+  border-color: var(--ms-accent);
+}
+
+.master-shell .header-search .header-search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  font-size: 14px;
+  color: var(--ms-text);
+  outline: none;
+}
+
+.header-search-input::placeholder { color: var(--ms-text-faint); }
+
+.header-search kbd {
+  padding: 0 5px;
+  background: #fff;
+  border: 1px solid var(--ms-border);
+  border-radius: 4px;
+  font: 12px/18px ui-monospace, monospace;
+}
+
+@media (max-width: 1180px) {
+  .header-search { max-width: none; }
+  .header-search kbd { display: none; }
+}

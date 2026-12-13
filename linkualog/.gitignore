@@ -1,0 +1,75 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Python and uv
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.py,cover
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# Zensical
+site/
+.cache/
+
+# LLM service key
+llm_config.json
+.env
+
+# repomix
+repomix-output.xml
+
+# Local Data for master-server
+local_data/
+local_data_runtime/
+.local-notes/
+
+# Ignore any pre-migration KnoTodo runtime files left in old deployments.
+/data/knotodo/
+
+.codex
+.codex-local.md
+AGENTS.md
+
+# Server-local deployment files
+deploy/nginx/*.private.conf
+
+# QQ bot local runtime files
+qq-bot/.env.local
+qq-bot/local_data/
+
+.tmp-layout-check/
+.env.*
+!.env.example
+data/vocabulary/**/*.lock

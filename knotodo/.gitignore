@@ -1,0 +1,13 @@
+/data/*
+!/data/.gitkeep
+local_data/
+.env
+.env.*
+!.env.example
+*.log
+.venv/
+__pycache__/
+*.py[cod]
+node_modules/
+dist/
+.DS_Store

@@ -1,5 +1,8 @@
 .venv/
 .cache/
 .vscode/
+/.env
+/.env.local
 site/
 site-public/
+/linkualog/data/vocabulary/

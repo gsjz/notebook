@@ -1,0 +1,94 @@
+:root {
+  color-scheme: light;
+  --ms-bg: #fff;
+  --ms-bg-soft: #fafbfc;
+  --ms-surface: #fff;
+  --ms-surface-strong: #fff;
+  --ms-surface-muted: #f7f8fa;
+  --ms-surface-inset: #eef1f5;
+  --ms-border: #e2e6ec;
+  --ms-border-strong: #c2c9d4;
+  --ms-text: #192231;
+  --ms-text-muted: #596579;
+  --ms-text-faint: #697588;
+  --ms-accent: #2563eb;
+  --ms-success: #059669;
+  --ms-success-soft: rgba(5, 150, 105, 0.08);
+  --ms-success-strong: #047857;
+  --ms-danger: #dc2626;
+  --ms-danger-soft: rgba(220, 38, 38, 0.08);
+  --ms-danger-strong: #b91c1c;
+  --ms-overlay: rgb(15 23 42 / 28%);
+  --ms-shadow-soft: 0 1px 3px rgb(15 23 42 / 5%);
+  --ms-shadow: 0 4px 14px rgb(15 23 42 / 7%);
+  --ms-shadow-hard: 0 12px 36px rgb(15 23 42 / 13%);
+  --ms-focus-ring: 0 0 0 3px rgb(37 99 235 / 14%);
+  --ms-radius-sm: 7px;
+  --ms-radius: 10px;
+  --ms-radius-lg: 14px;
+  --page-width: 1344px;
+  --gutter: clamp(16px, 3.6vw, 48px);
+  --ms-space-1: 8px;
+  --ms-space-2: 12px;
+  --ms-space-3: 16px;
+  --ms-space-4: 24px;
+  --ms-space-5: 32px;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--ms-bg);
+  color: var(--ms-text);
+  font-family: inherit;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  accent-color: var(--ms-text);
+}
+
+#root {
+  width: 100%;
+  max-width: 100vw;
+  margin: 0;
+  text-align: left;
+  border: none;
+  min-height: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+@supports (height: 100dvh) {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+}

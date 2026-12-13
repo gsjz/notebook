@@ -1,0 +1,63 @@
+:root {
+  --ms-button: linear-gradient(180deg, white, #f7f8fa);
+  --ms-button-hover: linear-gradient(180deg, #fafbfc, #eef1f5);
+  --ms-yellow: #ffbf28;
+}
+
+.master-shell :is(.master-primary-button, .master-secondary-button, .master-icon-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding-inline: 14px;
+  font-size: 13px;
+  font-weight: 550;
+  white-space: nowrap;
+  border: 1px solid var(--ms-border) !important;
+  border-radius: var(--ms-radius) !important;
+  background: var(--ms-button) !important;
+  color: var(--ms-text) !important;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+}
+
+.master-shell .master-icon-button { width: 36px; padding: 0; }
+
+.master-shell :is(.master-secondary-button, .master-icon-button):hover:enabled {
+  background: var(--ms-button-hover) !important;
+  border-color: var(--ms-border-strong) !important;
+}
+
+.master-shell .master-primary-button {
+  background: var(--ms-text) !important;
+  border-color: var(--ms-text) !important;
+  color: white !important;
+  border-radius: 999px !important;
+}
+
+.master-shell .master-primary-button:hover:enabled { background: #080e18 !important; }
+
+.master-shell :is(.master-primary-button, .master-secondary-button, .master-icon-button):disabled {
+  opacity: .52;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.master-shell .master-header .master-icon-button {
+  background: transparent !important;
+  border: none !important;
+  width: 34px;
+  color: var(--ms-text-muted) !important;
+  box-shadow: none;
+}
+
+.master-shell .master-header .master-icon-button:is(:hover, [aria-pressed="true"], .is-active) {
+  background: var(--ms-surface-inset) !important;
+  color: var(--ms-text) !important;
+}
+
+.master-shell :is(input:not([type="checkbox"],[type="radio"],[type="range"]), textarea, select):focus {
+  outline: none;
+  border-color: #8eb3f3 !important;
+  box-shadow: var(--ms-focus-ring);
+}

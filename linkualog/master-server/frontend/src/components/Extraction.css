@@ -1,0 +1,125 @@
+/* Extraction shares its fields and results with the vocabulary popover. */
+.task-layout .task-create-shell.is-context-task {
+  padding-bottom: 28px !important;
+}
+.task-context-extract-task {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  font-size: 14px;
+}
+.task-context-extract-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding-block: 14px;
+  border-block: 1px solid var(--ms-border);
+}
+.task-context-extract-title { font-size: 14px; font-weight: 600; }
+.task-context-extract-caption { margin-top: 5px; color: var(--ms-text-muted); font-size: 13px; }
+.task-context-extract-category { display: flex; align-items: center; gap: 10px; }
+.task-context-extract-category svg { color: #d5961a; fill: #ffefbf; width: 18px; height: 18px; }
+.task-context-extract-category select {
+  width: min(220px, 32vw);
+  padding: 0 12px;
+  height: 36px;
+  font-size: 13px;
+  border-radius: 9px !important;
+}
+.vocab-queue .task-context-extract-panel { gap: 16px; padding: 0; overflow: visible; min-width: 0; }
+.vocab-queue .queue-field-label, .queue-extract-heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+.vocab-queue .queue-field-label small { color: var(--ms-text-faint); font-weight: 400; font-size: 12px; }
+.vocab-queue .queue-field { gap: 8px; }
+.vocab-queue .queue-field .queue-field-input {
+  width: 100%;
+  padding: 10px 12px !important;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.vocab-queue .queue-field-input::placeholder { color: #7e899a; }
+.vocab-queue .task-context-extract-panel .queue-field-textarea { min-height: clamp(164px, 22vh, 256px); }
+.vocab-queue .task-context-extract-panel .queue-extract-actions { display: flex; }
+.queue-extract-actions svg { color: var(--ms-yellow); }
+.queue-extract-heading {
+  margin-top: 5px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ms-border);
+  font-size: 16px;
+}
+.queue-extract-heading svg { color: #5384db; }
+.queue-extract-heading span {
+  font-size: 12px;
+  color: var(--ms-text-muted);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--ms-surface-inset);
+}
+.queue-extract-candidates .queue-empty {
+  grid-column: 1/-1;
+  font-size: 13px;
+  color: var(--ms-text-muted);
+  line-height: 1.7;
+}
+.vocab-queue .task-context-extract-panel .queue-extract-candidates {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
+}
+.vocab-queue .queue-extract-card {
+  min-width: 0;
+  gap: 10px;
+  border-radius: 12px;
+  padding: 16px;
+  background: linear-gradient(to right bottom, white, #fbfcfe);
+  overflow-wrap: anywhere;
+}
+.vocab-queue .queue-extract-word { font-size: 17px; white-space: normal; }
+.vocab-queue .queue-extract-confidence { color: #057653; background: #edf9f4; padding: 4px 7px; border-radius: 6px; }
+.vocab-queue .queue-extract-context { border-left: 2px solid #e4dafb; padding-left: 10px; font-size: 14px; }
+.vocab-queue .queue-extract-definition { font-size: 14px; }
+.vocab-queue .queue-extract-card-actions { align-self: end; display: flex; justify-content: flex-end; margin-top: 6px; }
+.vocab-queue .queue-extract-card-actions button { height: 32px; padding-inline: 12px; }
+.master-shell .vocab-queue-embedded .queue-embedded-content {
+  width: fit-content;
+  right: auto !important;
+}
+.master-shell .vocab-queue-embedded .queue-panel {
+  width: min(380px, calc(100vw - 24px)) !important;
+  max-width: calc(100vw - 24px) !important;
+  height: min(530px, calc(100dvh - 110px)) !important;
+  border-radius: 15px !important;
+  box-shadow: var(--ms-shadow-hard) !important;
+}
+.master-shell .vocab-queue-embedded :is(.queue-panel-header,.queue-filter-bar,.queue-tabs) { background: white !important; }
+.master-shell .vocab-queue-embedded .queue-panel-header {
+  padding: 12px 14px !important;
+  border-bottom: 0 !important;
+}
+.master-shell .vocab-queue-embedded .queue-panel-title > svg { color: #5482dd; }
+.master-shell .vocab-queue-embedded .queue-tab-button {
+  height: 40px;
+  background: white !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  font-size: 14px !important;
+}
+.master-shell .vocab-queue-embedded .queue-tab-button.is-active { box-shadow: inset 0 -3px var(--ms-yellow) !important; }
+.master-shell .vocab-queue-embedded .queue-manual-form { padding: 16px !important; gap: 14px !important; }
+.master-shell .vocab-queue-embedded .queue-field { font-size: 13px; gap: 6px !important; }
+.master-shell .vocab-queue-embedded .queue-field-input { padding: 8px 10px !important; }
+.master-shell .vocab-queue-embedded .queue-submit-button { flex: none; min-height: 36px; }
+.master-shell .vocab-queue-embedded .queue-extract-panel > * { flex: none; }
+@media (max-width: 640px) {
+  .task-context-extract-head { flex-wrap: wrap; gap: 10px; }
+  .task-context-extract-category { width: 100%; }
+  .task-context-extract-category select { flex: 1; }
+  .vocab-queue .task-context-extract-panel .queue-extract-actions { display: grid; }
+  .vocab-queue .queue-field .queue-field-input { font-size: 16px; }
+}

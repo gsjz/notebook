@@ -1,0 +1,367 @@
+import React, { useState, useEffect } from 'react';
+import { CirclePlay, X } from 'lucide-react';
+import { ConfigService } from '../services/configService';
+import { fetchLlmStream } from '../services/llmApi';
+import { requestJson } from '../services/jsonApi';
+import {
+  QUEUE_CHANGED_EVENT,
+  QUEUE_REQUEST_COUNT_EVENT,
+  QUEUE_STORAGE_KEY,
+  QUEUE_TOGGLE_EVENT,
+  canSendTask,
+  clearStoredQueue,
+  emitQueueCount,
+  enqueueVocabTask,
+  hasUsableLlmResult,
+  getLlmExplanation,
+  readStoredQueue,
+  sanitizeLlmResult,
+  VocabLlmResult,
+  VocabTask,
+  writeStoredQueue,
+} from '../services/vocabQueueStore';
+
+const VOCAB_LLM_SYSTEM_PROMPT = `你是一个专业的英文翻译和词典 API 引擎。
+请根据目标词或短语及其上下文，生成适合写入生词本的 JSON。
+
+要求：
+1. 不要输出 pronunciation、音标或任何发音字段。
+2. definitions 只给目标词在当前上下文中最贴切的 1-3 条中文释义，格式为“词性. 中文释义”，释义必须以中文为主，不能是纯英文。
+3. examples 必须包含且只包含一个例句对象；text 必须与用户提供的上下文完全一致。
+4. examples[0].explanation 必须是自然、完整的中文解释，既翻译上下文，也点明目标词在此处的具体含义。
+5. examples[0].focusWords 只放真正需要聚焦的词或最小必要词组，优先使用上下文中出现的原始形态。
+6. 只输出合法 JSON，不要输出 markdown、代码块、注释或额外说明。
+
+JSON 格式：
+{
+  "definitions": ["vt. 放弃，抛弃（在此语境下）"],
+  "examples": [
+    {
+      "text": "原始上下文句子",
+      "explanation": "自然中文解释。",
+      "focusWords": ["目标词"]
+    }
+  ]
+}`;
+
+const QUEUE_SYNC_INTERVAL_MS = 1800;
+
+const parseLlmJson = (rawText: string): unknown => {
+  const trimmed = rawText.trim();
+  const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  const candidate = fenced ? fenced[1] : (trimmed.match(/\{[\s\S]*\}/)?.[0] || trimmed);
+  return JSON.parse(candidate);
+};
+
+const LlmResultPreview: React.FC<{ result?: VocabLlmResult }> = ({ result }) => {
+  if (!hasUsableLlmResult(result)) return null;
+
+  const explanation = getLlmExplanation(result);
+
+  return (
+    <div style={{ background: '#f4f4f5', padding: '8px', borderRadius: '6px', fontSize: '12px', marginBottom: '10px' }}>
+      {result?.definitions?.length ? (
+        <ul style={{ margin: '4px 0', paddingLeft: '16px', color: '#444' }}>
+          {result.definitions.map((d: string, i: number) => <li key={i}>{d}</li>)}
+        </ul>
+      ) : null}
+      {explanation ? (
+        <div style={{ color: '#1976d2', fontStyle: 'italic' }}>解析: {explanation}</div>
+      ) : null}
+    </div>
+  );
+};
+
+const VocabQueue: React.FC = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isBulkSending, setIsBulkSending] = useState(false);
+
+  const [tasks, setTasks] = useState<VocabTask[]>(readStoredQueue);
+
+  const updateStoredTasks = (updater: (prev: VocabTask[]) => VocabTask[]) => {
+    setTasks(prev => {
+      const storedTasks = readStoredQueue();
+      const baseTasks = JSON.stringify(prev) === JSON.stringify(storedTasks) ? prev : storedTasks;
+      const nextTasks = updater(baseTasks);
+      const envelope = writeStoredQueue(nextTasks);
+      emitQueueCount(envelope.tasks);
+      return envelope.tasks;
+    });
+  };
+
+  useEffect(() => {
+    const syncQueue = () => {
+      const storedTasks = readStoredQueue();
+      setTasks(prev => JSON.stringify(prev) === JSON.stringify(storedTasks) ? prev : storedTasks);
+      emitQueueCount(storedTasks);
+    };
+    const syncAcrossTabs = (e: StorageEvent) => {
+      if (e.key === QUEUE_STORAGE_KEY) syncQueue();
+    };
+    const toggleQueue = () => setIsOpen(prev => !prev);
+    const reportCount = () => emitQueueCount(readStoredQueue());
+    const enqueueFromEvent = (event: Event) => {
+      const detail = (event as CustomEvent).detail || {};
+      try {
+        enqueueVocabTask(detail);
+      } catch (err) {
+        console.error('[Linkual] 加入制卡队列失败:', err);
+      }
+    };
+
+    window.addEventListener('storage', syncAcrossTabs);
+    window.addEventListener(QUEUE_TOGGLE_EVENT, toggleQueue);
+    window.addEventListener(QUEUE_REQUEST_COUNT_EVENT, reportCount);
+    window.addEventListener(QUEUE_CHANGED_EVENT, syncQueue);
+    window.addEventListener('linkual-add-vocab', enqueueFromEvent);
+    const interval = window.setInterval(syncQueue, QUEUE_SYNC_INTERVAL_MS);
+
+    reportCount();
+
+    return () => {
+      window.removeEventListener('storage', syncAcrossTabs);
+      window.removeEventListener(QUEUE_TOGGLE_EVENT, toggleQueue);
+      window.removeEventListener(QUEUE_REQUEST_COUNT_EVENT, reportCount);
+      window.removeEventListener(QUEUE_CHANGED_EVENT, syncQueue);
+      window.removeEventListener('linkual-add-vocab', enqueueFromEvent);
+      window.clearInterval(interval);
+    };
+  }, []);
+
+  const handleFetchLlm = (taskId: string) => {
+    const task = tasks.find(t => t.id === taskId);
+    if (!task) return;
+
+    const apiKey = ConfigService.get('api_key') as string;
+    const apiUrl = ConfigService.get('api_url') as string;
+    const apiModel = ConfigService.get('api_model') as string;
+
+    if (!apiKey) {
+       alert("请先在设置中配置 API Key");
+       return;
+    }
+
+    updateStoredTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: 'fetching_llm', error: null, rawJson: '' } : t));
+
+    let generatedJsonStr = '';
+    fetchLlmStream({
+      apiUrl, apiKey, apiModel,
+      systemPrompt: VOCAB_LLM_SYSTEM_PROMPT,
+      userPrompt: `目标词或短语：${task.word}\n上下文：${task.context}`,
+      timeoutSec: 30,
+      onData: (chunk) => {
+        generatedJsonStr += chunk;
+        updateStoredTasks(prev => prev.map(t => t.id === taskId ? { ...t, rawJson: generatedJsonStr } : t));
+      },
+      onError: (err) => {
+        updateStoredTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: 'failed', error: err } : t));
+      },
+      onDone: () => {
+        let parsed: VocabLlmResult = {};
+        try {
+          parsed = sanitizeLlmResult(parseLlmJson(generatedJsonStr));
+        } catch(e) {
+          const message = e instanceof Error ? e.message : String(e);
+          updateStoredTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: 'failed', error: `LLM 返回 JSON 解析失败: ${message}`, rawJson: generatedJsonStr } : t));
+          return;
+        }
+
+        if (!hasUsableLlmResult(parsed)) {
+          updateStoredTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: 'failed', error: 'LLM 未返回可用释义 JSON', rawJson: generatedJsonStr } : t));
+          return;
+        }
+
+        updateStoredTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: 'idle', llmResult: parsed, rawJson: generatedJsonStr } : t));
+      }
+    });
+  };
+
+  const sendTaskToServer = (sendingTask: VocabTask) => {
+    const serverUrl = ConfigService.get('lan_sync_url').trim();
+    if (!/^https?:\/\/[^/\s]+/i.test(serverUrl)) {
+      return Promise.reject(new Error('请先在 API 设置中填写完整的后端生词添加地址'));
+    }
+
+    const payload = {
+      word: sendingTask.word,
+      context: sendingTask.context,
+      source: sendingTask.source,
+      source_url: sendingTask.source_url || sendingTask.youtube?.url || '',
+      youtube: sendingTask.youtube,
+      date: sendingTask.date,
+      llm_result: sanitizeLlmResult(sendingTask.llmResult),
+      fetch_llm: false,
+      category: sendingTask.category
+    };
+
+    console.info('[Linkual] 发送生词到后端:', serverUrl, payload);
+
+    return requestJson({
+      url: serverUrl,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      timeoutMs: 15000,
+    });
+  };
+
+  const handleSend = (taskId: string, deleteOnSuccess: boolean) => {
+    const sendingTask = tasks.find(t => t.id === taskId);
+    if (!sendingTask || !canSendTask(sendingTask)) return;
+
+    updateStoredTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: 'sending', error: null } : t));
+
+    sendTaskToServer(sendingTask)
+    .then(() => {
+      console.info('[Linkual] 生词发送成功:', sendingTask.word);
+      if (deleteOnSuccess) {
+        updateStoredTasks(prev => prev.filter(t => t.id !== taskId));
+      } else {
+        updateStoredTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: 'success' } : t));
+      }
+    })
+    .catch((err: unknown) => {
+      const message = err instanceof Error ? err.message : '请求异常';
+      console.error('[Linkual] 生词发送失败:', message, { task: sendingTask });
+      updateStoredTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: 'failed', error: message } : t));
+    });
+  };
+
+  const handleSendAllAndDelete = async () => {
+    const tasksToSend = readStoredQueue().filter(canSendTask);
+    if (tasksToSend.length === 0 || isBulkSending) return;
+    const sendingTaskIds = new Set(tasksToSend.map(task => task.id));
+
+    setIsBulkSending(true);
+    updateStoredTasks(prev => prev.map(t => sendingTaskIds.has(t.id) ? { ...t, status: 'sending', error: null } : t));
+
+    try {
+      for (const task of tasksToSend) {
+        try {
+          await sendTaskToServer(task);
+          console.info('[Linkual] 生词发送成功:', task.word);
+          updateStoredTasks(prev => prev.filter(t => t.id !== task.id));
+        } catch (err: unknown) {
+          const message = err instanceof Error ? err.message : '请求异常';
+          console.error('[Linkual] 生词发送失败:', message, { task });
+          updateStoredTasks(prev => prev.map(t => t.id === task.id ? { ...t, status: 'failed', error: message } : t));
+        }
+      }
+    } finally {
+      setIsBulkSending(false);
+    }
+  };
+
+  const handleDeleteTask = (taskId: string) => {
+    updateStoredTasks(prev => prev.filter(t => t.id !== taskId));
+  };
+
+  const handleClearAll = () => {
+    if (window.confirm("确定清空当前队列中所有的缓存词卡吗？")) {
+      setTasks([]);
+      clearStoredQueue();
+    }
+  };
+
+  const pendingCount = tasks.filter(t => t.status !== 'success').length;
+  const sendableCount = tasks.filter(canSendTask).length;
+  const bulkSendDisabled = isBulkSending || sendableCount === 0;
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="linkual-vocab-queue-panel-wrap">
+      <div className="linkual-vocab-queue-panel">
+          
+          <div style={{ padding: '12px', borderBottom: '1px solid #e4e4e7', background: '#fafafa', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                <strong style={{ fontSize: '14px', color: '#333' }}>制卡队列</strong>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  style={{ border: 'none', background: '#eee', color: '#333', cursor: 'pointer', borderRadius: '4px', width: '28px', height: '28px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
+                  aria-label="关闭队列"
+                  title="关闭队列"
+                >
+                  <X size={15} strokeWidth={2.3} />
+                </button>
+             </div>
+             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}>
+               <button
+                 onClick={handleSendAllAndDelete}
+                 disabled={bulkSendDisabled}
+                 style={{ border: 'none', background: bulkSendDisabled ? '#a7f3d0' : '#10b981', color: '#fff', cursor: bulkSendDisabled ? 'not-allowed' : 'pointer', fontSize: '12px', fontWeight: 'bold', borderRadius: '4px', padding: '5px 9px' }}
+               >
+                 {isBulkSending ? '批量发送中...' : '一键发送并删除'}
+               </button>
+               <button onClick={handleClearAll} style={{ border: 'none', background: 'none', color: '#f44336', cursor: 'pointer', fontSize: '12px', fontWeight: 'bold' }}>清空全部队列</button>
+             </div>
+          </div>
+
+          <div style={{ flex: 1, overflowY: 'auto', padding: '12px', display: 'flex', flexDirection: 'column', gap: '12px', background: '#f9f9f9' }}>
+            {tasks.length === 0 && <div style={{ textAlign: 'center', color: '#999', marginTop: '40px', fontSize: '13px' }}>暂无待处理单词</div>}
+            
+            {tasks.map(t => (
+              <div key={t.id} style={{ padding: '12px', border: '1px solid #eaeaea', borderRadius: '8px', background: '#fff', boxShadow: '0 2px 5px rgba(0,0,0,0.02)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <strong style={{ fontSize: '16px', color: '#333' }}>{t.word}</strong>
+                  <span style={{ fontSize: '11px', padding: '2px 6px', borderRadius: '10px', background: t.status === 'success' ? '#e8f5e9' : t.status === 'failed' ? '#ffebee' : '#e3f2fd', color: t.status === 'success' ? '#4caf50' : t.status === 'failed' ? '#f44336' : '#1976d2' }}>
+                    {t.status === 'idle' && (hasUsableLlmResult(t.llmResult) ? '释义已就绪' : '等待操作')}
+                    {t.status === 'fetching_llm' && '正在解析...'}
+                    {t.status === 'sending' && '发送中...'}
+                    {t.status === 'success' && '发送成功'}
+                    {t.status === 'failed' && '操作失败'}
+                  </span>
+                </div>
+                
+                <div style={{ fontSize: '12px', color: '#666', marginBottom: '8px', paddingBottom: '8px', borderBottom: '1px dashed #eee' }}>
+                  {t.context}
+                </div>
+
+                <div style={{ fontSize: '11px', color: '#e53935', marginBottom: '8px', display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                    {t.youtube && <CirclePlay size={12} strokeWidth={2.2} />}
+                    {t.youtube ? `YouTube 捕获: ${t.youtube.timestamp}s` : '本地字幕记录'}
+                  </span>
+                  <span style={{ color: '#888', fontStyle: 'italic', maxWidth: '150px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {t.source}
+                  </span>
+                </div>
+                
+                <LlmResultPreview result={t.llmResult} />
+
+                {t.error && <div style={{ color: '#f44336', fontSize: '11px', marginBottom: '8px' }}>{t.error}</div>}
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px' }}>
+                  <button 
+                    onClick={() => handleFetchLlm(t.id)} 
+                    disabled={t.status === 'fetching_llm' || t.status === 'sending'}
+                    style={{ flex: '1 1 auto', padding: '6px 10px', background: '#f4f4f5', color: '#333', border: '1px solid #ccc', borderRadius: '4px', cursor: 'pointer', fontSize: '12px', fontWeight: 'bold' }}
+                  >
+                    请求释义
+                  </button>
+                  <button
+                    onClick={() => handleSend(t.id, true)}
+                    disabled={!canSendTask(t)}
+                    style={{ flex: '1 1 auto', padding: '6px 10px', background: canSendTask(t) ? '#10b981' : '#a7f3d0', color: '#fff', border: 'none', borderRadius: '4px', cursor: canSendTask(t) ? 'pointer' : 'not-allowed', fontSize: '12px', fontWeight: 'bold' }}
+                  >
+                    发送并删除
+                  </button>
+                  <button
+                    onClick={() => handleSend(t.id, false)}
+                    disabled={!canSendTask(t)}
+                    style={{ flex: '1 1 auto', padding: '6px 10px', background: canSendTask(t) ? '#3b82f6' : '#bfdbfe', color: '#fff', border: 'none', borderRadius: '4px', cursor: canSendTask(t) ? 'pointer' : 'not-allowed', fontSize: '12px', fontWeight: 'bold' }}
+                  >
+                    发送并保留
+                  </button>
+                  <button onClick={() => handleDeleteTask(t.id)} style={{ padding: '6px 12px', background: 'transparent', color: '#f44336', border: '1px solid #f44336', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}>丢弃</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+    </div>
+  );
+};
+
+export default VocabQueue;

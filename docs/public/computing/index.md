@@ -42,16 +42,16 @@
 - [Nginx 基础](/public/computing/nginx-basics/)
 - [自建 LLM API 个人聚合站](/public/computing/llm-api-gateway/)
 
-## 数据结构
+## XCPC
 
 - [树状数组](/public/computing/fenwick-tree/)
 - [最小生成树](/public/computing/minimum-spanning-tree/)
-- [B 树与 B+ 树](/public/computing/b-tree-b-plus-tree/)
-
-## 算法
-
 - [组合博弈](/public/computing/combinatorial-game-theory/)
 - [凸优化](/public/computing/convex-optimization/)
+
+## 数据库
+
+- [B 树与 B+ 树](/public/computing/b-tree-b-plus-tree/)
 
 ## 编码与信息表示
 

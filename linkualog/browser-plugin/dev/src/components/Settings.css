@@ -1,0 +1,389 @@
+#linkual-root .modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2147483647;
+  backdrop-filter: blur(2px);
+  pointer-events: auto;
+}
+
+#linkual-root .modal-box {
+  background: #fff;
+  border-radius: 12px;
+  width: 380px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  animation: linkualSlideIn 0.2s ease-out;
+}
+
+@keyframes linkualSlideIn {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+#linkual-root .modal-header {
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+}
+
+#linkual-root .modal-header h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #333;
+}
+
+#linkual-root .close-btn {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #999;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: color 0.2s, background 0.2s;
+}
+
+#linkual-root .close-btn:hover {
+  color: #333;
+  background: rgba(0,0,0,0.05);
+}
+
+/* Tab 样式 */
+#linkual-root .tabs {
+  display: flex;
+  background: #fafafa;
+  border-bottom: 1px solid #eee;
+}
+
+#linkual-root .tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 0;
+  font-size: 14px;
+  color: #666;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  user-select: none;
+  min-width: 0;
+}
+
+#linkual-root .tab svg {
+  flex: 0 0 auto;
+}
+
+#linkual-root .tab:hover {
+  color: #333;
+  background: rgba(0,0,0,0.02);
+}
+
+#linkual-root .tab.active {
+  color: var(--linkual-theme, #6a1b9a);
+  font-weight: bold;
+  border-bottom: 2px solid var(--linkual-theme, #6a1b9a);
+  background: #fff;
+}
+
+#linkual-root .tab-content {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+#linkual-root .fade-in {
+  animation: linkualFadeIn 0.3s ease;
+}
+
+@keyframes linkualFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#linkual-root .setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  gap: 12px;
+}
+#linkual-root .setting-row label { font-size: 13px; font-weight: bold; flex: 1; color: #444; }
+#linkual-root .setting-row input[type="color"] {
+  width: 50px;
+  height: 32px;
+  padding: 0;
+  cursor: pointer;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+#linkual-root .setting-col { margin-bottom: 16px; }
+#linkual-root .setting-col label {
+  font-size: 13px;
+  font-weight: bold;
+  display: block;
+  margin-bottom: 6px;
+  color: #444;
+}
+#linkual-root .setting-col input,
+#linkual-root .setting-col textarea,
+#linkual-root .setting-col select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 0.2s;
+}
+#linkual-root .setting-col input:focus,
+#linkual-root .setting-col textarea:focus,
+#linkual-root .setting-col select:focus {
+  outline: none;
+  border-color: var(--linkual-theme, #6a1b9a);
+}
+#linkual-root .setting-col textarea {
+  resize: vertical;
+  min-height: 80px;
+  line-height: 1.5;
+}
+
+#linkual-root .url-prefix-row {
+  display: flex;
+  align-items: stretch;
+}
+
+#linkual-root .url-prefix-row input {
+  border-radius: 0;
+  min-width: 0;
+}
+
+#linkual-root .url-protocol-select {
+  width: auto !important;
+  flex: 0 0 78px;
+  border-right: 0 !important;
+  border-radius: 6px 0 0 6px !important;
+  background: #f7f7f7;
+  color: #555;
+}
+
+#linkual-root .url-path-select {
+  width: auto !important;
+  flex: 0 0 138px;
+  border-left: 0 !important;
+  border-radius: 0 6px 6px 0 !important;
+  background: #f7f7f7;
+  color: #555;
+  font-size: 12px !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+
+#linkual-root .url-fixed-prefix,
+#linkual-root .url-fixed-suffix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid #ddd;
+  background: #f7f7f7;
+  color: #666;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+#linkual-root .url-fixed-prefix {
+  border-right: 0;
+  border-radius: 6px 0 0 6px;
+}
+
+#linkual-root .url-fixed-suffix {
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+}
+
+#linkual-root .url-prefix-row:focus-within .url-fixed-prefix {
+  border-color: var(--linkual-theme, #6a1b9a);
+  border-right: 0;
+}
+
+#linkual-root .url-prefix-row:focus-within .url-protocol-select {
+  border-color: var(--linkual-theme, #6a1b9a);
+  border-right: 0;
+}
+
+#linkual-root .url-prefix-row:focus-within .url-path-select {
+  border-color: var(--linkual-theme, #6a1b9a);
+  border-left: 0;
+}
+
+#linkual-root .url-prefix-row:focus-within .url-fixed-suffix {
+  border-color: var(--linkual-theme, #6a1b9a);
+  border-left: 0;
+}
+
+#linkual-root .setting-help {
+  margin-top: 6px;
+  color: #888;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+#linkual-root .setting-row-toggle {
+  align-items: flex-start;
+  padding: 10px 0 2px;
+}
+
+#linkual-root .setting-row-toggle > div {
+  min-width: 0;
+  flex: 1;
+}
+
+#linkual-root .setting-row-toggle label {
+  display: block;
+  margin-bottom: 0;
+}
+
+#linkual-root .setting-row-toggle input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  margin-top: 2px;
+  accent-color: var(--linkual-theme, #000);
+}
+
+#linkual-root .linkual-version-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 9px 10px;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  background: #fafafa;
+  color: #666;
+  font-size: 12px;
+}
+
+#linkual-root .linkual-version-info code {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #fff;
+  color: #222;
+  font: 700 12px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+#linkual-root .linkual-cache-manager-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+#linkual-root .linkual-cache-manager-heading label {
+  margin-bottom: 0;
+}
+
+#linkual-root .linkual-cache-clear-btn,
+#linkual-root .linkual-cache-item button {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background: #fff;
+  color: #666;
+  cursor: pointer;
+  font: 12px/1.2 inherit;
+}
+
+#linkual-root .linkual-cache-clear-btn:hover,
+#linkual-root .linkual-cache-item button:hover {
+  border-color: #c62828;
+  color: #c62828;
+}
+
+#linkual-root .linkual-cache-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+#linkual-root .linkual-cache-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  background: #fafafa;
+}
+
+#linkual-root .linkual-cache-item-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#linkual-root .linkual-cache-item-main strong,
+#linkual-root .linkual-cache-item-main span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#linkual-root .linkual-cache-item-main strong {
+  color: #444;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#linkual-root .linkual-cache-item-main span {
+  color: #888;
+  font-size: 11px;
+}
+
+#linkual-root .modal-footer {
+  padding: 16px 20px;
+  display: flex;
+  gap: 12px;
+  border-top: 1px solid #eee;
+  background: #fafafa;
+}
+
+#linkual-root .btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 14px;
+  transition: opacity 0.2s;
+}
+#linkual-root .btn:hover { opacity: 0.9; }
+#linkual-root .reset-btn { background: #e0e0e0; color: #555; }
+#linkual-root .save-btn { box-shadow: 0 2px 6px rgba(0,0,0,0.1); }

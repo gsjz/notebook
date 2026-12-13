@@ -1,0 +1,332 @@
+/* The editor is rendered in a portal, outside .master-shell. */
+.vocab-editor-layer .vocab-editor-backdrop {
+  background: rgb(15 23 42 / 32%);
+  backdrop-filter: blur(2px);
+}
+
+.vocab-editor-panel {
+  --editor-gutter: clamp(14px, 2.5vw, 28px);
+  --editor-neutral: linear-gradient(#fff, var(--ms-surface-muted));
+  border-radius: var(--ms-radius-lg);
+  box-shadow: 0 24px 80px rgb(15 23 42 / 16%);
+}
+
+.vocab-editor-panel-header-main {
+  padding: 16px var(--editor-gutter) 4px;
+}
+
+.vocab-editor-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ms-text-muted);
+  font-size: 18px;
+}
+
+.vocab-editor-panel-heading svg {
+  flex: none;
+  color: #4282de;
+  background: #edf5ff;
+  padding: 6px;
+  border-radius: 9px;
+}
+
+.vocab-editor-category {
+  overflow: hidden;
+  max-width: 40%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.vocab-editor-panel-title {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -.025em;
+  line-height: 1.4;
+  font-weight: 650;
+}
+
+.vocab-editor-panel-actions { flex: none; }
+.vocab-editor-auto-llm-toggle,
+.vocab-editor-panel-actions .vocab-editor-panel-close {
+  border: 0;
+  color: var(--ms-text-muted);
+}
+
+.vocab-editor-auto-llm-toggle strong { font-weight: 500; }
+.vocab-editor-auto-llm-toggle:focus-within { box-shadow: var(--ms-focus-ring); }
+
+.vocab-editor-panel-toolbar {
+  background: transparent;
+  padding: 0 var(--editor-gutter);
+  border: 0;
+}
+
+.vocab-editor-panel-tabs {
+  border: 0;
+  gap: 20px;
+  padding: 0;
+  align-self: stretch;
+}
+
+.vocab-editor-panel-tabs button {
+  position: relative;
+  height: 100%;
+  min-width: auto;
+  padding: 0 3px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.vocab-editor-panel-tabs button:is(:hover, .is-active) {
+  background: transparent;
+  color: var(--ms-text);
+}
+
+.vocab-editor-panel-tabs button:first-child svg { color: #337ad6; }
+.vocab-editor-panel-tabs button:last-child svg { color: #8661d3; }
+
+.vocab-editor-panel-tabs button.is-active::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: #ffbf28;
+  border-radius: 3px;
+}
+
+.vocab-editor-panel-action-host {
+  --warn: #92400e;
+  --ok: var(--ms-success-strong);
+}
+
+.vocab-editor-panel-action-host .badge {
+  min-height: 23px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.vocab-editor-panel-action-host :is(.editor-header-actions, .connection-draft-actions) button,
+.vocab-editor-panel .review-scope button:is(.ghost,.primary,.danger) {
+  font-weight: 500;
+  font-size: 13px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px !important;
+}
+
+.vocab-editor-panel-action-host button.ghost,
+.vocab-editor-panel .review-scope button.ghost {
+  background: var(--editor-neutral) !important;
+}
+
+.vocab-editor-panel-action-host button.ghost:hover:enabled,
+.vocab-editor-panel .review-scope button.ghost:hover:enabled {
+  border-color: var(--ms-border-strong) !important;
+}
+
+.vocab-editor-panel-action-host button.danger,
+.vocab-editor-panel .review-scope button.danger {
+  border-color: transparent !important;
+  color: var(--ms-danger-strong) !important;
+}
+
+.vocab-editor-panel-action-host button.danger:hover:enabled,
+.vocab-editor-panel .review-scope button.danger:hover:enabled {
+  background: var(--ms-danger-soft) !important;
+}
+
+/* The embedded review app also runs standalone. Keep its adjustments local. */
+.vocab-editor-panel-body > .review-scope {
+  --bg: #fff;
+  --ink-faint: var(--ms-text-faint);
+  --danger: var(--ms-danger);
+  --accent: var(--ms-accent);
+  font-size: 14px;
+}
+
+.vocab-editor-panel .overlay-mode .overlay-editor-stack,
+.vocab-editor-panel .overlay-mode .connection-body {
+  padding: 0 var(--editor-gutter) 24px !important;
+  background: #fff !important;
+}
+
+.vocab-editor-panel .overlay-mode .editor-panel,
+.vocab-editor-panel .overlay-mode .connection-body {
+  gap: 0;
+  background: #fff !important;
+}
+
+.vocab-editor-panel .overlay-mode .workspace-form-section {
+  padding: 18px 0 !important;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  gap: 12px;
+}
+
+.vocab-editor-panel .overlay-mode .workspace-form-section + .workspace-form-section {
+  border-top: 1px solid var(--ms-border);
+}
+
+.vocab-editor-panel .overlay-mode .workspace-form-section > .editor-title-row {
+  padding: 0;
+  border: 0;
+}
+
+.vocab-editor-panel .editor-panel :is(.dirty-dot, .saved-dot, .editor-subtitle),
+.vocab-editor-panel .editor-section-body > .editor-title-row h4 {
+  display: none;
+}
+
+.vocab-editor-panel .editor-panel > .editor-collapsible-section:not(.advanced-editor-section) {
+  position: relative;
+}
+
+.vocab-editor-panel .editor-panel > .editor-collapsible-section:not(.advanced-editor-section) > summary {
+  min-height: 34px;
+  padding-right: 94px;
+}
+
+.vocab-editor-panel .editor-section-body > .editor-title-row {
+  position: absolute;
+  right: 0;
+  top: 18px;
+}
+
+.vocab-editor-panel .editor-panel > details.workspace-form-section {
+  gap: 0;
+}
+
+.vocab-editor-panel :is(.editor-title-row h4, .editor-disclosure, .organize-intent-title) {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.vocab-editor-panel :is(.editor-disclosure-meta,.editor-subtitle) {
+  font-weight: 400;
+  color: var(--ms-text-faint);
+}
+
+.vocab-editor-panel .review-scope label {
+  color: #3b475b;
+  font-size: 13px;
+  font-weight: 500;
+  min-width: 0;
+}
+
+.vocab-editor-panel .review-scope :is(input:not([type="checkbox"]), textarea, select) {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  border-radius: 8px !important;
+}
+
+.vocab-editor-panel .review-scope :is(input:not([type="checkbox"]), select) {
+  height: 38px;
+}
+
+.vocab-editor-panel .review-scope :is(input:not([type="checkbox"]), textarea, select):focus {
+  border-color: #8bb4f8 !important;
+  box-shadow: var(--ms-focus-ring) !important;
+}
+
+.vocab-editor-panel .review-scope .editor-item {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.vocab-editor-panel .editor-item button { flex: none; }
+.vocab-editor-panel .editor-grid { gap: 14px; }
+.vocab-editor-panel .editor-item strong { font-weight: 500; }
+.vocab-editor-panel .example-editor-card { gap: 12px; padding: 14px !important; }
+
+.vocab-editor-panel :is(.example-editor-card, .relation-editor-card, .organize-suggestion-card, .organize-note-card) {
+  min-width: 0;
+  border-color: var(--ms-border);
+  border-radius: 10px !important;
+}
+
+.vocab-editor-panel :is(.focus-preview-text, .empty) {
+  background: var(--ms-surface-muted) !important;
+  border: 0;
+}
+
+.vocab-editor-panel .example-config-section .editor-disclosure {
+  font-size: 13px;
+}
+
+/* Assisted editing */
+.vocab-editor-panel .organize-panel .organize-body {
+  padding: 14px 0 !important;
+  border-top: 1px solid var(--ms-border);
+  gap: 12px;
+}
+
+.vocab-editor-panel .organize-intent-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  cursor: pointer;
+}
+
+.vocab-editor-panel .organize-intent-title svg { color: #8661d3; }
+.vocab-editor-panel .organize-intent-body { display: grid; gap: 8px; margin-top: 12px; }
+.vocab-editor-panel .organize-panel .organize-toolbar { border: 0 !important; }
+.vocab-editor-panel .organize-panel .organize-actions { display: flex; }
+
+.vocab-editor-panel .organize-summary-strip {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vocab-editor-panel .organize-panel .organize-summary-item {
+  padding: 10px 12px;
+  background: var(--ms-surface-muted);
+  border: 0;
+  border-radius: 9px;
+  gap: 6px;
+}
+
+.vocab-editor-panel .organize-summary-item :is(span, small) {
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.vocab-editor-panel .organize-card-head {
+  align-items: center;
+  flex-direction: row;
+}
+
+.vocab-editor-panel .organize-card-head > button { width: auto; }
+
+@media (max-width: 640px) {
+  .vocab-editor-panel-header-main { padding-block: 8px 0; }
+  .vocab-editor-panel-heading { gap: 6px; }
+  .vocab-editor-panel-title { font-size: 18px; }
+  .vocab-editor-panel-heading span { display: none; }
+  .vocab-editor-auto-llm-toggle { padding: 0; }
+  .vocab-editor-panel-toolbar { gap: 0; min-height: 0; }
+  .vocab-editor-panel-tabs { height: 40px; border-bottom: 1px solid var(--ms-border); }
+  .vocab-editor-panel-action-host { padding: 7px 0; }
+  .vocab-editor-panel-action-host :is(.editor-header-actions, .connection-draft-actions) {
+    width: 100%;
+    gap: 6px;
+  }
+  .vocab-editor-panel-action-host .badge { flex: none; margin-right: auto; }
+  .vocab-editor-panel-action-host :is(.editor-header-actions, .connection-draft-actions) button {
+    flex: none;
+    padding: 0 9px;
+  }
+  .vocab-editor-panel .organize-summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
