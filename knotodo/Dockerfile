@@ -8,7 +8,7 @@ ARG NPM_REGISTRY
 ARG VITE_BASE_PATH=/
 ENV VITE_BASE_PATH="${VITE_BASE_PATH}"
 
-WORKDIR /app/frontend
+WORKDIR /app/knotodo/frontend
 
 RUN npm config set registry "${NPM_REGISTRY}"
 
@@ -16,6 +16,8 @@ COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 
 COPY frontend/ ./
+COPY --from=notebook_fonts / /app/docs/assets/fonts/
+COPY --from=notebook_styles /typography.css /app-typography.css /app/docs/stylesheets/
 RUN npm run build
 
 FROM python:3.13-slim
@@ -47,7 +49,10 @@ COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY . /app/knotodo
-COPY --from=frontend-builder /app/frontend/dist /app/knotodo/frontend/dist
+COPY --from=frontend-builder /app/knotodo/frontend/dist /app/knotodo/frontend/dist
+COPY --from=notebook_fonts /notoserif/*.txt ./frontend/dist/assets/fonts/notoserif/
+COPY --from=notebook_fonts /notoserif-math/*.txt ./frontend/dist/assets/fonts/notoserif-math/
+COPY --from=notebook_fonts /jbmono/*.txt ./frontend/dist/assets/fonts/jbmono/
 
 ENV PATH="/app/knotodo/.venv/bin:${PATH}"
 

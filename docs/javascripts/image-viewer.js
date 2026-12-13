@@ -9,6 +9,7 @@
 
   const state = {
     isOpen: false,
+    isSvg: false,
     isDragging: false,
     isPinching: false,
     suppressClick: false,
@@ -246,6 +247,7 @@
     document.documentElement.style.overflow = "hidden";
 
     pointers.clear();
+    state.isSvg = /\.svg(?:[?#]|$)|^data:image\/svg\+xml/i.test(src);
     image.src = src;
     image.alt = alt;
     viewer.classList.add("is-open");
@@ -307,20 +309,18 @@
     const maxHeight = Math.max(1, viewport.height - margin);
     const naturalWidth = image.naturalWidth || 1;
     const naturalHeight = image.naturalHeight || 1;
-    const fitScale = Math.min(1, maxWidth / naturalWidth, maxHeight / naturalHeight);
+    const fit = Math.min(maxWidth / naturalWidth, maxHeight / naturalHeight);
+    const fitScale = state.isSvg ? fit : Math.min(1, fit);
 
     state.baseWidth = Math.max(1, naturalWidth * fitScale);
     state.baseHeight = Math.max(1, naturalHeight * fitScale);
     state.scale = 1;
-    state.maxScale = Math.max(
-      3,
-      Math.min(8, (naturalWidth / state.baseWidth) * 2)
-    );
+    state.maxScale = state.isSvg
+      ? 8
+      : Math.max(3, Math.min(8, (naturalWidth / state.baseWidth) * 2));
     state.x = (viewport.width - state.baseWidth) / 2;
     state.y = (viewport.height - state.baseHeight) / 2;
 
-    image.style.width = `${state.baseWidth}px`;
-    image.style.height = `${state.baseHeight}px`;
     renderTransform();
 
     if (shouldPersist) {
@@ -384,7 +384,11 @@
   }
 
   function renderTransform() {
-    image.style.transform = `translate3d(${state.x}px, ${state.y}px, 0) scale(${state.scale})`;
+    // Resize the SVG viewport so each zoom level paints at its own resolution.
+    const size = state.isSvg ? state.scale : 1;
+    image.style.width = `${state.baseWidth * size}px`;
+    image.style.height = `${state.baseHeight * size}px`;
+    image.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.isSvg ? 1 : state.scale})`;
   }
 
   function zoomAt(clientX, clientY, requestedScale) {

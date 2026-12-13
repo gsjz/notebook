@@ -1,4 +1,29 @@
-from pydantic import BaseModel, Field
+from datetime import date
+from typing import Annotated
+
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints
+
+
+def _calendar_date(value: str) -> str:
+    if date.fromisoformat(value).isoformat() != value:
+        raise ValueError("日期格式应为 YYYY-MM-DD。")
+    return value
+
+
+MilestoneTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+MilestoneDate = Annotated[str, AfterValidator(_calendar_date)]
+
+
+class MilestonePayload(BaseModel):
+    title: MilestoneTitle
+    date: MilestoneDate
+    estimated: bool = False
+
+
+class MilestonePatchPayload(BaseModel):
+    title: MilestoneTitle | None = None
+    date: MilestoneDate | None = None
+    estimated: bool | None = None
 
 
 class TodoPayload(BaseModel):
@@ -106,6 +131,11 @@ class CardChecklistItemPayload(BaseModel):
     id: str = ""
     text: str = Field(min_length=1, max_length=120)
     done: bool = False
+
+
+class CardCompletionPayload(BaseModel, extra="forbid"):
+    done: bool = Field(strict=True)
+    item_id: str | None = Field(default=None, min_length=1)
 
 
 class CardPayload(BaseModel):

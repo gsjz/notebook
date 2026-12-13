@@ -3,14 +3,14 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import UiIcon from './UiIcon.jsx';
 import { QUEUE_LABELS } from '../hooks/useVocabularyQueues.js';
 
-const SCORE_SHORT_LABELS = {
-  0: '忘了',
-  1: '吃力',
-  2: '想起',
-  3: '记住',
-  4: '牢固',
-  5: '熟练',
-};
+const SCORE_OPTIONS = [
+  { emoji: '😢', label: '忘了' },
+  { emoji: '🙁', label: '吃力' },
+  { emoji: '😐', label: '想起' },
+  { emoji: '🙂', label: '记住' },
+  { emoji: '😊', label: '牢固' },
+  { emoji: '😄', label: '熟练' },
+];
 
 const TABS = [
   { key: 'random', label: '随机' },
@@ -56,7 +56,7 @@ const useIsMobileQueueDock = () => {
 const latestReviewLabel = (actions) => {
   if (actions?.loadingDetail) return '正在切换词条';
   const score = actions?.latestScore;
-  if (score === 0 || score) return `最近 ${score}/5 · ${SCORE_SHORT_LABELS[score] || ''}`;
+  if (score === 0 || score) return `最近 ${score}/5`;
   return actions?.hasDetail ? '尚未打分' : '尚未选择词条';
 };
 
@@ -309,7 +309,7 @@ export default function VocabularyQueueDock({
               </div>
             </div>
             <div className="vocab-queue-score-grid" role="group" aria-label="本次打分">
-              {[0, 1, 2, 3, 4, 5].map((score) => (
+              {SCORE_OPTIONS.map(({ emoji, label }, score) => (
                 <button
                   key={score}
                   type="button"
@@ -317,11 +317,9 @@ export default function VocabularyQueueDock({
                   onClick={() => { void handleScoreClick(score); }}
                   disabled={!hasCurrentEntry || entryBusy || actions.savingScore}
                   aria-pressed={latestScore === score}
-                  aria-label={`${score}: ${SCORE_SHORT_LABELS[score]}`}
-                  data-tooltip={`${score}: ${SCORE_SHORT_LABELS[score]}`}
+                  aria-label={`${score}: ${label}`}
                 >
-                  <strong className="vocab-queue-score-number" aria-hidden="true">{score}</strong>
-                  <span className="vocab-queue-score-label">{SCORE_SHORT_LABELS[score]}</span>
+                  <span className="vocab-queue-score-emoji" aria-hidden="true">{emoji}</span>
                 </button>
               ))}
             </div>

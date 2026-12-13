@@ -16,6 +16,13 @@ EVENT_TYPE_KEYS = ("interval", "recurring", "floating", "deadline")
 REPEAT_RULE_KEYS = ("none", "daily", "weekly")
 CARD_EVENT_TYPE_KEYS = ("none", "interval", "recurring", "deadline")
 
+# Provisional planning dates. An explicitly empty list means the user removed them.
+DEFAULT_MILESTONES = (
+    {"id": "cet-2027-06", "title": "英语四、六级笔试", "date": "2027-06-12", "estimated": True},
+    {"id": "cet-2027-12", "title": "英语四、六级笔试", "date": "2027-12-11", "estimated": True},
+    {"id": "graduate-2028", "title": "考研初试（2028 级）", "date": "2027-12-18", "estimated": True},
+)
+
 DB_FILE = os.environ.get("KNOTODO_DB_FILE", str(Path(__file__).resolve().parents[1] / "data" / "state.json"))
 LOCK_FILE = os.environ.get("KNOTODO_LOCK_FILE", f"{DB_FILE}.lock")
 BACKUP_FILE = os.environ.get(
@@ -410,6 +417,9 @@ def _normalize_card(item: dict) -> dict:
         "created_at": str(item.get("created_at") or now),
         "updated_at": str(item.get("updated_at") or now),
     }
+    # A checklist is its own completion record. Keep legacy cards unchanged.
+    if not normalized["checklist"] and item.get("completed"):
+        normalized["completed"] = True
     if not normalized["title"]:
         normalized["title"] = "Untitled Card"
     return normalized
@@ -449,6 +459,7 @@ def _bootstrap_kanban(boards: list[dict], lanes: list[dict], cards: list[dict], 
             "board_id": board_id,
             "lane_id": lane_id,
             "title": todo.get("title", ""),
+            "completed": todo.get("completed", False),
             "description": todo.get("notes", ""),
             "labels": [todo.get("priority", "medium")],
             "due_date": todo.get("date", ""),
@@ -535,6 +546,26 @@ def _backfill_event_links(todos: list[dict], events: list[dict]) -> tuple[list[d
     return next_events, changed
 
 
+def _normalize_milestones(items) -> list[dict]:
+    milestones = []
+    for item in items or []:
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("title") or "").strip()
+        try:
+            day = _normalize_optional_date(item.get("date"))
+        except ValueError:
+            continue
+        if title and day:
+            milestones.append({
+                "id": str(item.get("id") or uuid4()),
+                "title": title[:80],
+                "date": day,
+                "estimated": bool(item.get("estimated", False)),
+            })
+    return sorted(milestones, key=lambda item: item["date"])
+
+
 def _normalize_state(raw: dict | None) -> tuple[dict, bool]:
     source = raw if isinstance(raw, dict) else _empty_state()
     todos = [_normalize_todo(item) for item in source.get("todos", []) if isinstance(item, dict)]
@@ -557,6 +588,7 @@ def _normalize_state(raw: dict | None) -> tuple[dict, bool]:
     ]
 
     normalized = {
+        "milestones": _normalize_milestones(source.get("milestones", DEFAULT_MILESTONES)),
         "todos": sorted(todos, key=_sort_key),
         "events": sorted(events, key=_sort_key),
         "templates": sorted(templates, key=_template_sort_key, reverse=True),

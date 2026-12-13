@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import { getReviewVisualization } from '../api/client';
 import UiIcon from './UiIcon.jsx';
@@ -33,8 +34,6 @@ const GRAPH_EDGE_FALLBACK_COLORS = ['#0f766e', '#2563eb', '#b45309', '#7c3aed', 
 
 const GRAPH_COMPONENT_COLORS = ['#538bf0', '#9c72e8', '#23b893', '#f49b41', '#ea7897', '#59a4bb'];
 const GRAPH_NODE_DOUBLE_CLICK_MS = 420;
-const GRAPH_CURRENT_NODE_FILL = '#fff7ed';
-const GRAPH_CURRENT_NODE_STROKE = '#f97316';
 const GRAPH_MIN_ZOOM = 0.3;
 const GRAPH_MAX_ZOOM = 3;
 const GRAPH_ZOOM_STEP = 1.22;
@@ -527,12 +526,12 @@ function buildRelationGraphModel(components, dashboard = false) {
   const nodes = [...nodeById.values()]
     .filter((node) => degreeById.has(node.id) || edgeByKey.size === 0)
     .map((node) => {
-      const labelLength = String(node.word || node.file || '').length;
+      const labelLength = Array.from(node.word || node.file || '').length;
       return {
         ...node,
         degree: degreeById.get(node.id) || 0,
-        boxWidth: dashboard ? clamp(22 + labelLength * 7.4, 76, 150) : clamp(64 + labelLength * 4.5, 72, 118),
-        boxHeight: dashboard ? 40 : 32,
+        boxWidth: clamp(24 + labelLength * 7.6, 78, dashboard ? 176 : 154),
+        boxHeight: 42,
       };
     });
   const liveNodeIds = new Set(nodes.map((node) => node.id));
@@ -842,25 +841,63 @@ function stepForceLayout(nodes, edges, anchors, zones, dimensions, alpha, option
   });
 
   if (mergeComponentsInGraph || zones.size === 1) {
-    // Push overlapping labels apart on the shorter axis, respecting pinned nodes.
+    separateLabels(nodes, mergeComponentsInGraph ? null : zones.values().next().value, dimensions);
+  }
+}
+
+// A label against an edge cannot take its half of the displacement.
+// Repeat after clamping so its neighbors absorb the rest.
+function separateLabels(nodes, zone, dimensions, passes = 1) {
+  for (let pass = 0; pass < passes; pass += 1) {
+    let moved = false;
     for (let i = 0; i < nodes.length; i += 1) {
       const a = nodes[i];
       for (let j = i + 1; j < nodes.length; j += 1) {
         const b = nodes[j];
         const dx = b.x - a.x;
         const dy = b.y - a.y;
-        const overlapX = (a.boxWidth + b.boxWidth) / 2 + 12 - Math.abs(dx);
-        const overlapY = (a.boxHeight + b.boxHeight) / 2 + 13 - Math.abs(dy);
+        const gap = pass < passes / 2 ? 12 : 5;
+        const overlapX = (a.boxWidth + b.boxWidth) / 2 + gap - Math.abs(dx);
+        const overlapY = (a.boxHeight + b.boxHeight) / 2 + gap - Math.abs(dy);
         if (overlapX <= 0 || overlapY <= 0) continue;
+        moved = true;
         const axis = overlapX < overlapY ? 'x' : 'y';
         const shift = Math.min(overlapX, overlapY) * (b[axis] < a[axis] ? -0.5 : 0.5);
         if (a.fx == null) a[axis] -= shift;
         if (b.fx == null) b[axis] += shift;
       }
     }
+    if (!moved && pass) break;
     nodes.forEach((node) => {
-      if (node.fx == null) clampNodeToZone(node, mergeComponentsInGraph ? null : zones.get(node.componentId), dimensions, mergeComponentsInGraph ? 14 : 6);
+      if (node.fx == null) clampNodeToZone(node, zone, dimensions, zone ? 6 : 14);
     });
+  }
+  if (passes > 1 && nodes.length <= 150) {
+    // Dense rows may be wedged against a boundary. Move only the blocked
+    // labels into nearby free space, keeping high-degree hubs in place.
+    const placed = [];
+    for (const node of [...nodes].sort((a, b) => b.degree - a.degree)) {
+      const fits = (x, y) => placed.every(other =>
+        Math.abs(x - other.x) >= (node.boxWidth + other.boxWidth) / 2 + 4
+        || Math.abs(y - other.y) >= (node.boxHeight + other.boxHeight) / 2 + 4);
+      if (!fits(node.x, node.y)) {
+        const pad = zone ? 12 : 8;
+        const left = node.boxWidth / 2 + pad;
+        const top = node.boxHeight / 2 + pad;
+        let best = Infinity;
+        const { x, y } = node;
+        for (let cy = top; cy <= dimensions.height - top; cy += 8) {
+          for (let cx = left; cx <= dimensions.width - left; cx += 10) {
+            const distance = (cx - x) ** 2 + (cy - y) ** 2;
+            if (distance >= best || !fits(cx, cy)) continue;
+            best = distance;
+            node.x = cx;
+            node.y = cy;
+          }
+        }
+      }
+      placed.push(node);
+    }
   }
 }
 
@@ -1008,6 +1045,12 @@ export function RelationGraphPanel({
   const normalizedGraphSpacing = useMemo(() => normalizeGraphSpacing(graphSpacing), [graphSpacing]);
   const nodeById = useMemo(() => new Map(model.nodes.map((node) => [node.id, node])), [model.nodes]);
   const [selectedNodeId, setSelectedNodeId] = useState('');
+  const [hoveredNodeId, setHoveredNodeId] = useState('');
+  const [expanded, setExpanded] = useState(false);
+  const graphDialogRef = useRef(null);
+  useEffect(() => {
+    if (expanded) graphDialogRef.current?.showModal();
+  }, [expanded]);
   const inspectorRef = useRef(null);
   const [canvasWidth, setCanvasWidth] = useState(760);
   const [canvasHeight, setCanvasHeight] = useState(420);
@@ -1045,14 +1088,14 @@ export function RelationGraphPanel({
     return estimateGraphHeight(model.summaries, canvasWidth, compact);
   }, [canvasHeight, canvasWidth, compact, fitContainerHeight, mergeComponentsInGraph, model.summaries]);
   const viewportDimensions = useMemo(() => ({
-    width: Math.max(320, canvasWidth),
+    width: canvasWidth,
     height: graphHeight,
   }), [canvasWidth, graphHeight]);
   const layoutDimensions = useMemo(() => (
-    mergeComponentsInGraph
+    mergeComponentsInGraph || fitContainerHeight
       ? getGraphLayout(model.nodes, viewportDimensions, normalizedGraphSpacing)
       : { ...viewportDimensions, scale: 1 }
-  ), [mergeComponentsInGraph, model.nodes, normalizedGraphSpacing, viewportDimensions]);
+  ), [fitContainerHeight, mergeComponentsInGraph, model.nodes, normalizedGraphSpacing, viewportDimensions]);
 
   const selectedNode = selectedNodeId ? nodeById.get(selectedNodeId) : null;
   const selectedEdges = selectedNode
@@ -1129,7 +1172,7 @@ export function RelationGraphPanel({
       frameRef.current = null;
       return;
     }
-    const dragging = Boolean(dragRef.current);
+    const dragging = Boolean(dragRef.current?.moved);
     if (alphaRef.current <= 0.01 && !dragging) {
       frameRef.current = null;
       return;
@@ -1145,9 +1188,12 @@ export function RelationGraphPanel({
       { mergeComponentsInGraph, compactViewport: viewportDimensionsRef.current.width <= 640, graphSpacing: normalizedGraphSpacing },
     );
     alphaRef.current = dragging ? Math.max(alphaRef.current * 0.97, 0.32) : alphaRef.current * 0.965;
+    if (alphaRef.current <= 0.01 && fitContainerHeight) {
+      separateLabels(nodes, mergeComponentsInGraph ? null : zonesRef.current.values().next().value, dimensionsRef.current, 20);
+    }
     setLayoutNodes(snapshotLayoutNodes(nodes));
     frameRef.current = window.requestAnimationFrame(tick);
-  }, [mergeComponentsInGraph, normalizedGraphSpacing]);
+  }, [fitContainerHeight, mergeComponentsInGraph, normalizedGraphSpacing]);
 
   const ensureSimulation = useCallback(() => {
     if (!frameRef.current) {
@@ -1358,7 +1404,7 @@ export function RelationGraphPanel({
     const updateSize = () => {
       const rect = node.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      setCanvasWidth(Math.max(320, Math.round(rect.width)));
+      setCanvasWidth(Math.max(1, Math.round(rect.width)));
       if (fitContainerHeight) {
         setCanvasHeight(Math.round(rect.height));
       }
@@ -1389,15 +1435,26 @@ export function RelationGraphPanel({
     const height = layoutDimensions.height;
     const zones = buildGraphZones(model.summaries, width, height, mergeComponentsInGraph);
     const anchors = buildGraphAnchors(zones);
+    const radial = Boolean(focusNodeId && model.nodes.length > 2 && model.nodes.length <= 10
+      && model.nodes.every(node => node.id === focusNodeId || model.edges.some(edge => (
+        (edge.source === focusNodeId && edge.target === node.id)
+        || (edge.target === focusNodeId && edge.source === node.id)
+      ))));
+    // On narrow screens, put four neighbors in the corners to leave room for the center.
+    const startAngle = model.nodes.length === 5 && width < 420 ? -Math.PI / 4 : -Math.PI / 2;
+    let spoke = 0;
     const simNodes = model.nodes.map((node) => {
       const anchor = anchors.get(node.componentId) || { x: width / 2, y: height / 2 };
       const zone = zones.get(node.componentId);
       const seed = Math.abs(hashString(node.id));
-      const angle = (seed % 360) * (Math.PI / 180);
-      const radius = Math.min(54, 24 + (seed % 60));
+      const center = radial && node.id === focusNodeId;
+      const angle = radial && !center
+        ? 2 * Math.PI * spoke++ / (model.nodes.length - 1) + startAngle
+        : (seed % 360) * (Math.PI / 180);
+      const radius = center ? 0 : radial ? Math.min(178, height * 0.36) : Math.min(54, 24 + (seed % 60));
       const simNode = {
         ...node,
-        x: anchor.x + Math.cos(angle) * radius,
+        x: anchor.x + Math.cos(angle) * radius * (radial ? 1.4 : 1),
         y: anchor.y + Math.sin(angle) * radius,
         vx: 0,
         vy: 0,
@@ -1415,15 +1472,16 @@ export function RelationGraphPanel({
     simNodesRef.current = simNodes;
     simEdgesRef.current = model.edges;
     // Warm up before the first frame so the labels are readable immediately.
-    const warmStart = mergeComponentsInGraph && simNodes.length < 100;
+    const warmStart = fitContainerHeight && simNodes.length < 100;
     if (warmStart) {
-      for (let i = 0; i < 48; i += 1) {
+      for (let i = 0; !radial && i < 48; i += 1) {
         stepForceLayout(simNodes, model.edges, anchors, zones, { width, height }, 0.96 ** i, {
           mergeComponentsInGraph, compactViewport: viewportDimensions.width <= 640, graphSpacing: normalizedGraphSpacing,
         });
       }
+      separateLabels(simNodes, mergeComponentsInGraph ? null : zones.values().next().value, { width, height }, 20);
     }
-    alphaRef.current = warmStart ? 0.14 : 0.92;
+    alphaRef.current = warmStart ? 0 : 0.92;
     setLayoutNodes(snapshotLayoutNodes(simNodes));
     if (frameRef.current) {
       window.cancelAnimationFrame(frameRef.current);
@@ -1437,7 +1495,7 @@ export function RelationGraphPanel({
     dragRef.current = null;
     setGraphPanning(false);
     resetViewportTransform();
-  }, [ensureSimulation, layoutDimensions, mergeComponentsInGraph, model, normalizedGraphSpacing, resetViewportTransform, viewportDimensions]);
+  }, [ensureSimulation, fitContainerHeight, focusNodeId, layoutDimensions, mergeComponentsInGraph, model, normalizedGraphSpacing, resetViewportTransform, viewportDimensions]);
 
   useEffect(() => () => {
     if (frameRef.current) {
@@ -1451,6 +1509,7 @@ export function RelationGraphPanel({
   }, []);
 
   const handleNodePointerDown = useCallback((event, node) => {
+    if (event.button !== 0) return;
     if (
       pinchRef.current
       || (graphPointersRef.current.size > 0 && !graphPointersRef.current.has(event.pointerId))
@@ -1462,10 +1521,7 @@ export function RelationGraphPanel({
     event.currentTarget.setPointerCapture?.(event.pointerId);
     const point = graphPointFromEvent(event);
     if (!point) return;
-    pointerSelectionRef.current = {
-      id: node.id,
-      wasSelected: selectedNodeId === node.id,
-    };
+    pointerSelectionRef.current = null;
     setSelectedNodeId(node.id);
     const simNode = simNodesRef.current.find((item) => item.id === node.id);
     const originX = Number.isFinite(simNode?.x) ? simNode.x : point.x;
@@ -1473,6 +1529,9 @@ export function RelationGraphPanel({
     dragRef.current = {
       id: node.id,
       pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      moved: false,
       offsetX: originX - point.x,
       offsetY: originY - point.y,
       lastX: originX,
@@ -1481,28 +1540,7 @@ export function RelationGraphPanel({
       vx: 0,
       vy: 0,
     };
-    if (simNode) {
-      const position = mergeComponentsInGraph
-        ? { x: originX, y: originY }
-        : setNodePositionInZone(
-            simNode,
-            originX,
-            originY,
-            zonesRef.current.get(simNode.componentId),
-            dimensionsRef.current,
-            2,
-          );
-      simNode.x = position.x;
-      simNode.y = position.y;
-      simNode.fx = position.x;
-      simNode.fy = position.y;
-      dragRef.current.lastX = position.x;
-      dragRef.current.lastY = position.y;
-    }
-    setLayoutNodes(snapshotLayoutNodes(simNodesRef.current));
-    alphaRef.current = 0.95;
-    ensureSimulation();
-  }, [ensureSimulation, graphPointFromEvent, mergeComponentsInGraph, selectedNodeId]);
+  }, [graphPointFromEvent]);
 
   const handleGraphPointerMove = useCallback((event) => {
     if (graphPointersRef.current.has(event.pointerId)) {
@@ -1539,6 +1577,8 @@ export function RelationGraphPanel({
     if (handleGraphPanMove(event)) return;
     const drag = dragRef.current;
     if (!drag || (event.pointerId != null && drag.pointerId != null && drag.pointerId !== event.pointerId)) return;
+    if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 5) return;
+    drag.moved = true;
     event.preventDefault?.();
     const point = graphPointFromEvent(event);
     if (!point) return;
@@ -1591,16 +1631,19 @@ export function RelationGraphPanel({
     }
     const drag = dragRef.current;
     if (!drag || (event.pointerId != null && drag.pointerId != null && drag.pointerId !== event.pointerId)) return;
+    dragRef.current = null;
+    if (!drag.moved) return;
+    pointerSelectionRef.current = { suppressClickUntil: performance.now() + 420 };
+    lastNodeClickRef.current = { id: '', time: 0 };
     event.preventDefault?.();
     const simNode = simNodesRef.current.find((item) => item.id === drag.id);
     if (simNode) {
       simNode.fx = null;
       simNode.fy = null;
-      simNode.vx += clamp(drag.vx || 0, -22, 22) * 0.82;
-      simNode.vy += clamp(drag.vy || 0, -22, 22) * 0.82;
+      simNode.vx += clamp(drag.vx || 0, -4, 4);
+      simNode.vy += clamp(drag.vy || 0, -4, 4);
     }
-    dragRef.current = null;
-    alphaRef.current = Math.max(alphaRef.current, 0.9);
+    alphaRef.current = 0.22;
     ensureSimulation();
   }, [ensureSimulation, stopGraphPan]);
 
@@ -1747,6 +1790,14 @@ export function RelationGraphPanel({
   const zones = [...zonesRef.current.values()];
   const summaryById = new Map(model.summaries.map((summary) => [summary.id, summary]));
   const edgeTypeLegend = buildGraphEdgeTypeLegend(model.edges);
+  const activeId = nodeById.has(hoveredNodeId) ? hoveredNodeId : selectedNode?.id;
+  const nearActive = new Set();
+  if (activeId) {
+    model.edges.forEach(({ source, target }) => {
+      if (source === activeId) nearActive.add(target);
+      if (target === activeId) nearActive.add(source);
+    });
+  }
   const zoomLevel = `${Math.round((viewportTransform.scale || 1) * 100)}%`;
   const viewportTransformValue = `translate(${viewportTransform.x} ${viewportTransform.y}) scale(${viewportTransform.scale})`;
 
@@ -1781,7 +1832,7 @@ export function RelationGraphPanel({
             className="visual-force-graph"
             viewBox={`0 0 ${viewportWidth} ${viewportHeight}`}
             overflow="visible"
-            role="img"
+            role="group"
             aria-label={`${scopeLabel} 词条关系图`}
             onPointerDown={handleGraphPointerDown}
           >
@@ -1812,16 +1863,19 @@ export function RelationGraphPanel({
                   const target = placedById.get(edge.target);
                   if (!source || !target) return null;
                   const scope = edge.scope === 'cross_category' ? 'cross_category' : 'same_category';
+                  const highlighted = edge.source === activeId || edge.target === activeId;
                   return (
                     <line
                       key={`${edge.source}-${edge.target}-${edge.type}-${edgeIndex}`}
-                      className={`visual-force-link ${scope === 'cross_category' ? 'is-cross' : 'is-same'}`}
+                      className={`visual-force-link ${scope === 'cross_category' ? 'is-cross' : 'is-same'}${highlighted ? ' is-highlighted' : activeId ? ' is-muted' : ''}`}
                       x1={source.x}
                       y1={source.y}
                       x2={target.x}
                       y2={target.y}
                       stroke={getGraphEdgeTypeColor(edge.type)}
-                    />
+                    >
+                      <title>{formatGraphEdgeTypeLabel(edge.type)}{edge.reason ? ` · ${edge.reason}` : ''}</title>
+                    </line>
                   );
                 })}
               </g>
@@ -1829,14 +1883,19 @@ export function RelationGraphPanel({
                 {layoutNodes.map((node) => {
                   const selected = selectedNodeId === node.id;
                   const current = normalizedCurrentNodeId === node.id;
+                  const muted = activeId && activeId !== node.id && !nearActive.has(node.id) && !current && !selected;
+                  const label = node.word || node.file;
                   return (
                     <g
                       key={node.id}
-                      className={`visual-force-node${selected ? ' is-selected' : ''}${current ? ' is-current' : ''}`}
+                      className={`visual-force-node${selected ? ' is-selected' : ''}${current ? ' is-current' : ''}${muted ? ' is-muted' : ''}`}
                       transform={`translate(${node.x} ${node.y})`}
                       role="button"
                       tabIndex={0}
-                      aria-label={`${node.word} ${node.category}`}
+                      aria-label={`${label} ${node.category}`}
+                      aria-pressed={selected}
+                      onPointerEnter={event => { if (event.pointerType === 'mouse') setHoveredNodeId(node.id); }}
+                      onPointerLeave={() => setHoveredNodeId('')}
                       onPointerDown={(event) => handleNodePointerDown(event, node)}
                       onClick={() => handleNodeClick(node)}
                       onKeyDown={(event) => {
@@ -1846,21 +1905,22 @@ export function RelationGraphPanel({
                         }
                       }}
                     >
+                      <title>{`${label} · ${node.category}`}</title>
                       <rect
                         x={-node.boxWidth / 2}
                         y={-node.boxHeight / 2}
                         width={node.boxWidth}
                         height={node.boxHeight}
                         rx="8"
-                        fill={current ? GRAPH_CURRENT_NODE_FILL : (selected ? '#fff2bf' : '#fff')}
-                        stroke={current ? GRAPH_CURRENT_NODE_STROKE : (selected ? '#111827' : node.color)}
+                        stroke={node.color}
                       />
-                      <text className="visual-force-node-word" y="-2" textAnchor="middle">
-                        {truncateGraphLabel(node.word || node.file)}
-                      </text>
-                      <text className="visual-force-node-category" y="11" textAnchor="middle">
-                        {truncateGraphLabel(node.category, Math.floor(node.boxWidth / 6))}
-                      </text>
+                      <foreignObject x={-node.boxWidth / 2} y={-node.boxHeight / 2}
+                        width={node.boxWidth} height={node.boxHeight} pointerEvents="none">
+                        <div className="visual-force-label">
+                          <strong className="visual-force-node-word">{label}</strong>
+                          <span className="visual-force-node-category">{node.category}</span>
+                        </div>
+                      </foreignObject>
                     </g>
                   );
                 })}
@@ -1868,6 +1928,12 @@ export function RelationGraphPanel({
             </g>
           </svg>
           <div className="visual-graph-zoom-controls" aria-label="关系图缩放">
+            {focusNodeId && !mergeComponentsInGraph && (
+              <button type="button" className="visual-graph-zoom-button" aria-label="展开关联词图"
+                data-tooltip="展开关联词图" aria-haspopup="dialog" onClick={() => setExpanded(true)}>
+                <UiIcon name="fullscreen" size={15} />
+              </button>
+            )}
             <button
               type="button"
               className="visual-graph-zoom-button"
@@ -1914,7 +1980,9 @@ export function RelationGraphPanel({
           {edgeTypeLegend.map((item) => (
             <span key={item.type}><i style={{ background: item.color }} />{item.label}</span>
           ))}
-          <span><i className="cross-category" />跨目录</span>
+          {model.edges.some(edge => edge.scope === 'cross_category') && (
+            <span><i className="cross-category" />跨目录</span>
+          )}
         </div>
         <aside className="visual-graph-inspector" ref={inspectorRef} key={selectedNode?.id}>
           {selectedNode ? (
@@ -1968,6 +2036,33 @@ export function RelationGraphPanel({
           )}
         </aside>
       </div>
+      {expanded && createPortal(
+        <dialog className="visual-graph-dialog" ref={graphDialogRef} aria-label="关联词图"
+          onClose={() => setExpanded(false)} onKeyDown={event => event.stopPropagation()}
+          onClick={event => { if (event.target === event.currentTarget) graphDialogRef.current.close(); }}>
+          <div className="visual-dashboard">
+            <RelationGraphPanel
+              graph={graph}
+              fitContainerHeight
+              mergeComponentsInGraph
+              className="visual-dashboard-relation-graph"
+              title="关联词"
+              focusNodeId={selectedNode?.id || focusNodeId}
+              currentNodeId={currentNodeId}
+              openNodeOnClick={openNodeOnClick}
+              onOpenVocabularyEntry={canOpen ? entry => {
+                graphDialogRef.current.close();
+                onOpenVocabularyEntry(entry);
+              } : null}
+              headerControls={
+                <button type="button" className="visual-graph-zoom-button" aria-label="关闭关联词图"
+                  onClick={() => graphDialogRef.current.close()}><UiIcon name="close" /></button>
+              }
+            />
+          </div>
+        </dialog>,
+        document.body,
+      )}
     </section>
   );
 }

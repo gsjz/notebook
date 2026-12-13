@@ -173,6 +173,45 @@
 }
 
 .visual-graph-zoom-controls button { cursor: pointer; }
+.visual-graph-dialog {
+  width: min(1220px, 94vw);
+  max-width: none;
+  max-height: 92dvh;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ms-radius-lg);
+  box-shadow: var(--ms-shadow-hard);
+  color: var(--ms-text);
+  overscroll-behavior: contain;
+}
+.visual-graph-dialog::backdrop { background: #10182866; }
+.visual-graph-dialog *, .visual-graph-dialog { box-sizing: border-box; }
+.visual-graph-dialog .visual-dashboard { padding: 0; overflow: visible; }
+.visual-graph-dialog .visual-panel { border: 0; overflow: visible; }
+.visual-graph-dialog .visual-graph-workspace { --canvas-height: clamp(340px, 74dvh, 780px); }
+.visual-graph-dialog .visual-dashboard-relation-graph .visual-graph-header-actions { width: auto; }
+.visual-graph-dialog .visual-panel-header { position: sticky; top: 0; z-index: 3; }
+.visual-graph-dialog .visual-graph-zoom-button { cursor: pointer; }
+.visual-graph-dialog .visual-graph-heading { flex-wrap: wrap; }
+
+.vocab-review .visual-graph-zoom-controls {
+  gap: 1px;
+  border-radius: 9px;
+}
+.vocab-review .visual-graph-zoom-controls button {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 6px !important;
+  padding: 0;
+}
+.vocab-review .visual-graph-zoom-controls button:hover:enabled {
+  background: var(--ms-surface-inset) !important;
+}
+.vocab-review .visual-graph-zoom-controls button[aria-haspopup] {
+  border-right: 1px solid var(--ms-border) !important;
+  margin-right: 2px;
+  padding-right: 3px;
+}
 .visual-dashboard .visual-graph-inspector {
   border: none;
   border-left: 1px solid var(--ms-border);
@@ -234,11 +273,6 @@
 .visual-graph-jump, .visual-graph-neighbor { cursor: pointer; }
 .visual-graph-neighbor { border-left-width: 2px !important; }
 .visual-graph-neighbor strong { font-size: 14px; }
-.visual-dashboard .visual-force-node rect { filter: drop-shadow(0 2px 3px #1922310d); stroke-width: 1.2; }
-.visual-dashboard .visual-force-node.is-selected rect { stroke: #e6a51e; stroke-width: 2; }
-.visual-dashboard .visual-force-node:hover rect, .visual-force-node:focus-visible rect { stroke-width: 2.8; }
-.visual-dashboard .visual-force-node-word { font-size: 13px; font-weight: 600; }
-.visual-dashboard .visual-force-node-category { font-size: 10px; font-weight: 450; }
 .visual-graph-empty { display: grid; place-items: center; }
 
 @media (max-width: 1100px) {

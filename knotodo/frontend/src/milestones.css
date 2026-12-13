@@ -1,0 +1,101 @@
+.knt-milestone-trigger svg, .knt-milestones header > svg, .knt-month-milestones svg {
+  color: #a16207;
+  fill: #fde68a;
+}
+.knt-milestone-next {
+  max-width: 15em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-left: 1px solid var(--line);
+  padding: 1px 0 1px 12px;
+  margin-left: 6px;
+}
+.knt-milestone-trigger strong, .knt-milestone-days {
+  white-space: nowrap;
+  color: #92400e;
+  font-size: 13px;
+}
+.knt-milestone-trigger strong {
+  background: #fffbeb;
+  border-radius: 6px;
+  padding: 5px 7px;
+}
+.knt-milestones {
+  color: var(--text);
+  width: min(520px, calc(100% - 24px));
+  max-width: none;
+  max-height: 88dvh;
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overscroll-behavior: contain;
+}
+.knt-milestones::backdrop { background: #11182740; }
+.knt-milestone-inner { background: var(--surface); }
+.knt-milestone-list { padding: 16px 20px 20px; }
+.knt-milestone-list a { color: #31578d; }
+.knt-milestone-group { margin-bottom: 18px; }
+.knt-milestone-group h3 { color: var(--text-faint); font-size: 12px; margin-bottom: 6px; }
+.knt-milestone-row { display: flex; align-items: center; gap: 6px; }
+.knt-milestone-row + .knt-milestone-row { border-top: 1px solid var(--line); }
+.knt-milestone-jump {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  flex: 1;
+  padding: 14px 4px 14px 0;
+  min-width: 0;
+}
+.knt-milestone-jump time {
+  display: grid;
+  text-align: center;
+  background: var(--surface-soft);
+  padding: 5px 0;
+  border-radius: 8px;
+}
+.knt-milestone-jump time small, .is-past .knt-milestone-days { color: var(--text-faint); }
+.knt-milestone-jump:hover time { background: #fef3c7; }
+.knt-milestone-name { overflow-wrap: anywhere; font-weight: 600; }
+.knt-estimate {
+  display: inline-block;
+  font-weight: 400;
+  padding: 0 4px;
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+  border-radius: 4px;
+  margin-left: 6px;
+}
+.knt-milestone-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.knt-milestone-actions .is-danger { margin-right: auto; color: var(--danger); }
+.knt-milestones .knt-archive { margin-left: 0; }
+.knt-milestone-mark { background: #d97706; }
+.knt-month-milestones { margin-top: 8px; max-height: 100px; overflow-y: auto; }
+.knt-month-milestones button {
+  display: flex;
+  width: 100%;
+  gap: 5px;
+  align-items: center;
+  padding: 6px;
+  border-radius: 7px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.knt-month-milestones button:hover, .knt-month-milestones button[aria-pressed="true"] { background: #fffbeb; }
+.knt-month-milestones span { overflow: hidden; text-overflow: ellipsis; }
+.knt-month-milestones small { color: #92400e; }
+.knt-month-milestones strong { margin-left: auto; }
+@media (max-width: 1099px) {
+  .knt-milestone-next { display: none; }
+}
+@media (min-width: 581px) and (max-width: 799px), (max-width: 420px) {
+  .knt-milestone-trigger strong { display: none; }
+}
+@media (max-width: 480px) {
+  .knt-milestone-list { padding: 12px; }
+  .knt-milestone-jump { grid-template-columns: 70px 1fr; gap: 3px 10px; }
+  .knt-milestone-jump time { grid-row: span 2; }
+}

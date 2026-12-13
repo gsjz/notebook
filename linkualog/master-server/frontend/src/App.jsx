@@ -8,6 +8,7 @@ import HoverTooltip from './components/HoverTooltip';
 import HeaderSearch from './components/HeaderSearch';
 import UiIcon from './components/UiIcon';
 import { getVocabularyCategories } from './api/client';
+import { BACKEND_URL } from './api/backend';
 import './App.css';
 import './header.css';
 import './dashboard.css';
@@ -108,6 +109,17 @@ const safeDecodePathPart = (value) => {
   }
 };
 
+const localReturnPath = (value) => {
+  if (!value?.startsWith('/') || value.startsWith('//')) return '';
+  try {
+    const url = new URL(value, window.location.origin);
+    if (url.origin !== window.location.origin || url.pathname.startsWith('//')) return '';
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return '';
+  }
+};
+
 const readUrlState = () => {
   const fallback = {
     tab: DEFAULT_TAB,
@@ -131,6 +143,9 @@ const readUrlState = () => {
 
   return {
     tab,
+    dueReview: tab === 'vocabulary' && params.get('review') === 'due'
+      ? { returnTo: localReturnPath(params.get('returnTo')) }
+      : null,
     hasMinimal: minimal !== null,
     minimal: minimal === true,
     category: normalizeUrlPart(params.get('cat') || params.get('category') || (tab === 'vocabulary' ? pathParts[1] : '')),
@@ -149,13 +164,17 @@ const buildVocabularyLaunchRequest = ({ category = '', word = '' } = {}) => {
   };
 };
 
-const writeUrlState = ({ tab, minimal, category, word }) => {
+const writeUrlState = ({ tab, minimal, category, word, dueReview }) => {
   if (typeof window === 'undefined') return;
 
   const params = new URLSearchParams();
   const normalizedTab = normalizeTab(tab) || DEFAULT_TAB;
   if (normalizedTab !== DEFAULT_TAB) params.set('tab', normalizedTab);
   if (minimal) params.set('minimal', '1');
+  if (dueReview) {
+    params.set('review', 'due');
+    if (dueReview.returnTo) params.set('returnTo', dueReview.returnTo);
+  }
 
   const normalizedCategory = normalizeUrlPart(category);
   const normalizedWord = normalizeUrlWord(word);
@@ -169,8 +188,51 @@ const writeUrlState = ({ tab, minimal, category, word }) => {
   }
 };
 
+function DueReviewBar({ returnTo, onOpen }) {
+  const [step, setStep] = useState(0);
+  const [status, setStatus] = useState('');
+  const [pending, setPending] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setPending(true);
+    fetch(`${BACKEND_URL}/api/review/week`, { cache: 'no-store', signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error();
+        return response.json();
+      })
+      .then(({ next_due: entry, overdue, due_today: dueToday, skipped }) => {
+        if (controller.signal.aborted) return;
+        if (entry) {
+          onOpen({ category: entry.category, word: entry.word, fileKey: entry.file });
+          setStatus(`待复习 ${overdue + dueToday} 词${skipped ? '（部分）' : ''}`);
+        } else {
+          setStatus(skipped ? '部分词条无法读取' : '暂无到期词');
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setStatus('读取失败，请重试');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setPending(false);
+      });
+    return () => controller.abort();
+  }, [step, onOpen]);
+
+  return (
+    <div className="due-review-bar">
+      {returnTo && <a href={returnTo}>返回计划</a>}
+      <span role="status">{pending ? '正在读取…' : status}</span>
+      <button type="button" disabled={pending} onClick={() => setStep(value => value + 1)}>
+        下一到期词
+      </button>
+    </div>
+  );
+}
+
 function App() {
   const [initialUrlState] = useState(readUrlState);
+  const [dueReview, setDueReview] = useState(initialUrlState.dueReview);
   const [showConfig, setShowConfig] = useState(false);
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [currentTab, setCurrentTab] = useState(initialUrlState.tab);
@@ -257,6 +319,7 @@ function App() {
   useEffect(() => {
     const handlePopState = () => {
       const nextState = readUrlState();
+      setDueReview(nextState.dueReview);
       setCurrentTab(nextState.tab);
       setPreferDesktopMinimalMode(nextState.hasMinimal ? nextState.minimal : readDesktopMinimalMode());
       setVocabularyRouteState({
@@ -274,11 +337,12 @@ function App() {
     const shouldWriteVocabularyRoute = currentTab === 'vocabulary';
     writeUrlState({
       tab: currentTab,
+      dueReview: shouldWriteVocabularyRoute ? dueReview : null,
       minimal: preferDesktopMinimalMode,
       category: shouldWriteVocabularyRoute ? vocabularyRouteState.category : '',
       word: shouldWriteVocabularyRoute ? vocabularyRouteState.word : '',
     });
-  }, [currentTab, preferDesktopMinimalMode, vocabularyRouteState]);
+  }, [currentTab, preferDesktopMinimalMode, vocabularyRouteState, dueReview]);
 
   const handleAddVocabularyCategoryChange = (nextCategory) => {
     const finalCategory = String(nextCategory || '').trim();
@@ -290,7 +354,7 @@ function App() {
     }));
   };
 
-  const handleOpenVocabularyEntry = ({ category = '', word = '', fileKey = '' }) => {
+  const handleOpenVocabularyEntry = useCallback(({ category = '', word = '', fileKey = '' }) => {
     const normalizedFileKey = String(fileKey || '').trim().replace(/\.json$/i, '');
     const normalizedWord = String(word || '').trim().replace(/\.json$/i, '');
     const lookupWord = normalizedFileKey || normalizedWord;
@@ -308,7 +372,7 @@ function App() {
       word: lookupWord,
     }));
     setCurrentTab('vocabulary');
-  };
+  }, []);
 
   const handleVocabularySelectionChange = useCallback((selection) => {
     const nextCategory = normalizeUrlPart(selection?.category);
@@ -351,6 +415,7 @@ function App() {
   }, []);
 
   const handleBrandReset = useCallback(() => {
+    setDueReview(null);
     setShowConfig(false);
     setMobileToolsOpen(false);
     setCurrentTab(DEFAULT_TAB);
@@ -375,6 +440,7 @@ function App() {
   }, [preferDesktopMinimalMode]);
 
   const handleTabChange = useCallback((nextTab) => {
+    if (nextTab !== 'vocabulary') setDueReview(null);
     setCurrentTab(nextTab);
     setMobileToolsOpen(false);
   }, []);
@@ -525,6 +591,10 @@ function App() {
           </div>
         </div>
       </header>
+
+      {currentTab === 'vocabulary' && dueReview && (
+        <DueReviewBar returnTo={dueReview.returnTo} onOpen={handleOpenVocabularyEntry} />
+      )}
 
       {showConfig ? <ConfigForm onClose={() => setShowConfig(false)} /> : null}
 

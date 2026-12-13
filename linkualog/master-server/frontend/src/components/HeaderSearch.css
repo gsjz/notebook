@@ -104,7 +104,7 @@
   background: #fff;
   border: 1px solid var(--ms-border);
   border-radius: 4px;
-  font: 12px/18px ui-monospace, monospace;
+  font: 12px/18px var(--md-code-font);
 }
 
 @media (max-width: 1180px) {

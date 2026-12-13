@@ -7,6 +7,7 @@ from api.schemas import (
     BoardPatchPayload,
     BoardPayload,
     LaneArchivePayload,
+    CardCompletionPayload,
     CardMovePayload,
     CardPatchPayload,
     CardPayload,
@@ -15,6 +16,8 @@ from api.schemas import (
     LaneMovePayload,
     LanePatchPayload,
     LanePayload,
+    MilestonePatchPayload,
+    MilestonePayload,
     TemplatePatchPayload,
     TemplatePayload,
     TodoPatchPayload,
@@ -46,6 +49,7 @@ from core.kanban import (
     delete_lane,
     get_board_view,
     list_boards,
+    set_card_completion,
     set_lane_cards_archived,
     move_card,
     move_lane,
@@ -53,6 +57,7 @@ from core.kanban import (
     update_card,
     update_lane,
 )
+from core.milestones import create_milestone, delete_milestone, list_milestones, update_milestone
 from core.storage import load_state
 
 router = APIRouter()
@@ -90,6 +95,31 @@ def day_view(day: str) -> dict:
 @router.get("/api/search")
 def search(q: str = "", limit: int = 20) -> dict:
     return {"items": search_items(q, limit)}
+
+
+@router.get("/api/milestones")
+def milestones() -> dict:
+    return {"items": list_milestones()}
+
+
+@router.post("/api/milestones")
+def add_milestone(payload: MilestonePayload) -> dict:
+    return {"item": create_milestone(payload.model_dump())}
+
+
+@router.patch("/api/milestones/{milestone_id}")
+def patch_milestone(milestone_id: str, payload: MilestonePatchPayload) -> dict:
+    updated = update_milestone(milestone_id, payload.model_dump(exclude_none=True))
+    if updated is None:
+        raise HTTPException(status_code=404, detail="里程碑不存在。")
+    return {"item": updated}
+
+
+@router.delete("/api/milestones/{milestone_id}")
+def remove_milestone(milestone_id: str) -> dict:
+    if not delete_milestone(milestone_id):
+        raise HTTPException(status_code=404, detail="里程碑不存在。")
+    return {"status": "deleted"}
 
 
 @router.get("/api/boards")
@@ -174,6 +204,14 @@ def patch_card(card_id: str, payload: CardPatchPayload) -> dict:
     updated = run_calendar_action(lambda: update_card(card_id, payload.model_dump(exclude_none=True)))
     if updated is None:
         raise HTTPException(status_code=404, detail="Card not found")
+    return {"item": updated}
+
+
+@router.patch("/api/cards/{card_id}/completion")
+def patch_card_completion(card_id: str, payload: CardCompletionPayload) -> dict:
+    updated = run_calendar_action(lambda: set_card_completion(card_id, payload.done, payload.item_id))
+    if updated is None:
+        raise HTTPException(status_code=404, detail="卡片不存在。")
     return {"item": updated}
 
 

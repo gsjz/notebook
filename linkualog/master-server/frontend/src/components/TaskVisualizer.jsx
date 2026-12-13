@@ -3088,7 +3088,7 @@ export default function TaskVisualizer({
                         />
                       </div>
 
-                      <div className="result-json-box" style={{ flex: 1, minWidth: 0, background: '#fafafa', padding: '12px', height: measuredRowHeight ? `${measuredRowHeight}px` : 'auto', overflowY: 'auto', overflowX: 'auto', fontSize: '13px', lineHeight: 1.6, fontFamily: resultViewMode === 'json' ? 'ui-monospace, Consolas, monospace' : 'system-ui, sans-serif' }}>
+                      <div className="result-json-box" style={{ flex: 1, minWidth: 0, background: '#fafafa', padding: '12px', height: measuredRowHeight ? `${measuredRowHeight}px` : 'auto', overflowY: 'auto', overflowX: 'auto', fontSize: '13px', lineHeight: 1.6, fontFamily: resultViewMode === 'json' ? 'var(--md-code-font)' : 'inherit' }}>
                         {item.status === 'failed' ? (
                           <div className="task-error-box" style={{ color: 'var(--ms-text)', padding: '10px', background: 'var(--ms-surface-muted)', borderRadius: '4px' }}><strong>错误详情:</strong> {item.error}</div>
                         ) : displayContent ? (

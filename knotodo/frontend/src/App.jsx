@@ -1,5 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Icon from './Icon'
+import useCardCompletion from './useCardCompletion'
+import Milestones from './Milestones'
+import MonthCalendar from './MonthCalendar'
 import ReactMarkdown from 'react-markdown'
 import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
@@ -21,6 +24,7 @@ import {
   updateLane,
 } from './api/client'
 import { parseTimeToMinutes } from './utils/schedule'
+import { studyLinks } from './utils/studyLinks'
 import 'katex/dist/katex.min.css'
 
 const COLOR_OPTIONS = [
@@ -52,7 +56,6 @@ const WEEKDAY_OPTIONS = [
   { value: 'sun', label: '周日' },
 ]
 
-const CALENDAR_WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日']
 const DEFAULT_TIMELINE_HOUR_HEIGHT = 66
 const DAY_MINUTES = 24 * 60
 const DEADLINE_WINDOW_MINUTES = 30
@@ -68,10 +71,18 @@ const TIMELINE_RANGE_OPTIONS = [
 const TEXT_INPUT_TYPES = new Set(['', 'email', 'password', 'search', 'tel', 'text', 'url'])
 
 const monthDayFormatter = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })
-const monthLabelFormatter = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long' })
 
 const pad = (value) => String(value).padStart(2, '0')
 const formatIso = (value) => `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`
+const readBoardLink = () => {
+  const params = new URLSearchParams(window.location.search)
+  const day = params.get('day') || ''
+  return {
+    boardId: params.get('board') || '',
+    cardId: params.get('card') || '',
+    day: /^\d{4}-\d{2}-\d{2}$/.test(day) && formatIso(new Date(`${day}T12:00:00`)) === day ? day : '',
+  }
+}
 const formatMonthKey = (value) => `${value.getFullYear()}-${pad(value.getMonth() + 1)}`
 const formatClockMinutes = (minutes) => `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`
 const addDaysToIso = (isoDay, offset) => {
@@ -374,16 +385,6 @@ const buildCardTimelineSegments = (card, isoDay) => {
 
 const cardAppearsOnDay = (card, isoDay) => buildCardTimelineSegments(card, isoDay).length > 0
 
-const countTimedCardsOnDay = (cards, isoDay) => (
-  cards.filter((card) => cardAppearsOnDay(card, isoDay)).length
-)
-const countDeadlineCardsOnDay = (cards, isoDay) => (
-  cards.filter((card) => (
-    String(card.event_type || 'none') === 'deadline'
-    && cardAppearsOnDay(card, isoDay)
-  )).length
-)
-
 const buildTimelineEventsForDay = (cards, lanesById, isoDay) => {
   const items = []
   cards.forEach((card) => {
@@ -393,6 +394,7 @@ const buildTimelineEventsForDay = (cards, lanesById, isoDay) => {
     segments.forEach((segment, segmentIndex) => {
       items.push({
         id: card.id,
+        card,
         title: card.title,
         lane_id: card.lane_id,
         lane_title: lane?.title || '',
@@ -653,56 +655,119 @@ const boardDescription = (board) => board?.description === 'Trello 风格看板�
 const MARKDOWN_REMARK_PLUGINS = [remarkGfm, remarkMath]
 const MARKDOWN_REHYPE_PLUGINS = [rehypeKatex]
 
-const RichText = ({ value, className = '' }) => (
+const RichText = memo(({ value, className = '' }) => (
   <div className={className}>
     <ReactMarkdown
       remarkPlugins={MARKDOWN_REMARK_PLUGINS}
       rehypePlugins={MARKDOWN_REHYPE_PLUGINS}
       components={{
-        a: (props) => <a {...props} target="_blank" rel="noreferrer" />,
+        a: ({ node, ...props }) => (
+          <a {...props} target="_blank" rel="noreferrer"
+            onClick={event => event.stopPropagation()} onDoubleClick={event => event.stopPropagation()} />
+        ),
       }}
     >
       {String(value || '')}
     </ReactMarkdown>
   </div>
-)
+))
+
+const stopPropagation = event => event.stopPropagation()
+
+const CardDescription = memo(({ description, checklist, compact = false }) => {
+  const resources = studyLinks(description, checklist)
+  const notes = resources?.notes ?? description
+  return (
+    <>
+      {resources && (
+        <nav className="knt-card-links" aria-label="学习资料"
+          onClick={stopPropagation} onDoubleClick={stopPropagation}>
+          {resources.links.map(({ href, title, icon, label }) => (
+            <a key={href} href={href} target="_blank" rel="noopener noreferrer" title={title} aria-label={title}>
+              <Icon name={icon} size={16} />
+              <span>{label}</span>
+            </a>
+          ))}
+        </nav>
+      )}
+      {notes && <RichText value={notes} className={compact ? 'knt-richtext knt-richtext--compact' : 'knt-richtext'} />}
+    </>
+  )
+})
+
+function CardCheck({ card, onCheck, disabled }) {
+  const partial = card.checklist_done > 0 && !card.completed
+  const action = card.completed ? '取消完成' : '标记完成'
+  const scope = card.event_type === 'recurring' ? '整个重复日程' : card.checklist_total ? '全部检查项' : '任务'
+  return (
+    <label className="knt-card-check" title={`${scope} · ${action}`}
+      onClick={stopPropagation} onDoubleClick={stopPropagation} onMouseDown={stopPropagation}>
+      <input type="checkbox" aria-label={`${action}「${card.title}」${scope}`}
+        ref={node => { if (node) node.indeterminate = partial }}
+        checked={card.completed} disabled={disabled}
+        onChange={event => onCheck(card, event.target.checked)} />
+    </label>
+  )
+}
+
+function InlineChecklist({ card, onCheck, disabled }) {
+  return (
+    <div className="knt-inline-checks" onClick={stopPropagation} onDoubleClick={stopPropagation}>
+      {card.checklist.map(item => (
+        <label key={item.id} className="knt-inline-check">
+          <input type="checkbox" checked={item.done} disabled={disabled}
+            onChange={event => onCheck(card, event.target.checked, item.id)} />
+          <RichText value={item.text} className="knt-richtext" />
+        </label>
+      ))}
+    </div>
+  )
+}
 
 function App() {
-  const today = useMemo(() => formatIso(new Date()), [])
+  const [nowTime, setNowTime] = useState(() => new Date())
+  const today = formatIso(nowTime)
+  const [milestones, setMilestones] = useState([])
+  const datedMilestones = useMemo(() => milestones.map(item => ({
+    ...item, days: dayDistance(today, item.date),
+  })), [milestones, today])
   const [boards, setBoards] = useState([])
   const [activeBoardId, setActiveBoardId] = useState('')
-  const [selectedDay, setSelectedDay] = useState(today)
-  const [calendarMonth, setCalendarMonth] = useState(today.slice(0, 7))
+  const [boardLink] = useState(readBoardLink)
+  const [selectedDay, setSelectedDay] = useState(boardLink.day || today)
+  const [calendarMonth, setCalendarMonth] = useState(selectedDay.slice(0, 7))
   const [timelineStartDay, setTimelineStartDay] = useState(
-    addDaysToIso(today, -Math.floor(TIMELINE_DAY_WINDOW / 2)),
+    () => addDaysToIso(selectedDay, -Math.floor(TIMELINE_DAY_WINDOW / 2)),
   )
   const [includeArchived, setIncludeArchived] = useState(false)
   const [searchText, setSearchText] = useState('')
   const [timedOnly, setTimedOnly] = useState(false)
   const [timelineRange, setTimelineRange] = useState('workday')
   const [timelineHourHeight, setTimelineHourHeight] = useState(DEFAULT_TIMELINE_HOUR_HEIGHT)
-  const [boardView, setBoardView] = useState({ board: null, lanes: [], timeline_events: [], day: today })
+  const [boardView, setBoardView] = useState({ board: null, lanes: [], timeline_events: [], day: selectedDay })
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const { toggle: checkCard, waitForChecks, pendingCheck } = useCardCompletion(setBoardView, setError)
   const [notice, setNotice] = useState('')
   const [newBoardTitle, setNewBoardTitle] = useState('')
   const [newLaneTitle, setNewLaneTitle] = useState('')
   const [cardDrafts, setCardDrafts] = useState({})
   const [selectedCardId, setSelectedCardId] = useState('')
   const [selectedLaneId, setSelectedLaneId] = useState('')
-  const [cardForm, setCardForm] = useState(toCardForm(null, today))
+  const [cardForm, setCardForm] = useState(() => toCardForm(null, selectedDay))
   const [timelineDraftPreview, setTimelineDraftPreview] = useState(null)
   const [boardForm, setBoardForm] = useState({ title: '', description: '', color: 'slate' })
   const [editingLaneId, setEditingLaneId] = useState('')
   const [editingLaneTitle, setEditingLaneTitle] = useState('')
   const [newChecklistText, setNewChecklistText] = useState('')
   const [menu, setMenu] = useState('')
-  const [showSchedule, setShowSchedule] = useState(false)
+  const [showSchedule, setShowSchedule] = useState(
+    () => Boolean(boardLink.day && !boardLink.cardId) && window.matchMedia('(max-width: 1099px)').matches,
+  )
   const toggleMenu = (name) => setMenu(current => current === name ? '' : name)
   const [isCardDetailOpen, setIsCardDetailOpen] = useState(false)
   const [isBoardEditorOpen, setIsBoardEditorOpen] = useState(false)
-  const [nowTime, setNowTime] = useState(new Date())
   const laneStripRef = useRef(null)
   const timelineScrollRef = useRef(null)
   const timelineCanvasRef = useRef(null)
@@ -721,10 +786,6 @@ function App() {
   const selectedDayLabel = useMemo(
     () => monthDayFormatter.format(new Date(`${selectedDay}T12:00:00`)),
     [selectedDay],
-  )
-  const calendarLabel = useMemo(
-    () => monthLabelFormatter.format(new Date(`${calendarMonth}-01T12:00:00`)),
-    [calendarMonth],
   )
   const timelineDays = useMemo(
     () => Array.from({ length: TIMELINE_DAY_WINDOW }, (_, index) => addDaysToIso(timelineStartDay, index)),
@@ -755,6 +816,15 @@ function App() {
   const allCards = useMemo(() => (
     (boardView.lanes || []).flatMap((lane) => lane.cards || [])
   ), [boardView.lanes])
+  const checks = useMemo(() => {
+    const progress = { done: 0, total: 0 }
+    for (const card of allCards) {
+      if (card.archived) continue
+      progress.done += card.checklist_done
+      progress.total += card.checklist_total
+    }
+    return progress
+  }, [allCards])
   const lanesById = useMemo(() => (
     Object.fromEntries((boardView.lanes || []).map((lane) => [lane.id, lane]))
   ), [boardView.lanes])
@@ -825,36 +895,30 @@ function App() {
     })
   }, [boardView.lanes, searchText, timedOnly])
 
-  const monthCells = useMemo(() => buildMonthCells(calendarMonth), [calendarMonth])
-  const monthEventCount = useMemo(() => {
-    const counts = {}
-    monthCells.forEach((cell) => {
-      if (cell.inMonth) {
-        counts[cell.iso] = countTimedCardsOnDay(allCards, cell.iso)
+  const getMonthCells = useCallback((month, inMonthOnly = false) => {
+    const cells = buildMonthCells(month).filter(cell => !inMonthOnly || cell.inMonth)
+    // Include the previous evening for events that continue past midnight.
+    const first = addDaysToIso(cells[0].iso, -1)
+    const last = cells.at(-1).iso
+    const cards = allCards.filter(card => {
+      if (card.event_type === 'recurring') {
+        return (!card.date || card.date <= last) && (!card.repeat_end_date || card.repeat_end_date >= first)
       }
+      return card.event_type !== 'none' && card.date >= first && card.date <= last
     })
-    return counts
-  }, [allCards, monthCells])
-  const monthDeadlineCount = useMemo(() => {
-    const counts = {}
-    monthCells.forEach((cell) => {
-      if (cell.inMonth) {
-        counts[cell.iso] = countDeadlineCardsOnDay(allCards, cell.iso)
+    return cells.map(cell => {
+      const events = []
+      for (const card of cards) {
+        const [segment] = buildCardTimelineSegments(card, cell.iso)
+        if (!segment) continue
+        const deadline = card.event_type === 'deadline'
+        const time = deadline ? segment.end_time : segment.start_time
+        events.push({ id: card.id, title: card.title, time, deadline })
       }
+      events.sort((a, b) => a.time.localeCompare(b.time))
+      return { ...cell, events }
     })
-    return counts
-  }, [allCards, monthCells])
-  const selectedRecurringVisibleDays = useMemo(() => {
-    const eventType = String(selectedCard?.event_type || 'none')
-    if (!selectedCard || eventType !== 'recurring') return new Set()
-    const highlighted = new Set()
-    monthCells.forEach((cell) => {
-      if (cardAppearsOnDay(selectedCard, cell.iso)) {
-        highlighted.add(cell.iso)
-      }
-    })
-    return highlighted
-  }, [selectedCard, monthCells])
+  }, [allCards])
 
   const hasFilters = useMemo(
     () => Boolean(searchText.trim() || timedOnly),
@@ -867,6 +931,7 @@ function App() {
       setLoading(true)
     }
     try {
+      await waitForChecks()
       const boardsPayload = await getBoards()
       const items = boardsPayload?.items || []
       setBoards(items)
@@ -884,13 +949,18 @@ function App() {
       }
 
       const viewPayload = await getBoardView(targetBoardId, preferredDay, { includeArchived })
+      const lanes = viewPayload?.lanes || []
       setBoardView({
         board: viewPayload?.board || null,
-        lanes: viewPayload?.lanes || [],
+        lanes,
         timeline_events: viewPayload?.timeline_events || [],
         day: viewPayload?.day || preferredDay,
       })
       setSelectedDay(viewPayload?.day || preferredDay)
+      if (options.cardId && lanes.some(lane => lane.cards?.some(card => card.id === options.cardId))) {
+        setShowSchedule(false)
+        setSelectedCardId(options.cardId)
+      }
       setBoardForm({
         title: String(viewPayload?.board?.title || ''),
         description: boardDescription(viewPayload?.board),
@@ -915,6 +985,7 @@ function App() {
     setSaving(true)
     setError('')
     try {
+      await waitForChecks()
       const result = await mutation()
       await loadBoardData(boardId, day, { silent: true })
       if (successMessage) setNotice(successMessage)
@@ -976,7 +1047,7 @@ function App() {
   }
 
   useEffect(() => {
-    void loadBoardData(activeBoardId, selectedDay)
+    void loadBoardData(boardLink.boardId, selectedDay, { cardId: boardLink.cardId })
   }, [])
 
   useEffect(() => {
@@ -986,15 +1057,22 @@ function App() {
   }, [notice])
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNowTime(new Date()), 30000)
-    return () => window.clearInterval(timer)
+    const refreshTime = () => setNowTime(new Date())
+    const timer = window.setInterval(refreshTime, 30000)
+    document.addEventListener('visibilitychange', refreshTime)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', refreshTime)
+    }
   }, [])
 
+  // Use the day at editor opening without resetting unsaved edits on calendar navigation.
+  const resetCardForm = useEffectEvent(card => setCardForm(toCardForm(card, selectedDay)))
   useEffect(() => {
     if (!selectedCard) return
     if (isCardDetailOpen && timelineDraftPreview?.card_id === selectedCard.id) return
-    setCardForm(toCardForm(selectedCard, selectedDay))
-  }, [selectedCard, selectedDay, isCardDetailOpen, timelineDraftPreview?.card_id])
+    resetCardForm(selectedCard)
+  }, [selectedCard, isCardDetailOpen, timelineDraftPreview?.card_id])
 
   useEffect(() => {
     if (!selectedCardId) return
@@ -1158,8 +1236,9 @@ function App() {
     if (!selectedCardId) return
     const cardNode = cardItemRefs.current[selectedCardId]
     if (!cardNode) return
-    cardNode.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
-  }, [selectedCardId, filteredLanes])
+    const linked = selectedCardId === boardLink.cardId
+    cardNode.scrollIntoView({ behavior: linked ? 'instant' : 'smooth', block: linked ? 'start' : 'nearest', inline: 'center' })
+  }, [selectedCardId, selectedCard?.position, selectedCard?.lane_id, boardLink.cardId, searchText, timedOnly])
 
   useEffect(() => {
     const handleGlobalArrowShortcut = (event) => {
@@ -1398,8 +1477,10 @@ function App() {
     }
   }
 
-  const openCardDetail = (cardId) => {
+  const openCardDetail = async (cardId) => {
     if (!cardId) return
+    const pending = pendingCheck(cardId)
+    if (pending) await pending
     const linkedCard = allCards.find((item) => item.id === cardId)
     if (linkedCard?.lane_id) {
       setSelectedLaneId(linkedCard.lane_id)
@@ -1990,7 +2071,7 @@ function App() {
       <header className="knt-topbar">
         <h1 className="knt-brand">
           <img src={import.meta.env.BASE_URL + 'knotodo.svg'} alt="" width="34" height="34" />
-          KnoTodo
+          Knot Todo
         </h1>
         <label className="knt-search">
           <Icon name="search" size={18} />
@@ -1999,6 +2080,11 @@ function App() {
           {!searchText && <kbd>/</kbd>}
         </label>
         <div className="knt-topbar-right">
+          <Milestones items={datedMilestones} onChange={setMilestones} today={today}
+            onJump={day => {
+              handlePickDay(day)
+              if (window.matchMedia('(max-width: 1099px)').matches) setShowSchedule(true)
+            }} />
           <div className="knt-dropdown">
             <button className="knt-quiet" type="button" aria-label="快捷键与日程规则"
               aria-expanded={menu === 'help'} onClick={() => toggleMenu('help')}>
@@ -2007,6 +2093,7 @@ function App() {
             {menu === 'help' && (
               <section className="knt-menu knt-help">
                 <h3>看板快捷键</h3>
+                <p>勾选标题前的圆圈可完成整张卡，也可逐项勾选。直接勾选会自动保存，重复日程共用完成状态。</p>
                 <p>按 <kbd>/</kbd> 搜索。双击卡片或日程可编辑详情。</p>
                 <p>选择卡片后，按 <kbd>Alt</kbd> 和方向键可移动卡片。</p>
                 <p>点击列表空白处选中列表。按 <kbd>Alt</kbd> 和左右键移动列表，上下键切换列表。</p>
@@ -2077,8 +2164,8 @@ function App() {
           <button className="knt-tab" aria-pressed={timedOnly} onClick={() => setTimedOnly(true)}>
             <Icon name="clock" />已排期 <span className="knt-count">{allCards.filter(card => card.event_type !== 'none').length}</span>
           </button>
-          {activeBoard?.checklist_total > 0 && (
-            <span className="knt-progress"><Icon name="done" />检查项 {activeBoard.checklist_done}/{activeBoard.checklist_total}</span>
+          {checks.total > 0 && (
+            <span className="knt-progress"><Icon name="done" />检查项 {checks.done}/{checks.total}</span>
           )}
           <label className="knt-archive">
             <input type="checkbox" checked={includeArchived} disabled={isCardDetailVisible}
@@ -2152,6 +2239,7 @@ function App() {
                     {(lane.cards || []).map((card) => (
                       <article
                         key={card.id}
+                        data-completed={card.completed}
                         className={`knt-card tone-${card.color || 'slate'}${selectedCardId === card.id ? ' is-selected' : ''}${card.archived ? ' is-archived' : ''}`}
                         ref={(node) => {
                           if (node) cardItemRefs.current[card.id] = node
@@ -2164,6 +2252,7 @@ function App() {
                         onDoubleClick={() => openCardDetail(card.id)}
                       >
                         <header className="knt-card-head">
+                          <CardCheck card={card} onCheck={checkCard} disabled={loading || saving || card.archived} />
                           <strong>{card.title}</strong>
                           <button className="knt-quiet" title="编辑卡片" aria-label={`编辑 ${card.title}`}
                             onClick={(event) => { event.stopPropagation(); openCardDetail(card.id) }}>
@@ -2175,7 +2264,10 @@ function App() {
                             {card.labels.map((label) => <span key={label} className="knt-chip">{label}</span>)}
                           </div>
                         )}
-                        {card.description && <RichText value={card.description} className="knt-richtext knt-richtext--compact" />}
+                        {card.description && <CardDescription description={card.description} checklist={card.checklist} compact />}
+                        {card.checklist_total > 0 && (
+                          <InlineChecklist card={card} onCheck={checkCard} disabled={loading || saving || card.archived} />
+                        )}
                         {card.event_type !== 'none' && (
                           <div className="knt-card-time"><Icon name="clock" size={14} />{summarizeCardTime(card)}</div>
                         )}
@@ -2260,7 +2352,7 @@ function App() {
                   <div className="knt-form-row">
                     <label>预览</label>
                     <div className="knt-markdown-preview">
-                      <RichText value={cardForm.description || '_无描述_'} className="knt-richtext" />
+                      <CardDescription description={cardForm.description || '_无描述_'} checklist={cardForm.checklist} />
                     </div>
                   </div>
                   <div className="knt-form-grid">
@@ -2517,62 +2609,13 @@ function App() {
 
         {showSchedule && <button className="knt-backdrop" aria-label="关闭日程" onClick={() => setShowSchedule(false)} />}
         <aside className="knt-sidebar">
-          <section className="knt-panel">
-            <header className="knt-panel-head">
-              <h2><Icon name="calendar" />{calendarLabel}</h2>
-              <div className="knt-inline-actions">
-                <button type="button" className="knt-quiet" aria-label="上个月" onClick={() => setCalendarMonth((current) => shiftMonthKey(current, -1))}>
-                  <Icon name="left" />
-                </button>
-                <button className="knt-quiet" onClick={handleJumpNow}>今天</button>
-                <button type="button" className="knt-quiet" aria-label="下个月" onClick={() => setCalendarMonth((current) => shiftMonthKey(current, 1))}>
-                  <Icon name="right" />
-                </button>
-                <button type="button" className="knt-modal-close knt-schedule-close" aria-label="关闭日程面板" onClick={() => setShowSchedule(false)}>
-                  ×
-                </button>
-              </div>
-            </header>
-            <div className="knt-calendar-grid knt-calendar-grid--weekday">
-              {CALENDAR_WEEKDAYS.map((weekday) => (
-                <span key={weekday}>{weekday}</span>
-              ))}
-            </div>
-            <div className="knt-calendar-grid">
-              {monthCells.map((cell) => (
-                <button
-                  key={cell.iso}
-                  type="button"
-                  className={`knt-calendar-cell${cell.inMonth ? '' : ' is-outside'}${cell.iso === selectedDay ? ' is-selected' : ''}${selectedRecurringVisibleDays.has(cell.iso) ? ' is-recurring-focus' : ''}`}
-                  aria-label={`${cell.iso}，${monthEventCount[cell.iso] || 0} 项日程`}
-                  aria-pressed={cell.iso === selectedDay}
-                  aria-current={cell.iso === today ? 'date' : undefined}
-                  onClick={() => { handlePickDay(cell.iso) }}
-                >
-                  <div className="knt-calendar-cell-head">
-                    <strong>{cell.date}</strong>
-                    <span className="knt-calendar-cell-marks">
-                      {cell.inMonth && monthEventCount[cell.iso] > 0 && (
-                        <span className="knt-calendar-event-mark" title={`${monthEventCount[cell.iso]} 项日程`} />
-                      )}
-                      {selectedRecurringVisibleDays.has(cell.iso) ? (
-                        <span
-                          className="knt-calendar-recurring-mark"
-                          title="选中的重复日程包含这一天"
-                        />
-                      ) : null}
-                      {cell.inMonth && monthDeadlineCount[cell.iso] > 0 ? (
-                        <span
-                          className="knt-calendar-deadline-mark"
-                          title={`截止 ${monthDeadlineCount[cell.iso]}`}
-                        />
-                      ) : null}
-                    </span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </section>
+          <MonthCalendar
+            month={calendarMonth} getMonthCells={getMonthCells} today={today} selectedDay={selectedDay}
+            milestones={datedMilestones}
+            recurringId={selectedCard?.event_type === 'recurring' ? selectedCard.id : null}
+            onShift={offset => setCalendarMonth(current => shiftMonthKey(current, offset))}
+            onToday={handleJumpNow} onPick={handlePickDay} onCloseSchedule={() => setShowSchedule(false)}
+          />
 
           <section className={`knt-panel knt-panel--timeline${isCardDetailVisible ? ' is-card-detail-open' : ''}`}>
             <header className="knt-panel-head">
@@ -2621,6 +2664,7 @@ function App() {
                 {timelineLayout.map((item) => (
                   <button
                     key={`quick-${item.id}-${item.occurrence_date || selectedDay}-${item.segment_index || 0}-${item.start_time}`}
+                    data-completed={item.card.completed}
                     type="button"
                     className={`knt-timeline-quickitem${selectedCardId === item.id ? ' is-selected' : ''}`}
                     onClick={() => {
@@ -2730,6 +2774,7 @@ function App() {
                       return (
                         <article
                           key={`${day}-${item.id}-${item.occurrence_date || day}-${item.segment_index || 0}-${item.start_time}-${item.end_time}`}
+                          data-completed={item.card.completed}
                           className={`knt-timeline-event tone-${item.color || 'slate'}${selectedCardId === item.id ? ' is-selected' : ''}${enableResizeHandles ? ' is-resizable' : ''}${compact && !isDeadline ? ' is-compact' : ''}${isDeadline ? ' is-deadline' : ''}`}
                           style={{
                             top: `${top}px`,
@@ -2774,6 +2819,9 @@ function App() {
                             openCardDetail(item.id)
                           }}
                         >
+                          {!isDeadline && !isCardDetailOpen && (
+                            <CardCheck card={item.card} onCheck={checkCard} disabled={loading || saving || item.card.archived} />
+                          )}
                           {isDeadline ? (
                             selectedCardId === item.id ? (
                               <span className="knt-timeline-deadline-label">{item.title} · {item.end_time}</span>

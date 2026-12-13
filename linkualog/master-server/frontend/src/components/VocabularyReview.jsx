@@ -3982,7 +3982,7 @@ export default function VocabularyReview({
         currentNodeId={visibleRelationGraph.focusNodeId}
         onOpenVocabularyEntry={handleOpenRelationEntry}
         openNodeOnClick={!relationGraphPending}
-        fitContainerHeight={!mobileSimple}
+        fitContainerHeight
       />
       {relationGraphPending ? (
         <div className="vocab-review-relation-graph-loading" aria-hidden="true" />

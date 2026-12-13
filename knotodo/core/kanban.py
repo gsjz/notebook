@@ -370,6 +370,17 @@ def _apply_card_patch(card: dict, payload: dict, state: dict) -> tuple[str, str]
     return old_lane_id, old_board_id
 
 
+def _card_view(card: dict) -> dict:
+    checklist = card["checklist"]
+    done = sum(item["done"] for item in checklist)
+    return {
+        **card,
+        "checklist_total": len(checklist),
+        "checklist_done": done,
+        "completed": done == len(checklist) if checklist else card.get("completed", False),
+    }
+
+
 def _board_summary(state: dict, board: dict) -> dict:
     board_id = board["id"]
     lanes = [item for item in state.get("lanes", []) if item.get("board_id") == board_id]
@@ -494,6 +505,7 @@ def _build_timeline(cards: list[dict], lanes_by_id: dict[str, dict], target_day:
             timeline.append({
                 "id": card["id"],
                 "title": card["title"],
+                "completed": card["completed"],
                 "lane_id": card.get("lane_id", ""),
                 "lane_title": lane.get("title", "") if lane else "",
                 "color": card.get("color", "slate"),
@@ -533,7 +545,7 @@ def get_board_view(board_id: str, target_day: str | None = None, include_archive
 
     safe_day = _normalize_date_text(target_day) if target_day else date.today().isoformat()
     lanes = _sorted_board_lanes(state, board_id)
-    cards = [item for item in state.get("cards", []) if item.get("board_id") == board_id]
+    cards = [_card_view(item) for item in state.get("cards", []) if item.get("board_id") == board_id]
     if not include_archived:
         cards = [item for item in cards if not bool(item.get("archived", False))]
     cards.sort(key=lambda item: (item.get("lane_id", ""), int(item.get("position", POSITION_STEP)), item.get("updated_at", ""), item.get("id", "")))
@@ -543,13 +555,7 @@ def get_board_view(board_id: str, target_day: str | None = None, include_archive
     for card in cards:
         lane_id = card.get("lane_id")
         if lane_id in cards_by_lane:
-            checklist = card.get("checklist") or []
-            done_count = sum(1 for item in checklist if item.get("done"))
-            cards_by_lane[lane_id].append({
-                **card,
-                "checklist_total": len(checklist),
-                "checklist_done": done_count,
-            })
+            cards_by_lane[lane_id].append(card)
 
     lane_payloads = [{**lane, "cards": cards_by_lane.get(lane["id"], [])} for lane in lanes]
     timeline_events = _build_timeline(cards, lanes_by_id, safe_day)
@@ -881,7 +887,8 @@ def create_card(payload: dict) -> dict:
         return card_id, True
 
     created_id, saved = mutate_state(mutator)
-    return next((item for item in saved.get("cards", []) if item["id"] == created_id), {"id": created_id, "title": title})
+    created = _find_card(saved, created_id)
+    return _card_view(created) if created else {"id": created_id, "title": title}
 
 
 def update_card(card_id: str, payload: dict) -> dict | None:
@@ -899,16 +906,51 @@ def update_card(card_id: str, payload: dict) -> dict | None:
             before_card_id=payload.get("before_card_id"),
             after_card_id=payload.get("after_card_id"),
         )
-        _resequence_cards(state, old_lane_id)
-        _resequence_cards(state, card["lane_id"], moving_card_id=card_id, target_index=target_index)
-        _touch_board(state, old_board_id)
+        if old_lane_id != card["lane_id"]:
+            _resequence_cards(state, old_lane_id)
+        if old_lane_id != card["lane_id"] or target_index is not None:
+            _resequence_cards(state, card["lane_id"], moving_card_id=card_id, target_index=target_index)
+        if old_board_id != card["board_id"]:
+            _touch_board(state, old_board_id)
         _touch_board(state, card["board_id"])
         return card_id, True
 
     updated_id, saved = mutate_state(mutator)
-    if updated_id is None:
-        return None
-    return next((item for item in saved.get("cards", []) if item["id"] == updated_id), None)
+    updated = _find_card(saved, updated_id) if updated_id else None
+    return _card_view(updated) if updated else None
+
+
+def set_card_completion(card_id: str, done: bool, item_id: str | None = None) -> dict | None:
+    """Apply just this check to the latest card while holding the state lock."""
+    def mutator(state: dict) -> tuple[dict | None, bool]:
+        card = _find_card(state, card_id)
+        if card is None:
+            return None, False
+
+        targets = card["checklist"]
+        if item_id is not None:
+            targets = [item for item in targets if item["id"] == item_id]
+            if not targets:
+                raise CalendarValidationError("检查项不存在。", status_code=404)
+            if len(targets) > 1:
+                raise CalendarValidationError("检查项标识重复，无法单独勾选。", status_code=409)
+
+        if targets:
+            if all(item["done"] == done for item in targets):
+                return card, False
+            for item in targets:
+                item["done"] = done
+        elif card.get("completed", False) == done:
+            return card, False
+        else:
+            card["completed"] = done
+
+        card["updated_at"] = _utc_timestamp()
+        _touch_board(state, card["board_id"])
+        return card, True
+
+    updated, _ = mutate_state(mutator)
+    return _card_view(updated) if updated else None
 
 
 def move_card(

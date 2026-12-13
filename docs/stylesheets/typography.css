@@ -8,6 +8,18 @@ body {
   --md-code-font-family: var(--md-code-font);
 }
 
+.md-content .md-typeset :is(p, figure, article) > img:only-child:not(.twemoji, .emoji),
+.md-content .md-typeset p > a:only-child > img:only-child:not(.twemoji, .emoji) {
+  display: block;
+  margin-inline: auto;
+}
+
+.md-content .md-typeset .md-typeset__table {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+}
+
 @media screen {
   body {
     font-variant-numeric: tabular-nums;

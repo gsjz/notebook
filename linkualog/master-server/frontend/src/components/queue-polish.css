@@ -1,22 +1,15 @@
 /* Keep the study controls readable without hover, including on touch screens. */
 .master-shell .vocab-queue-dock .vocab-queue-score-button {
-  grid-template-rows: auto auto;
-  align-content: center;
-  gap: 3px;
+  place-items: center;
   min-height: 42px;
   padding: 4px 2px !important;
 }
 
-.master-shell .vocab-queue-dock .vocab-queue-score-number {
-  font-size: 14px;
-  font-weight: 750;
+.master-shell .vocab-queue-dock .vocab-queue-score-emoji {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", emoji;
+  font-size: 22px;
+  font-weight: 400;
   line-height: 1;
-}
-
-.master-shell .vocab-queue-dock .vocab-queue-score-label {
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.2;
 }
 
 .master-shell .vocab-queue-dock .vocab-queue-current-status {

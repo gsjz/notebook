@@ -45,7 +45,7 @@ export default function ImageUploader() {
       {llmResult && (
         <div style={{ marginTop: '20px', padding: '15px', background: 'var(--ms-surface-muted)', border: '1px solid var(--ms-border)', borderRadius: '6px', textAlign: 'left' }}>
           <h4 style={{ marginTop: 0 }}>LLM 提取结果：</h4>
-          <pre style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word', fontSize: '14px', margin: 0, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' }}>
+          <pre style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word', fontSize: '14px', margin: 0 }}>
             {llmResult}
           </pre>
         </div>

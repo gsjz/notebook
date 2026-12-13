@@ -3,6 +3,9 @@ services:
     build:
       context: ./linkualog/master-server
       dockerfile: Dockerfile
+      additional_contexts:
+        notebook_fonts: ./docs/assets/fonts
+        notebook_styles: ./docs/stylesheets
       args:
         VITE_BASE_PATH: /
     environment:
@@ -34,6 +37,9 @@ services:
     build:
       context: ./knotodo
       dockerfile: Dockerfile
+      additional_contexts:
+        notebook_fonts: ./docs/assets/fonts
+        notebook_styles: ./docs/stylesheets
       args:
         APT_MIRROR_BASE: ${KNOTODO_APT_MIRROR_BASE:-https://mirrors.tuna.tsinghua.edu.cn}
         NPM_REGISTRY: ${KNOTODO_NPM_REGISTRY:-https://registry.npmmirror.com}

@@ -1132,6 +1132,34 @@
 
 /* Workspace layout */
 
+.due-review-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 14px;
+  border-bottom: 1px solid var(--ms-border);
+  padding: 5px 10px;
+  font-size: 13px;
+  color: var(--ms-text-muted);
+  background: var(--ms-surface-muted);
+}
+
+.due-review-bar a {
+  color: var(--ms-text);
+  text-underline-offset: 3px;
+}
+
+.due-review-bar button {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: var(--ms-radius-sm);
+  cursor: pointer;
+  background: var(--ms-text);
+  color: var(--ms-bg);
+}
+
 .master-pane {
   display: none;
   flex: 1;
@@ -2507,7 +2535,7 @@
 }
 
 .visual-force-viewport {
-  transform-box: fill-box;
+  transform-box: view-box;
   transform-origin: 0 0;
 }
 
@@ -2583,21 +2611,26 @@
 }
 
 .visual-force-link {
-  opacity: 0.72;
-  stroke-width: 2;
+  opacity: .59;
+  stroke-width: 1.6;
   stroke-linecap: round;
+  transition: opacity .14s;
 }
 
 .visual-force-link.is-cross {
-  stroke-width: 2.4;
-  stroke-dasharray: 6 5;
+  stroke-dasharray: 5 4;
 }
+
+.visual-force-link.is-highlighted { opacity: .93; stroke-width: 2; }
+.visual-force-link.is-muted { opacity: .16; }
+.visual-force-node.is-muted { opacity: .58; }
 
 .visual-force-node {
   cursor: grab;
   outline: none;
   touch-action: none;
   user-select: none;
+  transition: opacity .14s;
 }
 
 .visual-force-node:active {
@@ -2605,33 +2638,50 @@
 }
 
 .visual-force-node rect {
-  filter: drop-shadow(0 5px 10px rgba(17, 17, 17, 0.08));
-  stroke-width: 1.5;
-}
-
-.visual-force-node.is-current rect {
-  stroke-width: 2;
-  filter: drop-shadow(0 7px 13px rgba(249, 115, 22, 0.2));
+  fill: #fff;
+  filter: drop-shadow(0 2px 3px #1922310d);
+  stroke-width: 1.3;
+  stroke-opacity: .55;
 }
 
 .visual-force-node.is-selected rect {
-  stroke-width: 2.2;
-  filter: drop-shadow(0 8px 14px rgba(17, 17, 17, 0.16));
+  fill: #eff6ff;
+  stroke: #2563eb;
+  stroke-opacity: 1;
+  stroke-width: 1.8;
 }
 
+.visual-force-node.is-current rect {
+  fill: #fff4d7;
+  stroke: #da941e;
+  stroke-opacity: 1;
+  stroke-width: 1.8;
+}
+
+.visual-force-node:is(:hover, :focus-visible) rect { stroke-opacity: 1; stroke-width: 2.5; }
+.visual-force-label {
+  display: grid;
+  align-content: center;
+  height: 100%;
+  padding: 0 8px;
+  text-align: center;
+  color: var(--ms-text);
+}
 .visual-force-node-word,
 .visual-force-node-category {
-  pointer-events: none;
-  fill: var(--ms-text);
-  font-family: inherit;
-  font-size: 10.5px;
-  font-weight: 760;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
 }
 
 .visual-force-node-category {
-  fill: var(--ms-text-muted);
-  font-size: 8.5px;
-  font-weight: 650;
+  color: var(--ms-text-muted);
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 450;
 }
 
 .visual-graph-inspector {
@@ -3040,6 +3090,7 @@
 
 .vocab-review .vocab-review-relation-graph {
   width: 100%;
+  grid-template-rows: minmax(0, 1fr);
   overflow: hidden !important;
 }
 
@@ -3163,21 +3214,25 @@
 }
 
 .vocab-review .vocab-review-relation-graph .visual-graph-workspace {
-  grid-template-columns: 1fr !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
   gap: 0 !important;
   padding: 0 !important;
 }
 
 .vocab-review .vocab-review-relation-graph .visual-graph-canvas,
 .vocab-review .vocab-review-relation-graph .visual-force-graph {
-  min-height: 150px !important;
+  min-height: 0 !important;
+  height: 100%;
+  box-sizing: border-box;
 }
 
 .vocab-review .vocab-review-relation-graph .visual-graph-canvas {
-  padding-bottom: 40px;
+  padding-bottom: 44px;
   border-color: transparent !important;
   border-radius: 0;
-  background: transparent !important;
+  background: radial-gradient(circle, #dbe2eb .85px, transparent 1px) center / 18px 18px, #fafbfd !important;
   box-shadow: none !important;
   overflow: hidden !important;
 }
@@ -3210,14 +3265,6 @@
 
 .vocab-review .vocab-review-relation-graph .visual-force-zone-label {
   display: none;
-}
-
-.vocab-review .vocab-review-relation-graph .visual-force-node-word {
-  font-size: 9.5px;
-}
-
-.vocab-review .vocab-review-relation-graph .visual-force-node-category {
-  font-size: 8px;
 }
 
 /* Responsive UX refinements */
@@ -3631,11 +3678,6 @@
     min-width: 58px;
     padding: 0 5px !important;
     font-size: 10px;
-  }
-
-  .vocab-review .vocab-review-relation-graph .visual-graph-canvas,
-  .vocab-review .vocab-review-relation-graph .visual-force-graph {
-    min-height: 132px !important;
   }
 
   .visual-graph-inspector {

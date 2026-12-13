@@ -1,4 +1,6 @@
 const paths = {
+  expand: 'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5',
+  flag: 'M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0',
   search: 'M21 21l-5-5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0',
   boards: 'M3 4h18v16H3zM9 4v16m6-16v16M3 10h6m0 4h6m0-5h6',
   folder: 'M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18',
@@ -14,6 +16,11 @@ const paths = {
   done: 'M5 12l4 4 10-10',
   keyboard: 'M2 5h20v14H2zM5 9h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2M5 12h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2m3.3 0h.2M8 15h8',
   inbox: 'M2 13l4-9h12l4 9v7H2zM2 13h6l2 3h4l2-3h6',
+  paper: 'M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h4',
+  book: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  answer: 'M19 17H6a2 2 0 0 0 0 4h13V3H6a2 2 0 0 0-2 2v14M8 10l2.5 2.5L15 8',
+  solution: 'M6 3h12a2 2 0 0 1 2 2v16l-4-3H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 10l3 3 5-5',
+  words: 'M3 5h11v15H3zM6 9h5m-5 4h3m8-9 4 1-2 15-3-.5',
 }
 
 export default function Icon({ name, size = 16 }) {

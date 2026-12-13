@@ -24,7 +24,6 @@
   margin: 0;
   min-height: 100%;
   color: var(--ink);
-  font-family: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   background: var(--bg);
 }
 
@@ -2393,9 +2392,9 @@
   min-height: 72px;
 }
 
-.raw-editor {
+.review-scope .raw-editor {
   min-height: 200px;
-  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-family: var(--md-code-font);
   font-size: 12px;
   line-height: 1.55;
 }
@@ -2424,7 +2423,6 @@
   border-radius: 6px;
   border: 1px solid rgba(214, 214, 207, 0.96);
   background: #f4f4f2;
-  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
   font-size: 12px;
   line-height: 1.55;
   white-space: pre-wrap;
@@ -3388,9 +3386,7 @@
 
 .focus-picker,
 .focus-preview-text,
-.focus-token,
-.json-box,
-.raw-editor {
+.focus-token {
   font-family: inherit;
 }
 

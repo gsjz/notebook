@@ -87,6 +87,13 @@ export const getDashboard = (month) => request(`/api/dashboard?month=${encodeURI
 export const getDayView = (day) => request(`/api/day/${encodeURIComponent(day)}`)
 export const searchItems = (query, limit = 20) => request(`/api/search?q=${encodeURIComponent(query)}&limit=${encodeURIComponent(limit)}`)
 export const getTemplates = () => request('/api/templates')
+export const getMilestones = () => request('/api/milestones')
+export const saveMilestone = (id, payload) => request(id ? `/api/milestones/${encodeURIComponent(id)}` : '/api/milestones', {
+  method: id ? 'PATCH' : 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(payload),
+})
+export const deleteMilestone = (id) => request(`/api/milestones/${encodeURIComponent(id)}`, { method: 'DELETE' })
 export const getBoards = () => request('/api/boards')
 export const getBoardView = (boardId, day, options = {}) => {
   const params = new URLSearchParams()
@@ -198,6 +205,13 @@ export const updateCard = (cardId, payload) => request(`/api/cards/${encodeURICo
   method: 'PATCH',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(payload),
+})
+
+export const setCardCompletion = (cardId, done, itemId) => request(`/api/cards/${encodeURIComponent(cardId)}/completion`, {
+  method: 'PATCH',
+  keepalive: true,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ done, item_id: itemId }),
 })
 
 export const moveCard = (cardId, move) => request(`/api/cards/${encodeURIComponent(cardId)}/move`, {

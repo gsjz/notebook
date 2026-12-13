@@ -1,0 +1,12 @@
+@import "../assets/fonts/notoserif-math/setting.css";
+@import "../assets/fonts/notoserif/setting.css";
+@import "../assets/fonts/jbmono/setting.css";
+@import "./typography.css";
+
+:root {
+  font-family: var(--md-text-font);
+}
+
+code, kbd, pre, samp {
+  font-family: var(--md-code-font);
+}

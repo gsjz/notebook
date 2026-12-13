@@ -3691,6 +3691,60 @@ def vocabulary_preprocess_queue(include_finished: bool = True, limit: int = 80):
     return get_preprocess_queue(include_finished=include_finished, limit=limit)
 
 
+@router.get("/api/review/week")
+def review_week(start: date | None = None):
+    """Read seven days of scores and the current queue without building a relation graph."""
+    today = date.today()
+    start = start or today
+    if start > date.max - timedelta(days=6):
+        raise HTTPException(status_code=422, detail="起始日期超出范围。")
+    counts = {(start + timedelta(days=offset)).isoformat(): 0 for offset in range(7)}
+    status_counts = Counter()
+    next_due = None
+    earliest = None
+    skipped = 0
+    for category in list_categories():
+        try:
+            files = list_vocab_files(category)
+        except (OSError, ValueError):
+            skipped += 1
+            continue
+        for path in files:
+            try:
+                payload = load_vocab_file(path)
+                if not isinstance(payload, dict):
+                    raise ValueError("无效的词条")
+                reviews = _safe_reviews(payload.get("reviews"))
+                advice = build_review_advice(reviews, today=today)
+            except (OSError, ValueError, TimeoutError, OverflowError):
+                skipped += 1
+                continue
+            for review in reviews:
+                if review["date"] in counts:
+                    counts[review["date"]] += 1
+            status = advice["status"]
+            status_counts[status] += 1
+            if status in {"overdue", "due_today"}:
+                due = advice["next_review_date"]
+                if earliest is None or due < earliest:
+                    earliest = due
+                    filename = os.path.basename(path)
+                    next_due = {
+                        "category": category,
+                        "file": filename,
+                        "word": str(payload.get("word") or os.path.splitext(filename)[0]),
+                    }
+
+    return {
+        "generated_at": today.isoformat(),
+        "daily": counts,
+        "overdue": status_counts["overdue"],
+        "due_today": status_counts["due_today"],
+        "next_due": next_due,
+        "skipped": skipped,
+    }
+
+
 @router.get("/api/review/visualization")
 def review_visualization(
     category: str | None = None,

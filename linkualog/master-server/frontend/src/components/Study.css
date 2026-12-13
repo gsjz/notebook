@@ -154,9 +154,8 @@
 }
 .study-aside h2 { font-size: 15px; }
 .study-links h2 svg, .study-aside .vocab-review-relation-graph-frame h2 svg { color: #d79124; }
-.study-aside .vocab-review-relation-graph-frame { height: 300px; }
+.study-aside .vocab-review-relation-graph-frame { height: 354px; }
 .study-aside .vocab-review-relation-graph-frame .study-section-head { margin: 0; }
-.study-aside .visual-graph-canvas, .study-aside .visual-force-graph { height: 100%; }
 .study-aside .vocab-review-relation-graph-mode-toggle { box-shadow: none; padding: 0 6px; }
 .study-empty, .study-link-empty { color: var(--ms-text-muted); margin: 0; font-size: 13px; }
 .study-aside .study-link-empty button { font-size: 12px; padding: 0 8px !important; }
@@ -251,7 +250,6 @@
   color: var(--ms-text-muted);
   min-width: 0;
 }
-.vocab-queue-score-number { color: var(--ms-text); }
 .vocab-queue-score-button:is(:hover:enabled, .is-latest) {
   background: #fff7d7;
   border-color: #f1cd5d;

@@ -7,7 +7,7 @@ FROM node:20-bookworm-slim AS frontend-builder
 
 ARG NPM_REGISTRY
 
-WORKDIR /app/frontend
+WORKDIR /app/linkualog/master-server/frontend
 
 RUN npm config set registry "${NPM_REGISTRY}"
 
@@ -15,6 +15,8 @@ COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 
 COPY frontend/ ./
+COPY --from=notebook_fonts / /app/docs/assets/fonts/
+COPY --from=notebook_styles /typography.css /app-typography.css /app/docs/stylesheets/
 ARG VITE_BASE_PATH
 RUN npm run build
 
@@ -51,7 +53,10 @@ COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY . /app/master-server
-COPY --from=frontend-builder /app/frontend/dist /app/master-server/frontend/dist
+COPY --from=frontend-builder /app/linkualog/master-server/frontend/dist /app/master-server/frontend/dist
+COPY --from=notebook_fonts /notoserif/*.txt ./frontend/dist/assets/fonts/notoserif/
+COPY --from=notebook_fonts /notoserif-math/*.txt ./frontend/dist/assets/fonts/notoserif-math/
+COPY --from=notebook_fonts /jbmono/*.txt ./frontend/dist/assets/fonts/jbmono/
 
 ARG VITE_BASE_PATH
 ENV MASTER_SERVER_ROOT_PATH="${VITE_BASE_PATH}"
