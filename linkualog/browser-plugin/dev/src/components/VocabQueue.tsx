@@ -44,8 +44,6 @@ JSON 格式：
   ]
 }`;
 
-const QUEUE_SYNC_INTERVAL_MS = 1800;
-
 const parseLlmJson = (rawText: string): unknown => {
   const trimmed = rawText.trim();
   const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
@@ -98,7 +96,10 @@ const VocabQueue: React.FC = () => {
     const syncAcrossTabs = (e: StorageEvent) => {
       if (e.key === QUEUE_STORAGE_KEY) syncQueue();
     };
-    const toggleQueue = () => setIsOpen(prev => !prev);
+    const toggleQueue = () => {
+      syncQueue();
+      setIsOpen(prev => !prev);
+    };
     const reportCount = () => emitQueueCount(readStoredQueue());
     const enqueueFromEvent = (event: Event) => {
       const detail = (event as CustomEvent).detail || {};
@@ -110,21 +111,21 @@ const VocabQueue: React.FC = () => {
     };
 
     window.addEventListener('storage', syncAcrossTabs);
+    window.addEventListener('focus', syncQueue);
     window.addEventListener(QUEUE_TOGGLE_EVENT, toggleQueue);
     window.addEventListener(QUEUE_REQUEST_COUNT_EVENT, reportCount);
     window.addEventListener(QUEUE_CHANGED_EVENT, syncQueue);
     window.addEventListener('linkual-add-vocab', enqueueFromEvent);
-    const interval = window.setInterval(syncQueue, QUEUE_SYNC_INTERVAL_MS);
 
     reportCount();
 
     return () => {
       window.removeEventListener('storage', syncAcrossTabs);
+      window.removeEventListener('focus', syncQueue);
       window.removeEventListener(QUEUE_TOGGLE_EVENT, toggleQueue);
       window.removeEventListener(QUEUE_REQUEST_COUNT_EVENT, reportCount);
       window.removeEventListener(QUEUE_CHANGED_EVENT, syncQueue);
       window.removeEventListener('linkual-add-vocab', enqueueFromEvent);
-      window.clearInterval(interval);
     };
   }, []);
 
@@ -194,8 +195,6 @@ const VocabQueue: React.FC = () => {
       category: sendingTask.category
     };
 
-    console.info('[Linkual] 发送生词到后端:', serverUrl, payload);
-
     return requestJson({
       url: serverUrl,
       method: 'POST',
@@ -213,7 +212,6 @@ const VocabQueue: React.FC = () => {
 
     sendTaskToServer(sendingTask)
     .then(() => {
-      console.info('[Linkual] 生词发送成功:', sendingTask.word);
       if (deleteOnSuccess) {
         updateStoredTasks(prev => prev.filter(t => t.id !== taskId));
       } else {
@@ -222,7 +220,6 @@ const VocabQueue: React.FC = () => {
     })
     .catch((err: unknown) => {
       const message = err instanceof Error ? err.message : '请求异常';
-      console.error('[Linkual] 生词发送失败:', message, { task: sendingTask });
       updateStoredTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: 'failed', error: message } : t));
     });
   };
@@ -239,11 +236,9 @@ const VocabQueue: React.FC = () => {
       for (const task of tasksToSend) {
         try {
           await sendTaskToServer(task);
-          console.info('[Linkual] 生词发送成功:', task.word);
           updateStoredTasks(prev => prev.filter(t => t.id !== task.id));
         } catch (err: unknown) {
           const message = err instanceof Error ? err.message : '请求异常';
-          console.error('[Linkual] 生词发送失败:', message, { task });
           updateStoredTasks(prev => prev.map(t => t.id === task.id ? { ...t, status: 'failed', error: message } : t));
         }
       }

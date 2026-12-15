@@ -91,7 +91,7 @@
 @media (max-width: 1099px) {
   .knt-milestone-next { display: none; }
 }
-@media (min-width: 581px) and (max-width: 799px), (max-width: 420px) {
+@media (min-width: 581px) and (max-width: 799px), (max-width: 470px) {
   .knt-milestone-trigger strong { display: none; }
 }
 @media (max-width: 480px) {

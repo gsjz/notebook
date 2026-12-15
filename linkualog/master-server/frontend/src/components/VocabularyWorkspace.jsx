@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { useWeeklyPack } from '../hooks/useWeeklyPack';
+import { entriesForDay, nextPackEntry } from '../utils/weeklyPack';
 import VocabularyReview from './VocabularyReview.jsx';
 import ReviewWorkspace from '../review/App.jsx';
 import UiIcon from './UiIcon.jsx';
@@ -173,6 +175,8 @@ function SurfaceLaunchButton({
 }
 
 export default function VocabularyWorkspace({
+  weeklyReview = null,
+  onWeeklyReviewChange,
   currentSelection = null,
   launchRequest = null,
   mobileSimple = false,
@@ -211,8 +215,8 @@ export default function VocabularyWorkspace({
   const randomSnapshotMetaKeyRef = useRef('');
   const queueIdentityRedirectsRef = useRef(new Map());
   const {
-    activeQueue,
-    nextQueue,
+    activeQueue: ordinaryQueue,
+    nextQueue: ordinarySource,
     collapsed: queueDockCollapsed,
     dockPosition: queueDockPosition,
     mobileSheet: queueDockMobileSheet,
@@ -233,9 +237,17 @@ export default function VocabularyWorkspace({
     skipQueueItem,
     replaceQueueItem,
   } = useVocabularyQueues();
+  const { pack, reload, markReviewed } = useWeeklyPack(weeklyReview);
+  const weekItems = useMemo(() => entriesForDay(pack?.entries || [], weeklyReview?.day), [pack, weeklyReview]);
+  const exercise = weekItems.find(item => !item.missing && item.category === currentEntryActions?.category && item.file === currentEntryActions?.file);
+  const weekStatus = pack?.error || (!pack ? '正在读取本周词包…'
+    : weekItems.length ? '请从词包选择词条' : '当天没有词汇练习，可选择整周');
+  const activeQueue = weeklyReview ? 'week' : ordinaryQueue;
+  const nextQueue = weeklyReview ? 'week' : ordinarySource;
   const reviewSurfaceMobileSimple = mobileSimple;
 
   const sharedLaunchRequest = useMemo(() => {
+    if (weeklyReview && !launchRequest) return null;
     const request = buildReviewLaunchRequest({
       category: currentSelection?.category || launchRequest?.category,
       word: currentSelection?.word || currentSelection?.filename || launchRequest?.fileKey || launchRequest?.word,
@@ -243,7 +255,7 @@ export default function VocabularyWorkspace({
     });
     const queueSource = String(launchRequest?.queueSource || launchRequest?.sourceQueue || '').trim();
     return request && queueSource ? { ...request, queueSource } : request;
-  }, [currentSelection?.category, currentSelection?.filename, currentSelection?.word, launchRequest?.category, launchRequest?.fileKey, launchRequest?.focus, launchRequest?.queueSource, launchRequest?.sourceQueue, launchRequest?.word]);
+  }, [weeklyReview, launchRequest, currentSelection?.category, currentSelection?.filename, currentSelection?.word]);
 
   const reviewSurfaceCompactDesktop = compactDesktop;
   const hasSelection = Boolean(sharedLaunchRequest?.filename);
@@ -446,6 +458,7 @@ export default function VocabularyWorkspace({
 
   const handleWorkspaceSelectionChange = useCallback((selection) => {
     if (typeof onSelectionChange !== 'function') return;
+    if (weeklyReview && selection?.queueSource === 'manual') onWeeklyReviewChange(null);
     const [resolvedSelection] = applyQueueIdentityRedirects(
       [selection],
       queueIdentityRedirectsRef.current,
@@ -464,7 +477,7 @@ export default function VocabularyWorkspace({
       filename: resolvedFile,
       fileKey: resolvedFile,
     });
-  }, [onSelectionChange]);
+  }, [onSelectionChange, onWeeklyReviewChange, weeklyReview]);
 
   const handlePrefetchVisible = useCallback(async () => {
     if (prefetchingRefine || prefetchingRelations) return;
@@ -605,6 +618,7 @@ export default function VocabularyWorkspace({
       token: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
     };
     setReviewEntryUpdate(nextUpdate);
+    if (weeklyReview && (identityChanged || change?.deleted)) reload();
     if (change?.deleted) {
       replaceQueueItem({
         category: normalizedCategory,
@@ -701,6 +715,11 @@ export default function VocabularyWorkspace({
     const category = String(item?.category || '').trim();
     const file = String(item?.file || '').trim();
     if (!category || !file) return;
+    if (sourceQueue === 'week') {
+      // Use a single launch path even if the current pool is filtered to another book.
+      onSelectionChange({ category, word: file, queueSource: 'week' });
+      return;
+    }
     const normalizedSourceQueue = ['random', 'manual', 'todo', 'preprocess'].includes(sourceQueue)
       ? sourceQueue
       : activeQueue;
@@ -722,7 +741,28 @@ export default function VocabularyWorkspace({
     }
   }, [activeQueue, onSelectionChange]);
 
-  const handleQueueNextEntry = useCallback(() => {
+  const openedWeek = useRef(null);
+  useEffect(() => {
+    if (!weeklyReview || !pack?.entries || openedWeek.current === weeklyReview) return;
+    const available = weekItems.filter(item => !item.missing);
+    if (!available.length) return;
+    openedWeek.current = weeklyReview;
+    const first = available.find(item => item.category === weeklyReview.category
+      && normalizeVocabularyLaunchWord(item.file) === weeklyReview.resume)
+      || available.find(item => !item.reviewed) || available[0];
+    if (first) jumpToQueueEntry(first, 'week');
+  }, [weeklyReview, pack, weekItems, jumpToQueueEntry]);
+
+  const handleQueueChange = (queue) => {
+    if (queue === 'week') {
+      onWeeklyReviewChange({ start: '', day: '' });
+    } else {
+      if (weeklyReview) onWeeklyReviewChange(null);
+      if (queue) setActiveQueue(queue);
+    }
+  };
+
+  const handleQueueNextEntry = useCallback((afterScore = false) => {
     const currentCategory = String(currentEntryActions?.category || '').trim();
     const rawCurrentFile = String(currentEntryActions?.file || '').trim();
     const currentFile = rawCurrentFile && rawCurrentFile.endsWith('.json')
@@ -730,6 +770,11 @@ export default function VocabularyWorkspace({
       : (rawCurrentFile ? `${rawCurrentFile}.json` : '');
     const fallbackCurrentId = currentCategory && currentFile ? `${currentCategory}/${currentFile}` : '';
     const currentId = fallbackCurrentId || String(currentEntryActions?.id || '').trim();
+    if (nextQueue === 'week') {
+      const next = nextPackEntry(weekItems, currentId, afterScore);
+      if (next) jumpToQueueEntry(next, 'week');
+      return;
+    }
     const nextQueueItems = Array.isArray(queues?.[nextQueue]) ? queues[nextQueue] : [];
     const shouldSkipCurrent = Boolean(
       currentId
@@ -745,7 +790,7 @@ export default function VocabularyWorkspace({
     }
     if (!nextEntry) return;
     jumpToQueueEntry(nextEntry, nextQueue);
-  }, [currentEntryActions?.category, currentEntryActions?.file, currentEntryActions?.id, getNextEntry, jumpToQueueEntry, nextQueue, queues, skipQueueItem]);
+  }, [currentEntryActions?.category, currentEntryActions?.file, currentEntryActions?.id, getNextEntry, jumpToQueueEntry, nextQueue, queues, skipQueueItem, weekItems]);
 
   const visibleEntries = Array.isArray(visibleScope.entries) ? visibleScope.entries : [];
   const selectedVisibleEntry = visibleScope.selectedEntry || null;
@@ -918,12 +963,16 @@ export default function VocabularyWorkspace({
         collapsed={queueDockCollapsed}
         dockPosition={queueDockPosition}
         mobileSheet={queueDockMobileSheet}
-        queues={queues}
+        weeklyPack={pack}
+        weekDay={weeklyReview?.day || ''}
+        onWeekDayChange={day => onWeeklyReviewChange({ start: weeklyReview.start, day })}
+        onReloadWeek={reload}
+        queues={weeklyReview ? { ...queues, week: weekItems } : queues}
         cursor={cursor}
         todoIds={todoIds}
-        currentEntryActions={currentEntryActions}
+        currentEntryActions={weeklyReview && !launchRequest ? null : currentEntryActions}
         settingsOpen={queueSettingsOpen}
-        onActiveQueueChange={setActiveQueue}
+        onActiveQueueChange={handleQueueChange}
         onNextQueueChange={setNextQueue}
         onCollapsedChange={setQueueDockCollapsed}
         onDockPositionChange={setQueueDockPosition}
@@ -953,6 +1002,11 @@ export default function VocabularyWorkspace({
             mobileSimple={reviewSurfaceMobileSimple}
             compactDesktop={reviewSurfaceCompactDesktop}
             selectionMode={studyMode}
+            weeklyReview={Boolean(weeklyReview)}
+            exercise={exercise}
+            weekStatus={weekStatus}
+            onReviewSaved={markReviewed}
+            onDeleteSaved={weeklyReview ? reload : null}
             onSelectionChange={handleWorkspaceSelectionChange}
             onVisibleScopeChange={handleVisibleScopeChange}
             onQueueSnapshotChange={handleQueueSnapshotChange}

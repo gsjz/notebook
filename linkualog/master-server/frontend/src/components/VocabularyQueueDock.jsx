@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import WeeklyPack from './WeeklyPack';
 import UiIcon from './UiIcon.jsx';
 import { QUEUE_LABELS } from '../hooks/useVocabularyQueues.js';
 
@@ -78,6 +79,10 @@ const escapeSelectorValue = (value) => {
 };
 
 export default function VocabularyQueueDock({
+  weeklyPack,
+  weekDay,
+  onWeekDayChange,
+  onReloadWeek,
   activeQueue,
   nextQueue,
   collapsed,
@@ -118,17 +123,18 @@ export default function VocabularyQueueDock({
   });
   const isMobile = useIsMobileQueueDock();
   const currentQueue = Array.isArray(queues?.[activeQueue]) ? queues[activeQueue] : [];
-  const canNavigate = NAV_QUEUES.has(nextQueue) && Array.isArray(queues?.[nextQueue]) && queues[nextQueue].length > 0;
-  const canAddVisible = activeQueue !== 'todo' && currentQueue.length > 0;
+  const inWeek = activeQueue === 'week';
+  const canAddVisible = !inWeek && activeQueue !== 'todo' && currentQueue.length > 0;
   const prefetchBlockedByPreprocessQueue = activeQueue === 'preprocess';
   const currentCursor = Number(cursor?.[activeQueue] || 0);
   const actions = currentEntryActions || {};
-  const hasCurrentEntry = Boolean(actions?.hasDetail);
-  const entryBusy = Boolean(actions?.loadingDetail);
   const currentEntryId = buildQueueEntryId(actions.category, actions.file);
-  const currentEntrySource = NAV_QUEUES.has(actions.queueSource) || actions.queueSource === 'preprocess'
-    ? actions.queueSource
-    : '';
+  const canNavigate = inWeek
+    ? currentQueue.some(item => !item.missing && item.id !== currentEntryId)
+    : NAV_QUEUES.has(nextQueue) && queues?.[nextQueue]?.length > 0;
+  const hasCurrentEntry = Boolean(actions?.hasDetail) && (!inWeek || currentQueue.some(item => !item.missing && item.id === currentEntryId));
+  const entryBusy = Boolean(actions?.loadingDetail);
+  const currentEntrySource = actions.queueSource;
   const activeQueueHasCurrentEntry = Boolean(
     currentEntryId
     && currentEntrySource === activeQueue
@@ -136,6 +142,10 @@ export default function VocabularyQueueDock({
   );
   const latestScore = actions?.latestScore;
   const scoreStatusLabel = actions.savingScore ? '保存中' : latestReviewLabel(actions);
+  const weekPosition = inWeek ? currentQueue.findIndex(item => item.id === currentEntryId) + 1 : 0;
+  const weekLabel = weeklyPack?.error || (!weeklyPack ? '正在读取词包…' : (
+    currentQueue.length ? `本周词包 · ${weekPosition}/${currentQueue.length}` : '当天没有词汇练习'
+  ));
   const resolvedMobileSheet = mobileSheet === 'expanded' ? 'expanded' : 'compact';
   const mobileExpanded = isMobile && resolvedMobileSheet === 'expanded';
   const queueListVisible = !isMobile || mobileExpanded;
@@ -186,17 +196,22 @@ export default function VocabularyQueueDock({
     const shouldReveal = revealNextCurrentEntryRef.current || pendingRevealEntryIdRef.current === currentEntryId;
     revealNextCurrentEntryRef.current = false;
     pendingRevealEntryIdRef.current = '';
-    if (!shouldReveal || !queueListVisible || !activeQueueHasCurrentEntry) return;
+    if ((!shouldReveal && !inWeek) || !queueListVisible || !activeQueueHasCurrentEntry) return;
     const node = queueListRef.current;
     const itemNode = node?.querySelector?.(`[data-queue-entry-id="${escapeSelectorValue(currentEntryId)}"]`);
     itemNode?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     queueScrollTopRef.current[activeQueue] = node?.scrollTop || 0;
-  }, [activeQueue, activeQueueHasCurrentEntry, currentEntryId, queueListVisible]);
+  }, [activeQueue, activeQueueHasCurrentEntry, currentEntryId, queueListVisible, inWeek]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     window.localStorage.setItem(SCORE_AUTO_NEXT_STORAGE_KEY, scoreAutoNext ? 'true' : 'false');
   }, [scoreAutoNext]);
+
+  const openWeek = () => {
+    rememberQueueScroll();
+    onActiveQueueChange(inWeek ? null : 'week');
+  };
 
   const toggleMobileSheet = () => {
     if (!isMobile) return;
@@ -214,14 +229,20 @@ export default function VocabularyQueueDock({
     closeMobileSheet();
   };
 
+  const scoreScope = useRef(null);
+  useLayoutEffect(() => {
+    scoreScope.current = { activeQueue, nextQueue, weekDay };
+  }, [activeQueue, nextQueue, weekDay]);
+
   const handleScoreClick = async (score) => {
     if (!hasCurrentEntry || entryBusy || actions.savingScore) return;
     if (typeof actions.onSubmitScore !== 'function') return;
+    const scope = scoreScope.current;
     const saved = await Promise.resolve(actions.onSubmitScore?.(score, { autoAdvance: false }));
-    if (saved === false) return;
+    if (saved === false || scope !== scoreScope.current) return;
     if (scoreAutoNext && canNavigate) {
       revealNextCurrentEntryRef.current = true;
-      onNextEntry?.();
+      onNextEntry?.(true);
     }
   };
 
@@ -229,7 +250,8 @@ export default function VocabularyQueueDock({
     'vocab-queue-dock',
     isMobile ? 'is-mobile-sheet' : 'is-desktop-fixed',
     isMobile ? `is-${resolvedMobileSheet}` : '',
-    settingsOpen ? 'has-expanded-settings' : '',
+    settingsOpen && !inWeek ? 'has-expanded-settings' : '',
+    inWeek ? 'is-week' : '',
   ].filter(Boolean).join(' ');
 
   return (
@@ -272,16 +294,22 @@ export default function VocabularyQueueDock({
             tabIndex={isMobile ? 0 : undefined}
           >
             <strong><UiIcon name="notebook" size={18} />复习队列</strong>
-            <span>{QUEUE_LABELS[nextQueue] || '未设置'}</span>
+            {inWeek ? null : <span>{QUEUE_LABELS[nextQueue] || '未设置'}</span>}
           </div>
+          <button type="button" className="week-pack-open" aria-pressed={inWeek}
+            aria-label={inWeek ? '退出本周词包' : '本周词包'}
+            onClick={openWeek}>
+            <UiIcon name="calendar" size={14} />本周词包
+            {inWeek && <UiIcon name="close" size={13} />}
+          </button>
         </div>
 
         <>
           <div className="vocab-queue-current">
             <div className="vocab-queue-current-head">
               <div className="vocab-queue-current-title">
-                <strong>{actions.word || actions.file || '当前词条'}</strong>
-                <span>{hasCurrentEntry || entryBusy ? (actions.categoryLabel || actions.category || '目录') : '选择词条后可在这里处理'}</span>
+                <strong>{inWeek && !weekPosition ? '本周词包' : actions.word || actions.file || '当前词条'}</strong>
+                <span>{inWeek ? weekLabel : hasCurrentEntry || entryBusy ? (actions.categoryLabel || actions.category || '目录') : '选择词条后可在这里处理'}</span>
               </div>
               <div className="vocab-queue-current-meta">
                 <div
@@ -349,7 +377,7 @@ export default function VocabularyQueueDock({
               <button
                 type="button"
                 className="vocab-queue-current-action is-primary"
-                onClick={onNextEntry}
+                onClick={() => onNextEntry(false)}
                 onPointerDown={() => {
                   revealNextCurrentEntryRef.current = true;
                 }}
@@ -357,9 +385,16 @@ export default function VocabularyQueueDock({
                 aria-label="下一个"
                 data-tooltip="下一个"
               >
-                <UiIcon name="shuffle" size={14} />
+                <UiIcon name={inWeek ? "play" : "shuffle"} size={14} />
                 <span>下一个</span>
               </button>
+              {isMobile && !mobileExpanded && (
+                <button type="button" className="vocab-queue-current-action week-pack-compact"
+                  aria-label={inWeek ? '选择词包日期' : '本周词包'} onClick={inWeek ? toggleMobileSheet : openWeek}>
+                  <UiIcon name="calendar" size={15} />
+                  <span>{inWeek ? '日期' : '本周'}</span>
+                </button>
+              )}
               {isMobile && !mobileExpanded ? (
                 <button
                   type="button"
@@ -375,7 +410,9 @@ export default function VocabularyQueueDock({
           </div>
 
           <div className="vocab-queue-control-panel" aria-label="词池筛选和队列操作">
-            <div className="vocab-queue-controls-host" ref={controlsHostRef} />
+            {!inWeek && <div className="vocab-queue-controls-host" ref={controlsHostRef} />}
+            {inWeek && <WeeklyPack pack={weeklyPack} items={currentQueue} day={weekDay}
+              onDayChange={onWeekDayChange} onReload={onReloadWeek} />}
           </div>
 
           <div className="vocab-queue-tab-action-row">
@@ -404,7 +441,7 @@ export default function VocabularyQueueDock({
                 );
               })}
             </div>
-            <button
+            {!inWeek && <button
               type="button"
               className="vocab-queue-control-button vocab-queue-prefetch-button"
               aria-label={prefetchBlockedByPreprocessQueue ? '预处理队列只展示预处理状态' : '预生成当前范围内的整理和连接建议'}
@@ -417,11 +454,13 @@ export default function VocabularyQueueDock({
             >
               <UiIcon name="sparkles" size={14} />
               <span>{prefetchLabel}</span>
-            </button>
+            </button>}
           </div>
 
           <div className="vocab-queue-actions">
-            {NAV_QUEUES.has(activeQueue) ? (
+            {inWeek ? (
+              <span className="vocab-queue-hint">{currentQueue.length > 0 && '按卷面顺序复习'}</span>
+            ) : NAV_QUEUES.has(activeQueue) ? (
               <button
                 type="button"
                 className="ghost"
@@ -457,10 +496,10 @@ export default function VocabularyQueueDock({
             onScroll={rememberQueueScroll}
           >
             {currentQueue.length ? currentQueue.map((item, index) => {
-              const activeCursor = activeQueue !== 'preprocess' && index === currentCursor;
+              const activeCursor = !inWeek && activeQueue !== 'preprocess' && index === currentCursor;
               const currentEntry = activeQueueHasCurrentEntry && item.id === currentEntryId;
               const inTodo = todoIds?.has?.(item.id);
-              const itemStatus = statusLabel(item);
+              const itemStatus = item.missing ? '未找到' : item.reviewed ? '已评分' : statusLabel(item);
               return (
                 <div
                   key={`${activeQueue}-${item.id}-${item.addedAt || ''}`}
@@ -471,9 +510,11 @@ export default function VocabularyQueueDock({
                   <button
                     type="button"
                     className="vocab-queue-item-main"
+                    disabled={item.missing}
                     onClick={() => handleSelectQueueEntry(item)}
-                    data-tooltip={`${item.category} / ${item.file}`}
+                    data-tooltip={item.missing ? '词条已移除或无法读取' : `${item.category} / ${item.file}`}
                   >
+                    {inWeek && <span className="week-pack-number">{index + 1}</span>}
                     <span className="vocab-queue-word">{item.word || item.file}</span>
                     <span className="vocab-queue-item-details">
                       <span className="vocab-queue-meta">{item.category}</span>
@@ -490,7 +531,7 @@ export default function VocabularyQueueDock({
                     >
                       <UiIcon name="trash" size={14} />
                     </button>
-                  ) : activeQueue !== 'todo' ? (
+                  ) : !item.missing ? (
                     <button
                       type="button"
                       className="vocab-queue-icon-button"
@@ -505,7 +546,7 @@ export default function VocabularyQueueDock({
                 </div>
               );
             }) : (
-              <div className="vocab-queue-empty">当前队列为空</div>
+              !inWeek && <div className="vocab-queue-empty">当前队列为空</div>
             )}
           </div>
         </>

@@ -1,0 +1,120 @@
+html[data-linkual-youtube] {
+  --linkual-player-width: calc(100vw - var(--linkual-sidebar-width));
+  --linkual-player-height: calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-sidebar-height));
+}
+
+html[data-linkual-dock="right"]:not(.linkual-custom-fullscreen):not(:fullscreen):has(ytd-masthead):not(:has(:fullscreen, ytd-watch-flexy[fullscreen])) {
+  --linkual-dock-top: var(--ytd-masthead-height, 56px);
+}
+
+html[data-linkual-youtube="watch"][data-linkual-dock="right"]:not(.linkual-custom-fullscreen):has(ytm-mobile-topbar-renderer):not(:has(:fullscreen)) {
+  --linkual-dock-top: 48px;
+}
+
+/* Override YouTube's viewport-based minimums inside its flex page manager. */
+html[data-linkual-youtube="watch"] :is(ytd-watch-flexy, ytd-watch-grid, ytm-watch) {
+  margin-right: var(--linkual-sidebar-width) !important;
+  padding-bottom: var(--linkual-sidebar-height) !important;
+  min-width: 0 !important;
+  --ytd-watch-flexy-min-player-height: 0px !important;
+  --ytd-watch-flexy-min-player-width: 0px !important;
+}
+
+html[data-linkual-youtube="watch"] ytd-watch-flexy :is(#columns, #primary, #player-container-outer) {
+  min-width: 0 !important;
+}
+
+html[data-linkual-compact="true"] ytd-watch-flexy #columns {
+  display: block !important;
+}
+
+html[data-linkual-compact="true"] ytd-watch-flexy #secondary {
+  width: auto !important;
+  min-width: 0 !important;
+  margin-left: var(--ytd-watch-flexy-horizontal-page-margin, 16px) !important;
+}
+
+html[data-linkual-compact="true"] ytd-watch-flexy[split-scroll] #secondary-inner {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+html[data-linkual-youtube="watch"][data-linkual-dock="bottom"] ytd-watch-flexy:not([fullscreen]) {
+  --ytd-watch-flexy-max-player-height: calc(var(--linkual-player-height) - var(--ytd-watch-flexy-masthead-height, 56px) - var(--ytd-watch-flexy-top-padding, 12px)) !important;
+  --ytd-watch-flexy-max-player-width: calc(var(--ytd-watch-flexy-max-player-height) * var(--ytd-watch-flexy-width-ratio, 16) / var(--ytd-watch-flexy-height-ratio, 9)) !important;
+}
+
+html[data-linkual-youtube="watch"] ytd-watch-flexy:is([theater], [full-bleed-player]):not([fullscreen]) :is(#full-bleed-container, #player-theater-container) {
+  min-height: 0 !important;
+  max-height: calc(var(--linkual-player-height) - var(--ytd-watch-flexy-masthead-height, 56px)) !important;
+  height: calc(var(--linkual-player-width) * var(--ytd-watch-flexy-height-ratio, 9) / var(--ytd-watch-flexy-width-ratio, 16)) !important;
+}
+
+html[data-linkual-youtube="shorts"] ytd-shorts {
+  min-width: 0 !important;
+  margin-right: var(--linkual-sidebar-width) !important;
+  --ytd-shorts-player-height-subtraction: var(--linkual-sidebar-height) !important;
+  --ytd-reels-min-height: 0px !important;
+}
+
+html[data-linkual-youtube="shorts"] ytd-shorts #shorts-container {
+  height: calc(var(--linkual-player-height) - var(--ytd-shorts-masthead-height, 56px)) !important;
+}
+
+/* Mobile Shorts translates one player between full-height swipe slots. */
+html[data-linkual-youtube="shorts"] #player-shorts-container #carousel-player-slot {
+  max-width: var(--linkual-player-width) !important;
+  max-height: var(--linkual-player-height) !important;
+}
+
+html[data-linkual-youtube="watch"]:not(.linkual-custom-fullscreen) #player-container-id {
+  max-width: var(--linkual-player-width) !important;
+  max-height: calc(var(--linkual-player-height) - 48px) !important;
+}
+
+html[data-linkual-youtube] ytd-watch-flexy[fullscreen] #full-bleed-container,
+html[data-linkual-youtube="embed"] #player,
+html[data-linkual-youtube] :fullscreen > .html5-video-player {
+  width: var(--linkual-player-width) !important;
+  height: var(--linkual-player-height) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+/* The browser forces 100% dimensions here. Borders reserve the panel's
+   space outside the client area YouTube uses to position its controls. */
+html[data-linkual-youtube] .html5-video-player:fullscreen {
+  box-sizing: border-box !important;
+  border-right: var(--linkual-sidebar-width) solid black !important;
+  border-bottom: var(--linkual-sidebar-height) solid black !important;
+}
+
+html[data-linkual-youtube] .html5-video-player:fullscreen video.html5-main-video {
+  inset: 0 !important;
+  width: var(--linkual-player-width) !important;
+  height: var(--linkual-player-height) !important;
+  object-fit: contain !important;
+}
+
+html[data-linkual-youtube].linkual-custom-fullscreen,
+html[data-linkual-youtube].linkual-custom-fullscreen body {
+  overflow: hidden !important;
+}
+
+/* Layout containment otherwise clips the fixed player to one Shorts tile. */
+html[data-linkual-youtube="shorts"].linkual-custom-fullscreen #shorts-inner-container > div:has(#shorts-player) {
+  contain: none !important;
+}
+
+html[data-linkual-youtube="watch"].linkual-custom-fullscreen :is(ytd-watch-flexy #player-container, ytd-watch-flexy[player-unavailable] #error-screen, #player-container-id, #movie_player),
+html[data-linkual-youtube="embed"].linkual-custom-fullscreen #movie_player,
+html[data-linkual-youtube="shorts"].linkual-custom-fullscreen :is(#shorts-player, #player-shorts-container, ytd-reel-video-renderer[is-active] .html5-video-player) {
+  position: fixed !important;
+  inset: 0 auto auto 0 !important;
+  width: var(--linkual-player-width) !important;
+  height: var(--linkual-player-height) !important;
+  z-index: 2147483000 !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+}

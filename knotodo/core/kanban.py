@@ -4,6 +4,7 @@ from uuid import uuid4
 from core.calendar_shared import CalendarValidationError
 from core.storage import (
     BLOCK_COLOR_KEYS,
+    BOARD_PLAN_FIELDS,
     CARD_EVENT_TYPE_KEYS,
     WEEKDAY_KEYS,
     load_state,
@@ -585,6 +586,7 @@ def create_board(payload: dict) -> dict:
             "title": title[:120],
             "description": str(payload.get("description") or "").strip()[:2000],
             "color": _normalize_color(payload.get("color"), "slate"),
+            **{key: payload.get(key, "") for key in BOARD_PLAN_FIELDS},
             "created_at": now,
             "updated_at": now,
         })
@@ -636,6 +638,9 @@ def update_board(board_id: str, payload: dict) -> dict | None:
             board["description"] = str(payload.get("description") or "").strip()[:2000]
         if "color" in payload:
             board["color"] = _normalize_color(payload.get("color"), "slate")
+        for key in BOARD_PLAN_FIELDS:
+            if key in payload:
+                board[key] = payload[key]
         board["updated_at"] = _utc_timestamp()
         return board_id, True
 

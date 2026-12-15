@@ -395,3 +395,13 @@ export const fetchRecommendedWord = async (category = '', excludeKeys = [], limi
   });
   return handleResponse(res);
 };
+
+export const fetchVocabularyPack = async (start, entries, signal) => {
+  const res = await fetch(`${BACKEND_URL}/api/vocabulary/pack`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ start, entries }),
+    signal,
+  });
+  return handleResponse(res);
+};

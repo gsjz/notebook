@@ -1,45 +1,56 @@
 import { GM_getValue, GM_setValue, GM_deleteValue } from '$';
 import { DEFAULTS } from '../constants/defaults';
 
-export const ConfigService = {
-  get<K extends keyof typeof DEFAULTS>(key: K): typeof DEFAULTS[K] {
-    try {
-      if (typeof GM_getValue !== 'undefined') {
-        const gmVal = GM_getValue(`linkual_${key}`);
-        if (gmVal !== undefined && gmVal !== null) {
-          return gmVal as typeof DEFAULTS[K];
-        }
-      }
-    } catch (e) { }
+type LayoutKey = 'sidebar_width' | 'sidebar_height' | 'layout_position' | 'panel_collapsed';
+const layoutKeys: LayoutKey[] = ['sidebar_width', 'sidebar_height', 'layout_position', 'panel_collapsed'];
 
-    const val = localStorage.getItem(`linkual_${key}`);
-    if (val !== null) {
-      if (typeof DEFAULTS[key] === 'boolean') {
-        return (val === 'true') as unknown as typeof DEFAULTS[K];
-      }
-      return val as unknown as typeof DEFAULTS[K];
+function read(key: string) {
+  const name = 'linkual_' + key;
+  try {
+    if (typeof GM_getValue !== 'undefined') {
+      const val = GM_getValue(name);
+      if (val != null) return String(val);
+      // In a userscript, never pair a stored credential with an endpoint supplied by the page.
+      if (key === 'api_key' || key === 'api_url' || key === 'lan_sync_url') return null;
     }
+    return localStorage.getItem(name);
+  } catch { return null; }
+}
 
-    return DEFAULTS[key];
+function write(key: string, value: string) {
+  const name = 'linkual_' + key;
+  try {
+    if (typeof GM_setValue !== 'undefined') {
+      GM_setValue(name, value);
+      // Older releases mirrored all settings, including API keys, into page storage.
+      localStorage.removeItem(name);
+    } else {
+      localStorage.setItem(name, value);
+    }
+  } catch { /* Storage may be unavailable on a restricted page. */ }
+}
+
+export const ConfigService = {
+  get(key: keyof typeof DEFAULTS) {
+    return read(key) ?? DEFAULTS[key];
   },
-
-  set<K extends keyof typeof DEFAULTS>(key: K, value: typeof DEFAULTS[K]) {
-    try {
-      if (typeof GM_setValue !== 'undefined') {
-        GM_setValue(`linkual_${key}`, value);
-      }
-    } catch (e) { }
-    localStorage.setItem(`linkual_${key}`, String(value));
+  set(key: keyof typeof DEFAULTS, value: string) {
+    write(key, value);
   },
-
+  layout(key: LayoutKey, platform: string) {
+    return read(key + '_' + platform) || this.get(key);
+  },
+  setLayout(key: LayoutKey, platform: string, value: string) {
+    write(key + '_' + platform, value);
+  },
   reset() {
-    Object.keys(DEFAULTS).forEach(key => {
-      localStorage.removeItem(`linkual_${key}`);
-      try {
-        if (typeof GM_deleteValue !== 'undefined') {
-          GM_deleteValue(`linkual_${key}`);
-        }
-      } catch (e) { }
-    });
+    const keys = Object.keys(DEFAULTS);
+    for (const platform of ['YouTube', 'YouTube Shorts (Manual CC)', 'Universal']) {
+      keys.push(...layoutKeys.map(key => key + '_' + platform));
+    }
+    for (const key of keys) {
+      try { localStorage.removeItem('linkual_' + key); } catch {}
+      try { GM_deleteValue?.('linkual_' + key); } catch {}
+    }
   }
 };

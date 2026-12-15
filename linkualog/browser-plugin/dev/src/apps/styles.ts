@@ -1,3 +1,4 @@
+import videoCss from '../components/VideoPanel.css?raw';
 import appCss from './App.css?raw';
 import settingsCss from '../components/Settings.css?raw';
 
@@ -10,8 +11,8 @@ function getExistingStyle(target: StyleTarget) {
 }
 
 function appendStyle(target: StyleTarget, style: HTMLStyleElement) {
-  if (target instanceof Document) {
-    target.head.append(style);
+  if (target === document) {
+    document.head.append(style);
   } else {
     target.append(style);
   }
@@ -23,6 +24,7 @@ function injectStyles(target: StyleTarget) {
   const style = document.createElement('style');
   style.id = STYLE_ID;
   style.textContent = `${settingsCss}\n${appCss}`;
+  if (target !== document) style.textContent += videoCss;
   appendStyle(target, style);
 }
 

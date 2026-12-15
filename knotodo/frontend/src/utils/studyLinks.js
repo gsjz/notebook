@@ -17,16 +17,21 @@ function shortcut(node) {
     }
   }
   if (/^\/daily\/weekly\/\d{4}-\d{2}-\d{2}\/?$/.test(path) && !hash) {
-    return link('calendar', '周表')
+    // Older review cards link to the plan, where the review used to live.
+    if (title === '周复盘') {
+      return { ...link('book', '总结'), href: path.replace('/weekly/', '/summaries/') }
+    }
+    return link('calendar', '计划')
   }
+  if (path.startsWith('/daily/summaries/')) return link('book', '总结')
   if (path.startsWith('/linkualog/')) return link('words', params.get('review') === 'due' ? '复习' : '查词')
   if (/解析|答案/.test(title)) return link('solution', '题解')
   const label = title.match(/单选|多选|材料|例题|笔记|精读|复测|辨析|教材|王道/)?.[0]
   return link('book', label || '资料')
 }
 
-// The weekly planner writes a link-only paragraph, then a separate return
-// link. Do not pull links out of prose, images, code blocks or nested lists.
+// Only the first, link-only paragraph supplies shortcuts. Leave prose,
+// images, code blocks and nested lists in the user's notes.
 function linkRow(node) {
   if (node?.type !== 'paragraph') return []
   const links = []
@@ -39,21 +44,32 @@ function linkRow(node) {
   return links
 }
 
-export function studyLinks(description, checklist = []) {
-  if (!description?.includes('/daily/weekly/print/')) return null
-  const [first, ...rest] = fromMarkdown(description).children
-  const links = linkRow(first)
-  if (!links.some(link => link.icon === 'paper')) return null
+// Older syncs appended a standalone return link. Only remove the generated
+// paragraph for this plan, never a link inside a note, list or code block.
+export function withoutPlanReturn(description, planUrl) {
+  if (!planUrl || !description?.includes('[返回周计划]')) return description
+  const paragraph = fromMarkdown(description).children.find(node => {
+    if (node.type !== 'paragraph' || node.children.length !== 1) return false
+    const link = shortcut(node.children[0])
+    return link?.title === '返回周计划' && link.icon === 'calendar' &&
+      link.href.split('?')[0] === planUrl && /\?day=\d{4}-\d{2}-\d{2}$/.test(link.href)
+  })
+  if (!paragraph) return description
+  const before = description.slice(0, paragraph.position.start.offset)
+  const after = description.slice(paragraph.position.end.offset).replace(/^(?:[ \t]*\r?\n)+/, '')
+  return after ? before + after : before.trimEnd()
+}
 
-  let notes = description.slice(first.position.end.offset)
-  for (const paragraph of rest) {
-    const row = linkRow(paragraph)
-    if (row.length !== 1 || row[0].icon !== 'calendar' || !row[0].title.includes('周计划')) continue
-    links.push(row[0])
-    notes = description.slice(first.position.end.offset, paragraph.position.start.offset) +
-      description.slice(paragraph.position.end.offset)
-    break
-  }
+export function studyLinks(description, checklist = [], planUrl) {
+  if (!description?.includes('/daily/weekly/print/')) return null
+  const [first] = fromMarkdown(description).children
+  const row = linkRow(first)
+  const paper = row.find(link => link.icon === 'paper')
+  if (!paper) return null
+  const week = paper.href.match(/^\/daily\/weekly\/print\/(\d{4}-\d{2}-\d{2})\//)?.[1]
+  const plan = planUrl ?? (week && `/daily/weekly/${week}/`)
+  const links = row.filter(link => link.icon !== 'calendar' || link.href.split('?')[0] !== plan)
+  const notes = withoutPlanReturn(description.slice(first.position.end.offset), plan)
 
   // Some worksheets put the answer link on the grading step only.
   if (!links.some(link => link.icon === 'answer')) {

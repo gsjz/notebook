@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { Languages, Palette, PlugZap, SlidersHorizontal, X } from 'lucide-react';
 import { ConfigService } from '../services/configService';
-import { IVideoAdapter } from '../adapters/BaseAdapter';
-import { DEFAULTS } from '../constants/defaults';
 import {
   getCurrentArticleTranslationHost,
   getCurrentArticleTranslationUrlPattern,
@@ -16,10 +14,7 @@ import {
 } from '../services/articleTranslationCache';
 import { LINKUAL_CURRENT_VERSION } from '../services/updateChecker';
 
-// 接收 adapter 以识别当前所处的网站环境
-interface SettingsProps { adapter: IVideoAdapter; onClose: () => void; }
-
-type CfgKey = keyof typeof DEFAULTS;
+interface SettingsProps { platform: string; onClose: () => void; }
 
 const API_BASE_PATH = '/v1';
 const API_CHAT_COMPLETIONS_PATH = '/chat/completions';
@@ -90,15 +85,10 @@ const buildLanSyncUrl = (prefix: string, protocol: UrlProtocol) => (
 
 const getLanPrefix = (url: string) => getUrlPrefixForPath(url, LAN_SYNC_API_PATH);
 
-const Settings: React.FC<SettingsProps> = ({ adapter, onClose }) => {
+const Settings: React.FC<SettingsProps> = ({ platform, onClose }) => {
   const [activeTab, setActiveTab] = useState<'api' | 'params' | 'translate' | 'ui'>('api');
   const [translationCaches, setTranslationCaches] = useState(listArticleTranslationCaches);
   const [defaultLanProtocol, setDefaultLanProtocol] = useState<UrlProtocol>('https');
-
-  const getAdpCfg = (key: CfgKey) => {
-    const val = ConfigService.get(`${key}_${adapter.platformName}` as any);
-    return (val !== null && val !== undefined && val !== '') ? val : ConfigService.get(key);
-  };
 
   const [cfg, setCfg] = useState({
     color: ConfigService.get('theme_color') as string,
@@ -118,12 +108,12 @@ const Settings: React.FC<SettingsProps> = ({ adapter, onClose }) => {
     ctxSize: ConfigService.get('api_ctxSize') as string,
     lanUrl: ConfigService.get('lan_sync_url') as string,
     lanAction: ConfigService.get('lan_action') as string,
-    mobileFullscreenMode: ConfigService.get('mobile_fullscreen_mode') as string,
+    mobileFullscreenMode: ConfigService.get('mobile_fullscreen_mode') === 'off' ? 'off' : 'video',
     autoUpdateCheck: ConfigService.get('auto_update_check') as string,
     
-    layout: getAdpCfg('layout_position') as string,
-    sidebarWidth: getAdpCfg('sidebar_width') as string,
-    sidebarHeight: getAdpCfg('sidebar_height') as string,
+    layout: ConfigService.layout('layout_position', platform),
+    sidebarWidth: ConfigService.layout('sidebar_width', platform),
+    sidebarHeight: ConfigService.layout('sidebar_height', platform),
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -220,9 +210,9 @@ const Settings: React.FC<SettingsProps> = ({ adapter, onClose }) => {
     ConfigService.set('mobile_fullscreen_mode', cfg.mobileFullscreenMode);
     ConfigService.set('auto_update_check', cfg.autoUpdateCheck);
     
-    ConfigService.set(`layout_position_${adapter.platformName}` as any, cfg.layout);
-    ConfigService.set(`sidebar_width_${adapter.platformName}` as any, cfg.sidebarWidth);
-    ConfigService.set(`sidebar_height_${adapter.platformName}` as any, cfg.sidebarHeight);
+    ConfigService.setLayout('layout_position', platform, cfg.layout);
+    ConfigService.setLayout('sidebar_width', platform, cfg.sidebarWidth);
+    ConfigService.setLayout('sidebar_height', platform, cfg.sidebarHeight);
     
     ConfigService.set('layout_position', cfg.layout);
     ConfigService.set('sidebar_width', cfg.sidebarWidth);
@@ -459,11 +449,10 @@ const Settings: React.FC<SettingsProps> = ({ adapter, onClose }) => {
               </div>
 
               <div className="setting-col">
-                <label>移动端全屏按钮</label>
+                <label>YouTube 网页全屏按钮</label>
                 <select name="mobileFullscreenMode" value={cfg.mobileFullscreenMode} onChange={handleChange} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #ddd' }}>
                   <option value="off">关闭</option>
-                  <option value="video">只在视频页开启</option>
-                  <option value="always">任意页面开启</option>
+                  <option value="video">在字幕面板中显示</option>
                 </select>
               </div>
 
@@ -487,12 +476,12 @@ const Settings: React.FC<SettingsProps> = ({ adapter, onClose }) => {
               
               <div className="setting-col" style={{ marginTop: '15px' }}>
                 <span style={{ fontSize: '12px', color: '#1976d2', padding: '4px 8px', background: '#e3f2fd', borderRadius: '4px' }}>
-                  当前网页 ({adapter.platformName}) 的布局设置：
+                  {platform.split(' (')[0]} · 窄屏自动切到底部
                 </span>
               </div>
 
               <div className="setting-col">
-                <label>UI 布局位置</label>
+                <label>字幕面板位置</label>
                 <select name="layout" value={cfg.layout} onChange={handleChange} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #ddd' }}>
                   <option value="right">靠右对齐 (左右分屏)</option>
                   <option value="bottom">靠下对齐 (上下分屏)</option>
@@ -501,12 +490,12 @@ const Settings: React.FC<SettingsProps> = ({ adapter, onClose }) => {
 
               <div className="setting-col" style={{ opacity: cfg.layout === 'right' ? 1 : 0.5 }}>
                 <label>侧边栏宽度 (px) - 仅靠右对齐时生效</label>
-                <input type="number" name="sidebarWidth" value={cfg.sidebarWidth} onChange={handleChange} min="250" max="1000" disabled={cfg.layout !== 'right'} />
+                <input type="number" name="sidebarWidth" value={cfg.sidebarWidth} onChange={handleChange} min="280" max="1000" disabled={cfg.layout !== 'right'} />
               </div>
 
               <div className="setting-col" style={{ opacity: cfg.layout === 'bottom' ? 1 : 0.5 }}>
                 <label>底部栏高度 (px) - 仅靠下对齐时生效</label>
-                <input type="number" name="sidebarHeight" value={cfg.sidebarHeight} onChange={handleChange} min="150" max="800" disabled={cfg.layout !== 'bottom'} />
+                <input type="number" name="sidebarHeight" value={cfg.sidebarHeight} onChange={handleChange} min="164" max="800" disabled={cfg.layout !== 'bottom'} />
               </div>
             </div>
           )}

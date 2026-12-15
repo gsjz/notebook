@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 import shutil
 from collections import defaultdict
 from contextlib import suppress
@@ -305,6 +306,37 @@ def _normalize_template(item: dict) -> dict:
     return normalized
 
 
+def board_folder(value: str) -> str:
+    if not value.strip():
+        return ""
+    parts = [part.strip() for part in value.split("/")]
+    if any(part in ("", ".", "..") for part in parts) or re.search(r"[\\\x00-\x1f\x7f-\x9f]", value):
+        raise ValueError("目录请用 / 分隔，各级名称不能为空或为 .、..。")
+    return "/".join(parts)
+
+
+def board_week_start(value: str) -> str:
+    if value and date.fromisoformat(value).isoformat() != value:
+        raise ValueError("周起始日格式应为 YYYY-MM-DD。")
+    return value
+
+
+def board_local_url(value: str) -> str:
+    if value and (
+        not value.startswith("/") or value.startswith("//") or re.search(r"[\\\x00-\x1f\x7f-\x9f]", value)
+    ):
+        raise ValueError("链接应为以单个 / 开头的站内路径。")
+    return value
+
+
+BOARD_PLAN_FIELDS = {
+    "folder": board_folder,
+    "week_start": board_week_start,
+    "plan_url": board_local_url,
+    "print_url": board_local_url,
+}
+
+
 def _normalize_board(item: dict) -> dict:
     now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     normalized = {
@@ -317,6 +349,13 @@ def _normalize_board(item: dict) -> dict:
     }
     if not normalized["title"]:
         normalized["title"] = "Untitled Board"
+    # A malformed optional field must not trigger recovery of the entire database.
+    for key, validate in BOARD_PLAN_FIELDS.items():
+        value = item.get(key)
+        try:
+            normalized[key] = validate(value) if isinstance(value, str) else ""
+        except ValueError:
+            normalized[key] = ""
     return normalized
 
 

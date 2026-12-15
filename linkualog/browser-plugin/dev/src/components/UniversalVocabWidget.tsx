@@ -23,6 +23,8 @@ import { useArticleTranslation } from './ArticleTranslationContext';
 
 interface UniversalVocabWidgetProps {
   onOpenSettings: () => void;
+  video: boolean;
+  openRequest: number;
 }
 
 type SendStatus = 'idle' | 'filled' | 'success' | 'error';
@@ -408,7 +410,7 @@ const captureSelection = (mode: SelectionMode): SelectionCapture | null => {
   };
 };
 
-const UniversalVocabWidget: React.FC<UniversalVocabWidgetProps> = ({ onOpenSettings }) => {
+const UniversalVocabWidget: React.FC<UniversalVocabWidgetProps> = ({ onOpenSettings, video, openRequest }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [selection, setSelection] = useState<SelectionCapture | null>(null);
   const [word, setWord] = useState('');
@@ -797,14 +799,14 @@ const UniversalVocabWidget: React.FC<UniversalVocabWidgetProps> = ({ onOpenSetti
 
   const clampExpandedAnchor = useCallback((anchor: ExpandedAnchor) => {
     const minEdge = anchor.side === 'right' ? getRightScrollbarInset() : BUBBLE_EDGE_OFFSET;
-    const maxEdge = Math.max(minEdge, getViewportWidth() - BUBBLE_MARGIN);
-    const maxTop = Math.max(BUBBLE_MARGIN, getVisualViewportHeight() - BUBBLE_MARGIN);
+    const maxEdge = Math.max(minEdge, getViewportWidth() - (widgetRef.current?.offsetWidth || DEFAULT_BUBBLE_WIDTH));
+    const maxTop = Math.max(BUBBLE_MARGIN, getVisualViewportHeight() - (widgetRef.current?.offsetHeight || reservedHeight) - BUBBLE_MARGIN);
     return {
       side: anchor.side,
       edge: clampNumber(anchor.edge, minEdge, maxEdge),
       top: clampNumber(anchor.top, BUBBLE_MARGIN, maxTop),
     };
-  }, []);
+  }, [reservedHeight]);
 
   const getExpandedWindowStyle = useCallback((anchor: ExpandedAnchor | null) => {
     if (!anchor) return {};
@@ -909,7 +911,14 @@ const UniversalVocabWidget: React.FC<UniversalVocabWidgetProps> = ({ onOpenSetti
     };
   }, [clampExpandedAnchor, isExpanded, reservedHeight]);
 
+  useEffect(() => {
+    if (!openRequest) return;
+    setExpandedAnchor({ side: 'right', edge: 8, top: Math.min(96, getVisualViewportHeight() / 4) });
+    setIsExpanded(true);
+  }, [openRequest]);
+
   if (!isExpanded) {
+    if (video) return null;
     return (
       <div
         ref={bubbleRef}

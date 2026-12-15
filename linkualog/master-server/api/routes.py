@@ -5,10 +5,11 @@ import re
 import copy
 import subprocess
 import uuid
+from datetime import date, timedelta
 from typing import List
 from fastapi import APIRouter, UploadFile, File, Form, BackgroundTasks, HTTPException
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from filelock import Timeout
 
 from core.config import get_public_config_data, reset_config_data, save_config_data
@@ -26,6 +27,7 @@ from services.llm_diagnostics import (
     run_llm_config_connectivity_test,
     run_llm_config_minimal_test,
 )
+from core.review import _sorted_reviews
 from core.review_vocabulary import list_categories as list_vocab_categories
 from core.refine_cache import (
     delete_refine_cache_for_entry,
@@ -56,6 +58,16 @@ class LlmConfigTestRequest(BaseModel):
     api_key: str | None = None
     review_llm_timeout_seconds: float | None = None
     review_llm_connectivity_timeout_seconds: float | None = None
+
+
+class VocabularyPackEntry(BaseModel):
+    category: str = Field(min_length=1, max_length=255, pattern=r"^[^/\\]+$")
+    word: str = Field(min_length=1, max_length=255, pattern=r"^[^/\\]+$")
+
+
+class VocabularyPackRequest(BaseModel):
+    start: date = Field(le=date.max - timedelta(days=6))
+    entries: list[VocabularyPackEntry] = Field(max_length=256)
 
 
 def _coerce_int(value):
@@ -930,3 +942,33 @@ def get_vocab_detail(word: str, category: str = ""):
         }
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/api/vocabulary/pack")
+def vocabulary_pack(req: VocabularyPackRequest):
+    """Resolve a worksheet in order and return only identity and weekly progress."""
+    start = req.start.isoformat()
+    end = (req.start + timedelta(days=6)).isoformat()
+    items = []
+    for entry in req.entries:
+        try:
+            category = require_vocab_subdir(entry.category)
+            filename = os.path.basename(get_vocab_path(entry.word, category, create_dir=False))
+            detail = get_vocab_detail(filename, category)
+        except (HTTPException, ValueError, OSError, Timeout):
+            items.append(None)
+            continue
+        data = detail["data"]
+        if not isinstance(data, dict):
+            items.append(None)
+            continue
+        reviews = data.get("reviews")
+        items.append({
+            "category": detail["category"],
+            "file": detail["file"],
+            "word": data.get("word") or detail["word"],
+            "reviewed": isinstance(reviews, list) and any(
+                start <= review["date"] <= end for review in _sorted_reviews(reviews)
+            ),
+        })
+    return {"items": items}

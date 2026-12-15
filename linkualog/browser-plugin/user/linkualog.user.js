@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         Linkual Log
 // @namespace    npm/vite-plugin-monkey
-// @version      0.0.59
+// @version      0.1.0
 // @author       Sergio Gao
-// @icon         https://vitejs.dev/logo.svg
+// @icon         https://raw.githubusercontent.com/gsjz/notebook/main/linkualog/logo.svg
 // @downloadURL  https://raw.githubusercontent.com/gsjz/notebook/main/linkualog/browser-plugin/user/linkualog.user.js
 // @updateURL    https://raw.githubusercontent.com/gsjz/notebook/main/linkualog/browser-plugin/user/linkualog.user.js
 // @match        *://*/*
@@ -17,6 +17,8 @@
 // @grant        GM_setValue
 // @grant        GM_xmlhttpRequest
 // @grant        unsafeWindow
+// @run-at       document-start
+// @noframes
 // ==/UserScript==
 
 (function () {
@@ -28,440 +30,43 @@
   function getDefaultExportFromCjs(x) {
     return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, "default") ? x["default"] : x;
   }
-  var react = { exports: {} };
-  var react_production = {};
+  var jsxRuntime = { exports: {} };
+  var reactJsxRuntime_production = {};
   /**
    * @license React
-   * react.production.js
+   * react-jsx-runtime.production.js
    *
    * Copyright (c) Meta Platforms, Inc. and affiliates.
    *
    * This source code is licensed under the MIT license found in the
    * LICENSE file in the root directory of this source tree.
    */
-  var REACT_ELEMENT_TYPE$2 = Symbol.for("react.transitional.element"), REACT_PORTAL_TYPE$2 = Symbol.for("react.portal"), REACT_FRAGMENT_TYPE$2 = Symbol.for("react.fragment"), REACT_STRICT_MODE_TYPE$1 = Symbol.for("react.strict_mode"), REACT_PROFILER_TYPE$1 = Symbol.for("react.profiler"), REACT_CONSUMER_TYPE$1 = Symbol.for("react.consumer"), REACT_CONTEXT_TYPE$1 = Symbol.for("react.context"), REACT_FORWARD_REF_TYPE$1 = Symbol.for("react.forward_ref"), REACT_SUSPENSE_TYPE$1 = Symbol.for("react.suspense"), REACT_MEMO_TYPE$1 = Symbol.for("react.memo"), REACT_LAZY_TYPE$1 = Symbol.for("react.lazy"), REACT_ACTIVITY_TYPE$1 = Symbol.for("react.activity"), MAYBE_ITERATOR_SYMBOL$1 = Symbol.iterator;
-  function getIteratorFn$1(maybeIterable) {
-    if (null === maybeIterable || "object" !== typeof maybeIterable) return null;
-    maybeIterable = MAYBE_ITERATOR_SYMBOL$1 && maybeIterable[MAYBE_ITERATOR_SYMBOL$1] || maybeIterable["@@iterator"];
-    return "function" === typeof maybeIterable ? maybeIterable : null;
-  }
-  var ReactNoopUpdateQueue = {
-    isMounted: function() {
-      return false;
-    },
-    enqueueForceUpdate: function() {
-    },
-    enqueueReplaceState: function() {
-    },
-    enqueueSetState: function() {
-    }
-  }, assign$1 = Object.assign, emptyObject = {};
-  function Component(props, context, updater) {
-    this.props = props;
-    this.context = context;
-    this.refs = emptyObject;
-    this.updater = updater || ReactNoopUpdateQueue;
-  }
-  Component.prototype.isReactComponent = {};
-  Component.prototype.setState = function(partialState, callback) {
-    if ("object" !== typeof partialState && "function" !== typeof partialState && null != partialState)
-      throw Error(
-        "takes an object of state variables to update or a function which returns an object of state variables."
-      );
-    this.updater.enqueueSetState(this, partialState, callback, "setState");
-  };
-  Component.prototype.forceUpdate = function(callback) {
-    this.updater.enqueueForceUpdate(this, callback, "forceUpdate");
-  };
-  function ComponentDummy() {
-  }
-  ComponentDummy.prototype = Component.prototype;
-  function PureComponent(props, context, updater) {
-    this.props = props;
-    this.context = context;
-    this.refs = emptyObject;
-    this.updater = updater || ReactNoopUpdateQueue;
-  }
-  var pureComponentPrototype = PureComponent.prototype = new ComponentDummy();
-  pureComponentPrototype.constructor = PureComponent;
-  assign$1(pureComponentPrototype, Component.prototype);
-  pureComponentPrototype.isPureReactComponent = true;
-  var isArrayImpl$1 = Array.isArray;
-  function noop$3() {
-  }
-  var ReactSharedInternals$2 = { H: null, A: null, T: null, S: null }, hasOwnProperty$1 = Object.prototype.hasOwnProperty;
-  function ReactElement(type, key, props) {
-    var refProp = props.ref;
+  var REACT_ELEMENT_TYPE$2 = Symbol.for("react.transitional.element"), REACT_FRAGMENT_TYPE$2 = Symbol.for("react.fragment");
+  function jsxProd(type, config, maybeKey) {
+    var key = null;
+    void 0 !== maybeKey && (key = "" + maybeKey);
+    void 0 !== config.key && (key = "" + config.key);
+    if ("key" in config) {
+      maybeKey = {};
+      for (var propName in config)
+        "key" !== propName && (maybeKey[propName] = config[propName]);
+    } else maybeKey = config;
+    config = maybeKey.ref;
     return {
       $$typeof: REACT_ELEMENT_TYPE$2,
       type,
       key,
-      ref: void 0 !== refProp ? refProp : null,
-      props
+      ref: void 0 !== config ? config : null,
+      props: maybeKey
     };
   }
-  function cloneAndReplaceKey(oldElement, newKey) {
-    return ReactElement(oldElement.type, newKey, oldElement.props);
-  }
-  function isValidElement(object) {
-    return "object" === typeof object && null !== object && object.$$typeof === REACT_ELEMENT_TYPE$2;
-  }
-  function escape$1(key) {
-    var escaperLookup = { "=": "=0", ":": "=2" };
-    return "$" + key.replace(/[=:]/g, function(match) {
-      return escaperLookup[match];
-    });
-  }
-  var userProvidedKeyEscapeRegex = /\/+/g;
-  function getElementKey(element, index2) {
-    return "object" === typeof element && null !== element && null != element.key ? escape$1("" + element.key) : index2.toString(36);
-  }
-  function resolveThenable(thenable) {
-    switch (thenable.status) {
-      case "fulfilled":
-        return thenable.value;
-      case "rejected":
-        throw thenable.reason;
-      default:
-        switch ("string" === typeof thenable.status ? thenable.then(noop$3, noop$3) : (thenable.status = "pending", thenable.then(
-          function(fulfilledValue) {
-            "pending" === thenable.status && (thenable.status = "fulfilled", thenable.value = fulfilledValue);
-          },
-          function(error) {
-            "pending" === thenable.status && (thenable.status = "rejected", thenable.reason = error);
-          }
-        )), thenable.status) {
-          case "fulfilled":
-            return thenable.value;
-          case "rejected":
-            throw thenable.reason;
-        }
-    }
-    throw thenable;
-  }
-  function mapIntoArray(children, array, escapedPrefix, nameSoFar, callback) {
-    var type = typeof children;
-    if ("undefined" === type || "boolean" === type) children = null;
-    var invokeCallback = false;
-    if (null === children) invokeCallback = true;
-    else
-      switch (type) {
-        case "bigint":
-        case "string":
-        case "number":
-          invokeCallback = true;
-          break;
-        case "object":
-          switch (children.$$typeof) {
-            case REACT_ELEMENT_TYPE$2:
-            case REACT_PORTAL_TYPE$2:
-              invokeCallback = true;
-              break;
-            case REACT_LAZY_TYPE$1:
-              return invokeCallback = children._init, mapIntoArray(
-                invokeCallback(children._payload),
-                array,
-                escapedPrefix,
-                nameSoFar,
-                callback
-              );
-          }
-      }
-    if (invokeCallback)
-      return callback = callback(children), invokeCallback = "" === nameSoFar ? "." + getElementKey(children, 0) : nameSoFar, isArrayImpl$1(callback) ? (escapedPrefix = "", null != invokeCallback && (escapedPrefix = invokeCallback.replace(userProvidedKeyEscapeRegex, "$&/") + "/"), mapIntoArray(callback, array, escapedPrefix, "", function(c) {
-        return c;
-      })) : null != callback && (isValidElement(callback) && (callback = cloneAndReplaceKey(
-        callback,
-        escapedPrefix + (null == callback.key || children && children.key === callback.key ? "" : ("" + callback.key).replace(
-          userProvidedKeyEscapeRegex,
-          "$&/"
-        ) + "/") + invokeCallback
-      )), array.push(callback)), 1;
-    invokeCallback = 0;
-    var nextNamePrefix = "" === nameSoFar ? "." : nameSoFar + ":";
-    if (isArrayImpl$1(children))
-      for (var i = 0; i < children.length; i++)
-        nameSoFar = children[i], type = nextNamePrefix + getElementKey(nameSoFar, i), invokeCallback += mapIntoArray(
-          nameSoFar,
-          array,
-          escapedPrefix,
-          type,
-          callback
-        );
-    else if (i = getIteratorFn$1(children), "function" === typeof i)
-      for (children = i.call(children), i = 0; !(nameSoFar = children.next()).done; )
-        nameSoFar = nameSoFar.value, type = nextNamePrefix + getElementKey(nameSoFar, i++), invokeCallback += mapIntoArray(
-          nameSoFar,
-          array,
-          escapedPrefix,
-          type,
-          callback
-        );
-    else if ("object" === type) {
-      if ("function" === typeof children.then)
-        return mapIntoArray(
-          resolveThenable(children),
-          array,
-          escapedPrefix,
-          nameSoFar,
-          callback
-        );
-      array = String(children);
-      throw Error(
-        "Objects are not valid as a React child (found: " + ("[object Object]" === array ? "object with keys {" + Object.keys(children).join(", ") + "}" : array) + "). If you meant to render a collection of children, use an array instead."
-      );
-    }
-    return invokeCallback;
-  }
-  function mapChildren(children, func, context) {
-    if (null == children) return children;
-    var result = [], count = 0;
-    mapIntoArray(children, result, "", "", function(child) {
-      return func.call(context, child, count++);
-    });
-    return result;
-  }
-  function lazyInitializer(payload) {
-    if (-1 === payload._status) {
-      var ctor = payload._result;
-      ctor = ctor();
-      ctor.then(
-        function(moduleObject) {
-          if (0 === payload._status || -1 === payload._status)
-            payload._status = 1, payload._result = moduleObject;
-        },
-        function(error) {
-          if (0 === payload._status || -1 === payload._status)
-            payload._status = 2, payload._result = error;
-        }
-      );
-      -1 === payload._status && (payload._status = 0, payload._result = ctor);
-    }
-    if (1 === payload._status) return payload._result.default;
-    throw payload._result;
-  }
-  var reportGlobalError$1 = "function" === typeof reportError ? reportError : function(error) {
-    if ("object" === typeof window && "function" === typeof window.ErrorEvent) {
-      var event = new window.ErrorEvent("error", {
-        bubbles: true,
-        cancelable: true,
-        message: "object" === typeof error && null !== error && "string" === typeof error.message ? String(error.message) : String(error),
-        error
-      });
-      if (!window.dispatchEvent(event)) return;
-    } else if ("object" === typeof process && "function" === typeof process.emit) {
-      process.emit("uncaughtException", error);
-      return;
-    }
-    console.error(error);
-  }, Children = {
-    map: mapChildren,
-    forEach: function(children, forEachFunc, forEachContext) {
-      mapChildren(
-        children,
-        function() {
-          forEachFunc.apply(this, arguments);
-        },
-        forEachContext
-      );
-    },
-    count: function(children) {
-      var n = 0;
-      mapChildren(children, function() {
-        n++;
-      });
-      return n;
-    },
-    toArray: function(children) {
-      return mapChildren(children, function(child) {
-        return child;
-      }) || [];
-    },
-    only: function(children) {
-      if (!isValidElement(children))
-        throw Error(
-          "React.Children.only expected to receive a single React element child."
-        );
-      return children;
-    }
-  };
-  react_production.Activity = REACT_ACTIVITY_TYPE$1;
-  react_production.Children = Children;
-  react_production.Component = Component;
-  react_production.Fragment = REACT_FRAGMENT_TYPE$2;
-  react_production.Profiler = REACT_PROFILER_TYPE$1;
-  react_production.PureComponent = PureComponent;
-  react_production.StrictMode = REACT_STRICT_MODE_TYPE$1;
-  react_production.Suspense = REACT_SUSPENSE_TYPE$1;
-  react_production.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = ReactSharedInternals$2;
-  react_production.__COMPILER_RUNTIME = {
-    __proto__: null,
-    c: function(size) {
-      return ReactSharedInternals$2.H.useMemoCache(size);
-    }
-  };
-  react_production.cache = function(fn) {
-    return function() {
-      return fn.apply(null, arguments);
-    };
-  };
-  react_production.cacheSignal = function() {
-    return null;
-  };
-  react_production.cloneElement = function(element, config, children) {
-    if (null === element || void 0 === element)
-      throw Error(
-        "The argument must be a React element, but you passed " + element + "."
-      );
-    var props = assign$1({}, element.props), key = element.key;
-    if (null != config)
-      for (propName in void 0 !== config.key && (key = "" + config.key), config)
-        !hasOwnProperty$1.call(config, propName) || "key" === propName || "__self" === propName || "__source" === propName || "ref" === propName && void 0 === config.ref || (props[propName] = config[propName]);
-    var propName = arguments.length - 2;
-    if (1 === propName) props.children = children;
-    else if (1 < propName) {
-      for (var childArray = Array(propName), i = 0; i < propName; i++)
-        childArray[i] = arguments[i + 2];
-      props.children = childArray;
-    }
-    return ReactElement(element.type, key, props);
-  };
-  react_production.createContext = function(defaultValue) {
-    defaultValue = {
-      $$typeof: REACT_CONTEXT_TYPE$1,
-      _currentValue: defaultValue,
-      _currentValue2: defaultValue,
-      _threadCount: 0,
-      Provider: null,
-      Consumer: null
-    };
-    defaultValue.Provider = defaultValue;
-    defaultValue.Consumer = {
-      $$typeof: REACT_CONSUMER_TYPE$1,
-      _context: defaultValue
-    };
-    return defaultValue;
-  };
-  react_production.createElement = function(type, config, children) {
-    var propName, props = {}, key = null;
-    if (null != config)
-      for (propName in void 0 !== config.key && (key = "" + config.key), config)
-        hasOwnProperty$1.call(config, propName) && "key" !== propName && "__self" !== propName && "__source" !== propName && (props[propName] = config[propName]);
-    var childrenLength = arguments.length - 2;
-    if (1 === childrenLength) props.children = children;
-    else if (1 < childrenLength) {
-      for (var childArray = Array(childrenLength), i = 0; i < childrenLength; i++)
-        childArray[i] = arguments[i + 2];
-      props.children = childArray;
-    }
-    if (type && type.defaultProps)
-      for (propName in childrenLength = type.defaultProps, childrenLength)
-        void 0 === props[propName] && (props[propName] = childrenLength[propName]);
-    return ReactElement(type, key, props);
-  };
-  react_production.createRef = function() {
-    return { current: null };
-  };
-  react_production.forwardRef = function(render3) {
-    return { $$typeof: REACT_FORWARD_REF_TYPE$1, render: render3 };
-  };
-  react_production.isValidElement = isValidElement;
-  react_production.lazy = function(ctor) {
-    return {
-      $$typeof: REACT_LAZY_TYPE$1,
-      _payload: { _status: -1, _result: ctor },
-      _init: lazyInitializer
-    };
-  };
-  react_production.memo = function(type, compare) {
-    return {
-      $$typeof: REACT_MEMO_TYPE$1,
-      type,
-      compare: void 0 === compare ? null : compare
-    };
-  };
-  react_production.startTransition = function(scope) {
-    var prevTransition = ReactSharedInternals$2.T, currentTransition = {};
-    ReactSharedInternals$2.T = currentTransition;
-    try {
-      var returnValue = scope(), onStartTransitionFinish = ReactSharedInternals$2.S;
-      null !== onStartTransitionFinish && onStartTransitionFinish(currentTransition, returnValue);
-      "object" === typeof returnValue && null !== returnValue && "function" === typeof returnValue.then && returnValue.then(noop$3, reportGlobalError$1);
-    } catch (error) {
-      reportGlobalError$1(error);
-    } finally {
-      null !== prevTransition && null !== currentTransition.types && (prevTransition.types = currentTransition.types), ReactSharedInternals$2.T = prevTransition;
-    }
-  };
-  react_production.unstable_useCacheRefresh = function() {
-    return ReactSharedInternals$2.H.useCacheRefresh();
-  };
-  react_production.use = function(usable) {
-    return ReactSharedInternals$2.H.use(usable);
-  };
-  react_production.useActionState = function(action, initialState, permalink) {
-    return ReactSharedInternals$2.H.useActionState(action, initialState, permalink);
-  };
-  react_production.useCallback = function(callback, deps) {
-    return ReactSharedInternals$2.H.useCallback(callback, deps);
-  };
-  react_production.useContext = function(Context) {
-    return ReactSharedInternals$2.H.useContext(Context);
-  };
-  react_production.useDebugValue = function() {
-  };
-  react_production.useDeferredValue = function(value, initialValue) {
-    return ReactSharedInternals$2.H.useDeferredValue(value, initialValue);
-  };
-  react_production.useEffect = function(create, deps) {
-    return ReactSharedInternals$2.H.useEffect(create, deps);
-  };
-  react_production.useEffectEvent = function(callback) {
-    return ReactSharedInternals$2.H.useEffectEvent(callback);
-  };
-  react_production.useId = function() {
-    return ReactSharedInternals$2.H.useId();
-  };
-  react_production.useImperativeHandle = function(ref, create, deps) {
-    return ReactSharedInternals$2.H.useImperativeHandle(ref, create, deps);
-  };
-  react_production.useInsertionEffect = function(create, deps) {
-    return ReactSharedInternals$2.H.useInsertionEffect(create, deps);
-  };
-  react_production.useLayoutEffect = function(create, deps) {
-    return ReactSharedInternals$2.H.useLayoutEffect(create, deps);
-  };
-  react_production.useMemo = function(create, deps) {
-    return ReactSharedInternals$2.H.useMemo(create, deps);
-  };
-  react_production.useOptimistic = function(passthrough, reducer) {
-    return ReactSharedInternals$2.H.useOptimistic(passthrough, reducer);
-  };
-  react_production.useReducer = function(reducer, initialArg, init) {
-    return ReactSharedInternals$2.H.useReducer(reducer, initialArg, init);
-  };
-  react_production.useRef = function(initialValue) {
-    return ReactSharedInternals$2.H.useRef(initialValue);
-  };
-  react_production.useState = function(initialState) {
-    return ReactSharedInternals$2.H.useState(initialState);
-  };
-  react_production.useSyncExternalStore = function(subscribe, getSnapshot, getServerSnapshot) {
-    return ReactSharedInternals$2.H.useSyncExternalStore(
-      subscribe,
-      getSnapshot,
-      getServerSnapshot
-    );
-  };
-  react_production.useTransition = function() {
-    return ReactSharedInternals$2.H.useTransition();
-  };
-  react_production.version = "19.2.4";
+  reactJsxRuntime_production.Fragment = REACT_FRAGMENT_TYPE$2;
+  reactJsxRuntime_production.jsx = jsxProd;
+  reactJsxRuntime_production.jsxs = jsxProd;
   {
-    react.exports = react_production;
+    jsxRuntime.exports = reactJsxRuntime_production;
   }
-  var reactExports = react.exports;
-  const React$2 = /* @__PURE__ */ getDefaultExportFromCjs(reactExports);
+  var jsxRuntimeExports = jsxRuntime.exports;
   var client = { exports: {} };
   var reactDomClient_production = {};
   var scheduler = { exports: {} };
@@ -728,6 +333,440 @@
     scheduler.exports = scheduler_production;
   }
   var schedulerExports = scheduler.exports;
+  var react = { exports: {} };
+  var react_production = {};
+  /**
+   * @license React
+   * react.production.js
+   *
+   * Copyright (c) Meta Platforms, Inc. and affiliates.
+   *
+   * This source code is licensed under the MIT license found in the
+   * LICENSE file in the root directory of this source tree.
+   */
+  var REACT_ELEMENT_TYPE$1 = Symbol.for("react.transitional.element"), REACT_PORTAL_TYPE$2 = Symbol.for("react.portal"), REACT_FRAGMENT_TYPE$1 = Symbol.for("react.fragment"), REACT_STRICT_MODE_TYPE$1 = Symbol.for("react.strict_mode"), REACT_PROFILER_TYPE$1 = Symbol.for("react.profiler"), REACT_CONSUMER_TYPE$1 = Symbol.for("react.consumer"), REACT_CONTEXT_TYPE$1 = Symbol.for("react.context"), REACT_FORWARD_REF_TYPE$1 = Symbol.for("react.forward_ref"), REACT_SUSPENSE_TYPE$1 = Symbol.for("react.suspense"), REACT_MEMO_TYPE$1 = Symbol.for("react.memo"), REACT_LAZY_TYPE$1 = Symbol.for("react.lazy"), REACT_ACTIVITY_TYPE$1 = Symbol.for("react.activity"), MAYBE_ITERATOR_SYMBOL$1 = Symbol.iterator;
+  function getIteratorFn$1(maybeIterable) {
+    if (null === maybeIterable || "object" !== typeof maybeIterable) return null;
+    maybeIterable = MAYBE_ITERATOR_SYMBOL$1 && maybeIterable[MAYBE_ITERATOR_SYMBOL$1] || maybeIterable["@@iterator"];
+    return "function" === typeof maybeIterable ? maybeIterable : null;
+  }
+  var ReactNoopUpdateQueue = {
+    isMounted: function() {
+      return false;
+    },
+    enqueueForceUpdate: function() {
+    },
+    enqueueReplaceState: function() {
+    },
+    enqueueSetState: function() {
+    }
+  }, assign$1 = Object.assign, emptyObject = {};
+  function Component(props, context, updater) {
+    this.props = props;
+    this.context = context;
+    this.refs = emptyObject;
+    this.updater = updater || ReactNoopUpdateQueue;
+  }
+  Component.prototype.isReactComponent = {};
+  Component.prototype.setState = function(partialState, callback) {
+    if ("object" !== typeof partialState && "function" !== typeof partialState && null != partialState)
+      throw Error(
+        "takes an object of state variables to update or a function which returns an object of state variables."
+      );
+    this.updater.enqueueSetState(this, partialState, callback, "setState");
+  };
+  Component.prototype.forceUpdate = function(callback) {
+    this.updater.enqueueForceUpdate(this, callback, "forceUpdate");
+  };
+  function ComponentDummy() {
+  }
+  ComponentDummy.prototype = Component.prototype;
+  function PureComponent(props, context, updater) {
+    this.props = props;
+    this.context = context;
+    this.refs = emptyObject;
+    this.updater = updater || ReactNoopUpdateQueue;
+  }
+  var pureComponentPrototype = PureComponent.prototype = new ComponentDummy();
+  pureComponentPrototype.constructor = PureComponent;
+  assign$1(pureComponentPrototype, Component.prototype);
+  pureComponentPrototype.isPureReactComponent = true;
+  var isArrayImpl$1 = Array.isArray;
+  function noop$3() {
+  }
+  var ReactSharedInternals$2 = { H: null, A: null, T: null, S: null }, hasOwnProperty$1 = Object.prototype.hasOwnProperty;
+  function ReactElement(type, key, props) {
+    var refProp = props.ref;
+    return {
+      $$typeof: REACT_ELEMENT_TYPE$1,
+      type,
+      key,
+      ref: void 0 !== refProp ? refProp : null,
+      props
+    };
+  }
+  function cloneAndReplaceKey(oldElement, newKey) {
+    return ReactElement(oldElement.type, newKey, oldElement.props);
+  }
+  function isValidElement(object) {
+    return "object" === typeof object && null !== object && object.$$typeof === REACT_ELEMENT_TYPE$1;
+  }
+  function escape$1(key) {
+    var escaperLookup = { "=": "=0", ":": "=2" };
+    return "$" + key.replace(/[=:]/g, function(match) {
+      return escaperLookup[match];
+    });
+  }
+  var userProvidedKeyEscapeRegex = /\/+/g;
+  function getElementKey(element, index2) {
+    return "object" === typeof element && null !== element && null != element.key ? escape$1("" + element.key) : index2.toString(36);
+  }
+  function resolveThenable(thenable) {
+    switch (thenable.status) {
+      case "fulfilled":
+        return thenable.value;
+      case "rejected":
+        throw thenable.reason;
+      default:
+        switch ("string" === typeof thenable.status ? thenable.then(noop$3, noop$3) : (thenable.status = "pending", thenable.then(
+          function(fulfilledValue) {
+            "pending" === thenable.status && (thenable.status = "fulfilled", thenable.value = fulfilledValue);
+          },
+          function(error) {
+            "pending" === thenable.status && (thenable.status = "rejected", thenable.reason = error);
+          }
+        )), thenable.status) {
+          case "fulfilled":
+            return thenable.value;
+          case "rejected":
+            throw thenable.reason;
+        }
+    }
+    throw thenable;
+  }
+  function mapIntoArray(children, array, escapedPrefix, nameSoFar, callback) {
+    var type = typeof children;
+    if ("undefined" === type || "boolean" === type) children = null;
+    var invokeCallback = false;
+    if (null === children) invokeCallback = true;
+    else
+      switch (type) {
+        case "bigint":
+        case "string":
+        case "number":
+          invokeCallback = true;
+          break;
+        case "object":
+          switch (children.$$typeof) {
+            case REACT_ELEMENT_TYPE$1:
+            case REACT_PORTAL_TYPE$2:
+              invokeCallback = true;
+              break;
+            case REACT_LAZY_TYPE$1:
+              return invokeCallback = children._init, mapIntoArray(
+                invokeCallback(children._payload),
+                array,
+                escapedPrefix,
+                nameSoFar,
+                callback
+              );
+          }
+      }
+    if (invokeCallback)
+      return callback = callback(children), invokeCallback = "" === nameSoFar ? "." + getElementKey(children, 0) : nameSoFar, isArrayImpl$1(callback) ? (escapedPrefix = "", null != invokeCallback && (escapedPrefix = invokeCallback.replace(userProvidedKeyEscapeRegex, "$&/") + "/"), mapIntoArray(callback, array, escapedPrefix, "", function(c) {
+        return c;
+      })) : null != callback && (isValidElement(callback) && (callback = cloneAndReplaceKey(
+        callback,
+        escapedPrefix + (null == callback.key || children && children.key === callback.key ? "" : ("" + callback.key).replace(
+          userProvidedKeyEscapeRegex,
+          "$&/"
+        ) + "/") + invokeCallback
+      )), array.push(callback)), 1;
+    invokeCallback = 0;
+    var nextNamePrefix = "" === nameSoFar ? "." : nameSoFar + ":";
+    if (isArrayImpl$1(children))
+      for (var i = 0; i < children.length; i++)
+        nameSoFar = children[i], type = nextNamePrefix + getElementKey(nameSoFar, i), invokeCallback += mapIntoArray(
+          nameSoFar,
+          array,
+          escapedPrefix,
+          type,
+          callback
+        );
+    else if (i = getIteratorFn$1(children), "function" === typeof i)
+      for (children = i.call(children), i = 0; !(nameSoFar = children.next()).done; )
+        nameSoFar = nameSoFar.value, type = nextNamePrefix + getElementKey(nameSoFar, i++), invokeCallback += mapIntoArray(
+          nameSoFar,
+          array,
+          escapedPrefix,
+          type,
+          callback
+        );
+    else if ("object" === type) {
+      if ("function" === typeof children.then)
+        return mapIntoArray(
+          resolveThenable(children),
+          array,
+          escapedPrefix,
+          nameSoFar,
+          callback
+        );
+      array = String(children);
+      throw Error(
+        "Objects are not valid as a React child (found: " + ("[object Object]" === array ? "object with keys {" + Object.keys(children).join(", ") + "}" : array) + "). If you meant to render a collection of children, use an array instead."
+      );
+    }
+    return invokeCallback;
+  }
+  function mapChildren(children, func, context) {
+    if (null == children) return children;
+    var result = [], count = 0;
+    mapIntoArray(children, result, "", "", function(child) {
+      return func.call(context, child, count++);
+    });
+    return result;
+  }
+  function lazyInitializer(payload) {
+    if (-1 === payload._status) {
+      var ctor = payload._result;
+      ctor = ctor();
+      ctor.then(
+        function(moduleObject) {
+          if (0 === payload._status || -1 === payload._status)
+            payload._status = 1, payload._result = moduleObject;
+        },
+        function(error) {
+          if (0 === payload._status || -1 === payload._status)
+            payload._status = 2, payload._result = error;
+        }
+      );
+      -1 === payload._status && (payload._status = 0, payload._result = ctor);
+    }
+    if (1 === payload._status) return payload._result.default;
+    throw payload._result;
+  }
+  var reportGlobalError$1 = "function" === typeof reportError ? reportError : function(error) {
+    if ("object" === typeof window && "function" === typeof window.ErrorEvent) {
+      var event = new window.ErrorEvent("error", {
+        bubbles: true,
+        cancelable: true,
+        message: "object" === typeof error && null !== error && "string" === typeof error.message ? String(error.message) : String(error),
+        error
+      });
+      if (!window.dispatchEvent(event)) return;
+    } else if ("object" === typeof process && "function" === typeof process.emit) {
+      process.emit("uncaughtException", error);
+      return;
+    }
+    console.error(error);
+  }, Children = {
+    map: mapChildren,
+    forEach: function(children, forEachFunc, forEachContext) {
+      mapChildren(
+        children,
+        function() {
+          forEachFunc.apply(this, arguments);
+        },
+        forEachContext
+      );
+    },
+    count: function(children) {
+      var n = 0;
+      mapChildren(children, function() {
+        n++;
+      });
+      return n;
+    },
+    toArray: function(children) {
+      return mapChildren(children, function(child) {
+        return child;
+      }) || [];
+    },
+    only: function(children) {
+      if (!isValidElement(children))
+        throw Error(
+          "React.Children.only expected to receive a single React element child."
+        );
+      return children;
+    }
+  };
+  react_production.Activity = REACT_ACTIVITY_TYPE$1;
+  react_production.Children = Children;
+  react_production.Component = Component;
+  react_production.Fragment = REACT_FRAGMENT_TYPE$1;
+  react_production.Profiler = REACT_PROFILER_TYPE$1;
+  react_production.PureComponent = PureComponent;
+  react_production.StrictMode = REACT_STRICT_MODE_TYPE$1;
+  react_production.Suspense = REACT_SUSPENSE_TYPE$1;
+  react_production.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = ReactSharedInternals$2;
+  react_production.__COMPILER_RUNTIME = {
+    __proto__: null,
+    c: function(size) {
+      return ReactSharedInternals$2.H.useMemoCache(size);
+    }
+  };
+  react_production.cache = function(fn) {
+    return function() {
+      return fn.apply(null, arguments);
+    };
+  };
+  react_production.cacheSignal = function() {
+    return null;
+  };
+  react_production.cloneElement = function(element, config, children) {
+    if (null === element || void 0 === element)
+      throw Error(
+        "The argument must be a React element, but you passed " + element + "."
+      );
+    var props = assign$1({}, element.props), key = element.key;
+    if (null != config)
+      for (propName in void 0 !== config.key && (key = "" + config.key), config)
+        !hasOwnProperty$1.call(config, propName) || "key" === propName || "__self" === propName || "__source" === propName || "ref" === propName && void 0 === config.ref || (props[propName] = config[propName]);
+    var propName = arguments.length - 2;
+    if (1 === propName) props.children = children;
+    else if (1 < propName) {
+      for (var childArray = Array(propName), i = 0; i < propName; i++)
+        childArray[i] = arguments[i + 2];
+      props.children = childArray;
+    }
+    return ReactElement(element.type, key, props);
+  };
+  react_production.createContext = function(defaultValue) {
+    defaultValue = {
+      $$typeof: REACT_CONTEXT_TYPE$1,
+      _currentValue: defaultValue,
+      _currentValue2: defaultValue,
+      _threadCount: 0,
+      Provider: null,
+      Consumer: null
+    };
+    defaultValue.Provider = defaultValue;
+    defaultValue.Consumer = {
+      $$typeof: REACT_CONSUMER_TYPE$1,
+      _context: defaultValue
+    };
+    return defaultValue;
+  };
+  react_production.createElement = function(type, config, children) {
+    var propName, props = {}, key = null;
+    if (null != config)
+      for (propName in void 0 !== config.key && (key = "" + config.key), config)
+        hasOwnProperty$1.call(config, propName) && "key" !== propName && "__self" !== propName && "__source" !== propName && (props[propName] = config[propName]);
+    var childrenLength = arguments.length - 2;
+    if (1 === childrenLength) props.children = children;
+    else if (1 < childrenLength) {
+      for (var childArray = Array(childrenLength), i = 0; i < childrenLength; i++)
+        childArray[i] = arguments[i + 2];
+      props.children = childArray;
+    }
+    if (type && type.defaultProps)
+      for (propName in childrenLength = type.defaultProps, childrenLength)
+        void 0 === props[propName] && (props[propName] = childrenLength[propName]);
+    return ReactElement(type, key, props);
+  };
+  react_production.createRef = function() {
+    return { current: null };
+  };
+  react_production.forwardRef = function(render3) {
+    return { $$typeof: REACT_FORWARD_REF_TYPE$1, render: render3 };
+  };
+  react_production.isValidElement = isValidElement;
+  react_production.lazy = function(ctor) {
+    return {
+      $$typeof: REACT_LAZY_TYPE$1,
+      _payload: { _status: -1, _result: ctor },
+      _init: lazyInitializer
+    };
+  };
+  react_production.memo = function(type, compare) {
+    return {
+      $$typeof: REACT_MEMO_TYPE$1,
+      type,
+      compare: void 0 === compare ? null : compare
+    };
+  };
+  react_production.startTransition = function(scope) {
+    var prevTransition = ReactSharedInternals$2.T, currentTransition = {};
+    ReactSharedInternals$2.T = currentTransition;
+    try {
+      var returnValue = scope(), onStartTransitionFinish = ReactSharedInternals$2.S;
+      null !== onStartTransitionFinish && onStartTransitionFinish(currentTransition, returnValue);
+      "object" === typeof returnValue && null !== returnValue && "function" === typeof returnValue.then && returnValue.then(noop$3, reportGlobalError$1);
+    } catch (error) {
+      reportGlobalError$1(error);
+    } finally {
+      null !== prevTransition && null !== currentTransition.types && (prevTransition.types = currentTransition.types), ReactSharedInternals$2.T = prevTransition;
+    }
+  };
+  react_production.unstable_useCacheRefresh = function() {
+    return ReactSharedInternals$2.H.useCacheRefresh();
+  };
+  react_production.use = function(usable) {
+    return ReactSharedInternals$2.H.use(usable);
+  };
+  react_production.useActionState = function(action, initialState, permalink) {
+    return ReactSharedInternals$2.H.useActionState(action, initialState, permalink);
+  };
+  react_production.useCallback = function(callback, deps) {
+    return ReactSharedInternals$2.H.useCallback(callback, deps);
+  };
+  react_production.useContext = function(Context) {
+    return ReactSharedInternals$2.H.useContext(Context);
+  };
+  react_production.useDebugValue = function() {
+  };
+  react_production.useDeferredValue = function(value, initialValue) {
+    return ReactSharedInternals$2.H.useDeferredValue(value, initialValue);
+  };
+  react_production.useEffect = function(create, deps) {
+    return ReactSharedInternals$2.H.useEffect(create, deps);
+  };
+  react_production.useEffectEvent = function(callback) {
+    return ReactSharedInternals$2.H.useEffectEvent(callback);
+  };
+  react_production.useId = function() {
+    return ReactSharedInternals$2.H.useId();
+  };
+  react_production.useImperativeHandle = function(ref, create, deps) {
+    return ReactSharedInternals$2.H.useImperativeHandle(ref, create, deps);
+  };
+  react_production.useInsertionEffect = function(create, deps) {
+    return ReactSharedInternals$2.H.useInsertionEffect(create, deps);
+  };
+  react_production.useLayoutEffect = function(create, deps) {
+    return ReactSharedInternals$2.H.useLayoutEffect(create, deps);
+  };
+  react_production.useMemo = function(create, deps) {
+    return ReactSharedInternals$2.H.useMemo(create, deps);
+  };
+  react_production.useOptimistic = function(passthrough, reducer) {
+    return ReactSharedInternals$2.H.useOptimistic(passthrough, reducer);
+  };
+  react_production.useReducer = function(reducer, initialArg, init) {
+    return ReactSharedInternals$2.H.useReducer(reducer, initialArg, init);
+  };
+  react_production.useRef = function(initialValue) {
+    return ReactSharedInternals$2.H.useRef(initialValue);
+  };
+  react_production.useState = function(initialState) {
+    return ReactSharedInternals$2.H.useState(initialState);
+  };
+  react_production.useSyncExternalStore = function(subscribe, getSnapshot, getServerSnapshot) {
+    return ReactSharedInternals$2.H.useSyncExternalStore(
+      subscribe,
+      getSnapshot,
+      getServerSnapshot
+    );
+  };
+  react_production.useTransition = function() {
+    return ReactSharedInternals$2.H.useTransition();
+  };
+  react_production.version = "19.2.4";
+  {
+    react.exports = react_production;
+  }
+  var reactExports = react.exports;
+  const React$2 = /* @__PURE__ */ getDefaultExportFromCjs(reactExports);
   var reactDom = { exports: {} };
   var reactDom_production = {};
   /**
@@ -1026,7 +1065,7 @@
     }
     return null;
   }
-  var assign = Object.assign, REACT_LEGACY_ELEMENT_TYPE = Symbol.for("react.element"), REACT_ELEMENT_TYPE$1 = Symbol.for("react.transitional.element"), REACT_PORTAL_TYPE = Symbol.for("react.portal"), REACT_FRAGMENT_TYPE$1 = Symbol.for("react.fragment"), REACT_STRICT_MODE_TYPE = Symbol.for("react.strict_mode"), REACT_PROFILER_TYPE = Symbol.for("react.profiler"), REACT_CONSUMER_TYPE = Symbol.for("react.consumer"), REACT_CONTEXT_TYPE = Symbol.for("react.context"), REACT_FORWARD_REF_TYPE = Symbol.for("react.forward_ref"), REACT_SUSPENSE_TYPE = Symbol.for("react.suspense"), REACT_SUSPENSE_LIST_TYPE = Symbol.for("react.suspense_list"), REACT_MEMO_TYPE = Symbol.for("react.memo"), REACT_LAZY_TYPE = Symbol.for("react.lazy");
+  var assign = Object.assign, REACT_LEGACY_ELEMENT_TYPE = Symbol.for("react.element"), REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element"), REACT_PORTAL_TYPE = Symbol.for("react.portal"), REACT_FRAGMENT_TYPE = Symbol.for("react.fragment"), REACT_STRICT_MODE_TYPE = Symbol.for("react.strict_mode"), REACT_PROFILER_TYPE = Symbol.for("react.profiler"), REACT_CONSUMER_TYPE = Symbol.for("react.consumer"), REACT_CONTEXT_TYPE = Symbol.for("react.context"), REACT_FORWARD_REF_TYPE = Symbol.for("react.forward_ref"), REACT_SUSPENSE_TYPE = Symbol.for("react.suspense"), REACT_SUSPENSE_LIST_TYPE = Symbol.for("react.suspense_list"), REACT_MEMO_TYPE = Symbol.for("react.memo"), REACT_LAZY_TYPE = Symbol.for("react.lazy");
   var REACT_ACTIVITY_TYPE = Symbol.for("react.activity");
   var REACT_MEMO_CACHE_SENTINEL = Symbol.for("react.memo_cache_sentinel");
   var MAYBE_ITERATOR_SYMBOL = Symbol.iterator;
@@ -1042,7 +1081,7 @@
       return type.$$typeof === REACT_CLIENT_REFERENCE ? null : type.displayName || type.name || null;
     if ("string" === typeof type) return type;
     switch (type) {
-      case REACT_FRAGMENT_TYPE$1:
+      case REACT_FRAGMENT_TYPE:
         return "Fragment";
       case REACT_PROFILER_TYPE:
         return "Profiler";
@@ -2519,14 +2558,14 @@
     transitionstart: makePrefixMap("Transition", "TransitionStart"),
     transitioncancel: makePrefixMap("Transition", "TransitionCancel"),
     transitionend: makePrefixMap("Transition", "TransitionEnd")
-  }, prefixedEventNames = {}, style = {};
-  canUseDOM && (style = document.createElement("div").style, "AnimationEvent" in window || (delete vendorPrefixes.animationend.animation, delete vendorPrefixes.animationiteration.animation, delete vendorPrefixes.animationstart.animation), "TransitionEvent" in window || delete vendorPrefixes.transitionend.transition);
+  }, prefixedEventNames = {}, style$1 = {};
+  canUseDOM && (style$1 = document.createElement("div").style, "AnimationEvent" in window || (delete vendorPrefixes.animationend.animation, delete vendorPrefixes.animationiteration.animation, delete vendorPrefixes.animationstart.animation), "TransitionEvent" in window || delete vendorPrefixes.transitionend.transition);
   function getVendorPrefixedEventName(eventName) {
     if (prefixedEventNames[eventName]) return prefixedEventNames[eventName];
     if (!vendorPrefixes[eventName]) return eventName;
     var prefixMap = vendorPrefixes[eventName], styleProp;
     for (styleProp in prefixMap)
-      if (prefixMap.hasOwnProperty(styleProp) && styleProp in style)
+      if (prefixMap.hasOwnProperty(styleProp) && styleProp in style$1)
         return prefixedEventNames[eventName] = prefixMap[styleProp];
     return eventName;
   }
@@ -2626,33 +2665,33 @@
     Component2 = Component2.prototype;
     return !(!Component2 || !Component2.isReactComponent);
   }
-  function createWorkInProgress(current, pendingProps) {
-    var workInProgress2 = current.alternate;
+  function createWorkInProgress(current2, pendingProps) {
+    var workInProgress2 = current2.alternate;
     null === workInProgress2 ? (workInProgress2 = createFiberImplClass(
-      current.tag,
+      current2.tag,
       pendingProps,
-      current.key,
-      current.mode
-    ), workInProgress2.elementType = current.elementType, workInProgress2.type = current.type, workInProgress2.stateNode = current.stateNode, workInProgress2.alternate = current, current.alternate = workInProgress2) : (workInProgress2.pendingProps = pendingProps, workInProgress2.type = current.type, workInProgress2.flags = 0, workInProgress2.subtreeFlags = 0, workInProgress2.deletions = null);
-    workInProgress2.flags = current.flags & 65011712;
-    workInProgress2.childLanes = current.childLanes;
-    workInProgress2.lanes = current.lanes;
-    workInProgress2.child = current.child;
-    workInProgress2.memoizedProps = current.memoizedProps;
-    workInProgress2.memoizedState = current.memoizedState;
-    workInProgress2.updateQueue = current.updateQueue;
-    pendingProps = current.dependencies;
+      current2.key,
+      current2.mode
+    ), workInProgress2.elementType = current2.elementType, workInProgress2.type = current2.type, workInProgress2.stateNode = current2.stateNode, workInProgress2.alternate = current2, current2.alternate = workInProgress2) : (workInProgress2.pendingProps = pendingProps, workInProgress2.type = current2.type, workInProgress2.flags = 0, workInProgress2.subtreeFlags = 0, workInProgress2.deletions = null);
+    workInProgress2.flags = current2.flags & 65011712;
+    workInProgress2.childLanes = current2.childLanes;
+    workInProgress2.lanes = current2.lanes;
+    workInProgress2.child = current2.child;
+    workInProgress2.memoizedProps = current2.memoizedProps;
+    workInProgress2.memoizedState = current2.memoizedState;
+    workInProgress2.updateQueue = current2.updateQueue;
+    pendingProps = current2.dependencies;
     workInProgress2.dependencies = null === pendingProps ? null : { lanes: pendingProps.lanes, firstContext: pendingProps.firstContext };
-    workInProgress2.sibling = current.sibling;
-    workInProgress2.index = current.index;
-    workInProgress2.ref = current.ref;
-    workInProgress2.refCleanup = current.refCleanup;
+    workInProgress2.sibling = current2.sibling;
+    workInProgress2.index = current2.index;
+    workInProgress2.ref = current2.ref;
+    workInProgress2.refCleanup = current2.refCleanup;
     return workInProgress2;
   }
   function resetWorkInProgress(workInProgress2, renderLanes2) {
     workInProgress2.flags &= 65011714;
-    var current = workInProgress2.alternate;
-    null === current ? (workInProgress2.childLanes = 0, workInProgress2.lanes = renderLanes2, workInProgress2.child = null, workInProgress2.subtreeFlags = 0, workInProgress2.memoizedProps = null, workInProgress2.memoizedState = null, workInProgress2.updateQueue = null, workInProgress2.dependencies = null, workInProgress2.stateNode = null) : (workInProgress2.childLanes = current.childLanes, workInProgress2.lanes = current.lanes, workInProgress2.child = current.child, workInProgress2.subtreeFlags = 0, workInProgress2.deletions = null, workInProgress2.memoizedProps = current.memoizedProps, workInProgress2.memoizedState = current.memoizedState, workInProgress2.updateQueue = current.updateQueue, workInProgress2.type = current.type, renderLanes2 = current.dependencies, workInProgress2.dependencies = null === renderLanes2 ? null : {
+    var current2 = workInProgress2.alternate;
+    null === current2 ? (workInProgress2.childLanes = 0, workInProgress2.lanes = renderLanes2, workInProgress2.child = null, workInProgress2.subtreeFlags = 0, workInProgress2.memoizedProps = null, workInProgress2.memoizedState = null, workInProgress2.updateQueue = null, workInProgress2.dependencies = null, workInProgress2.stateNode = null) : (workInProgress2.childLanes = current2.childLanes, workInProgress2.lanes = current2.lanes, workInProgress2.child = current2.child, workInProgress2.subtreeFlags = 0, workInProgress2.deletions = null, workInProgress2.memoizedProps = current2.memoizedProps, workInProgress2.memoizedState = current2.memoizedState, workInProgress2.updateQueue = current2.updateQueue, workInProgress2.type = current2.type, renderLanes2 = current2.dependencies, workInProgress2.dependencies = null === renderLanes2 ? null : {
       lanes: renderLanes2.lanes,
       firstContext: renderLanes2.firstContext
     });
@@ -2672,7 +2711,7 @@
       a: switch (type) {
         case REACT_ACTIVITY_TYPE:
           return type = createFiberImplClass(31, pendingProps, key, mode), type.elementType = REACT_ACTIVITY_TYPE, type.lanes = lanes, type;
-        case REACT_FRAGMENT_TYPE$1:
+        case REACT_FRAGMENT_TYPE:
           return createFiberFromFragment(pendingProps.children, mode, lanes, key);
         case REACT_STRICT_MODE_TYPE:
           fiberTag = 8;
@@ -3002,8 +3041,8 @@
       fiber = nextFiber;
     }
   }
-  function propagateParentContextChanges(current, workInProgress2, renderLanes2, forcePropagateEntireTree) {
-    current = null;
+  function propagateParentContextChanges(current2, workInProgress2, renderLanes2, forcePropagateEntireTree) {
+    current2 = null;
     for (var parent = workInProgress2, isInsidePropagationBailout = false; null !== parent; ) {
       if (!isInsidePropagationBailout) {
         if (0 !== (parent.flags & 524288)) isInsidePropagationBailout = true;
@@ -3015,18 +3054,18 @@
         currentParent = currentParent.memoizedProps;
         if (null !== currentParent) {
           var context = parent.type;
-          objectIs(parent.pendingProps.value, currentParent.value) || (null !== current ? current.push(context) : current = [context]);
+          objectIs(parent.pendingProps.value, currentParent.value) || (null !== current2 ? current2.push(context) : current2 = [context]);
         }
       } else if (parent === hostTransitionProviderCursor.current) {
         currentParent = parent.alternate;
         if (null === currentParent) throw Error(formatProdErrorMessage(387));
-        currentParent.memoizedState.memoizedState !== parent.memoizedState.memoizedState && (null !== current ? current.push(HostTransitionContext) : current = [HostTransitionContext]);
+        currentParent.memoizedState.memoizedState !== parent.memoizedState.memoizedState && (null !== current2 ? current2.push(HostTransitionContext) : current2 = [HostTransitionContext]);
       }
       parent = parent.return;
     }
-    null !== current && propagateContextChanges(
+    null !== current2 && propagateContextChanges(
       workInProgress2,
-      current,
+      current2,
       renderLanes2,
       forcePropagateEntireTree
     );
@@ -3068,15 +3107,15 @@
     return value;
   }
   var AbortControllerLocal = "undefined" !== typeof AbortController ? AbortController : function() {
-    var listeners = [], signal = this.signal = {
+    var listeners2 = [], signal = this.signal = {
       aborted: false,
       addEventListener: function(type, listener) {
-        listeners.push(listener);
+        listeners2.push(listener);
       }
     };
     this.abort = function() {
       signal.aborted = true;
-      listeners.forEach(function(listener) {
+      listeners2.forEach(function(listener) {
         return listener();
       });
     };
@@ -3095,10 +3134,10 @@
       refCount: 0
     };
   }
-  function releaseCache(cache) {
-    cache.refCount--;
-    0 === cache.refCount && scheduleCallback$2(NormalPriority, function() {
-      cache.controller.abort();
+  function releaseCache(cache2) {
+    cache2.refCount--;
+    0 === cache2.refCount && scheduleCallback$2(NormalPriority, function() {
+      cache2.controller.abort();
     });
   }
   var currentEntangledListeners = null, currentEntangledPendingCount = 0, currentEntangledLane = 0, currentEntangledActionThenable = null;
@@ -3122,33 +3161,33 @@
   function pingEngtangledActionScope() {
     if (0 === --currentEntangledPendingCount && null !== currentEntangledListeners) {
       null !== currentEntangledActionThenable && (currentEntangledActionThenable.status = "fulfilled");
-      var listeners = currentEntangledListeners;
+      var listeners2 = currentEntangledListeners;
       currentEntangledListeners = null;
       currentEntangledLane = 0;
       currentEntangledActionThenable = null;
-      for (var i = 0; i < listeners.length; i++) (0, listeners[i])();
+      for (var i = 0; i < listeners2.length; i++) (0, listeners2[i])();
     }
   }
   function chainThenableValue(thenable, result) {
-    var listeners = [], thenableWithOverride = {
+    var listeners2 = [], thenableWithOverride = {
       status: "pending",
       value: null,
       reason: null,
       then: function(resolve) {
-        listeners.push(resolve);
+        listeners2.push(resolve);
       }
     };
     thenable.then(
       function() {
         thenableWithOverride.status = "fulfilled";
         thenableWithOverride.value = result;
-        for (var i = 0; i < listeners.length; i++) (0, listeners[i])(result);
+        for (var i = 0; i < listeners2.length; i++) (0, listeners2[i])(result);
       },
       function(error) {
         thenableWithOverride.status = "rejected";
         thenableWithOverride.reason = error;
-        for (error = 0; error < listeners.length; error++)
-          (0, listeners[error])(void 0);
+        for (error = 0; error < listeners2.length; error++)
+          (0, listeners2[error])(void 0);
       }
     );
     return thenableWithOverride;
@@ -3301,26 +3340,26 @@
       shouldTrackSideEffects && null === newFiber.alternate && (newFiber.flags |= 67108866);
       return newFiber;
     }
-    function updateTextNode(returnFiber, current, textContent, lanes) {
-      if (null === current || 6 !== current.tag)
-        return current = createFiberFromText(textContent, returnFiber.mode, lanes), current.return = returnFiber, current;
-      current = useFiber(current, textContent);
-      current.return = returnFiber;
-      return current;
+    function updateTextNode(returnFiber, current2, textContent, lanes) {
+      if (null === current2 || 6 !== current2.tag)
+        return current2 = createFiberFromText(textContent, returnFiber.mode, lanes), current2.return = returnFiber, current2;
+      current2 = useFiber(current2, textContent);
+      current2.return = returnFiber;
+      return current2;
     }
-    function updateElement(returnFiber, current, element, lanes) {
+    function updateElement(returnFiber, current2, element, lanes) {
       var elementType = element.type;
-      if (elementType === REACT_FRAGMENT_TYPE$1)
+      if (elementType === REACT_FRAGMENT_TYPE)
         return updateFragment(
           returnFiber,
-          current,
+          current2,
           element.props.children,
           lanes,
           element.key
         );
-      if (null !== current && (current.elementType === elementType || "object" === typeof elementType && null !== elementType && elementType.$$typeof === REACT_LAZY_TYPE && resolveLazy(elementType) === current.type))
-        return current = useFiber(current, element.props), coerceRef(current, element), current.return = returnFiber, current;
-      current = createFiberFromTypeAndProps(
+      if (null !== current2 && (current2.elementType === elementType || "object" === typeof elementType && null !== elementType && elementType.$$typeof === REACT_LAZY_TYPE && resolveLazy(elementType) === current2.type))
+        return current2 = useFiber(current2, element.props), coerceRef(current2, element), current2.return = returnFiber, current2;
+      current2 = createFiberFromTypeAndProps(
         element.type,
         element.key,
         element.props,
@@ -3328,28 +3367,28 @@
         returnFiber.mode,
         lanes
       );
-      coerceRef(current, element);
-      current.return = returnFiber;
-      return current;
+      coerceRef(current2, element);
+      current2.return = returnFiber;
+      return current2;
     }
-    function updatePortal(returnFiber, current, portal, lanes) {
-      if (null === current || 4 !== current.tag || current.stateNode.containerInfo !== portal.containerInfo || current.stateNode.implementation !== portal.implementation)
-        return current = createFiberFromPortal(portal, returnFiber.mode, lanes), current.return = returnFiber, current;
-      current = useFiber(current, portal.children || []);
-      current.return = returnFiber;
-      return current;
+    function updatePortal(returnFiber, current2, portal, lanes) {
+      if (null === current2 || 4 !== current2.tag || current2.stateNode.containerInfo !== portal.containerInfo || current2.stateNode.implementation !== portal.implementation)
+        return current2 = createFiberFromPortal(portal, returnFiber.mode, lanes), current2.return = returnFiber, current2;
+      current2 = useFiber(current2, portal.children || []);
+      current2.return = returnFiber;
+      return current2;
     }
-    function updateFragment(returnFiber, current, fragment, lanes, key) {
-      if (null === current || 7 !== current.tag)
-        return current = createFiberFromFragment(
+    function updateFragment(returnFiber, current2, fragment, lanes, key) {
+      if (null === current2 || 7 !== current2.tag)
+        return current2 = createFiberFromFragment(
           fragment,
           returnFiber.mode,
           lanes,
           key
-        ), current.return = returnFiber, current;
-      current = useFiber(current, fragment);
-      current.return = returnFiber;
-      return current;
+        ), current2.return = returnFiber, current2;
+      current2 = useFiber(current2, fragment);
+      current2.return = returnFiber;
+      return current2;
     }
     function createChild(returnFiber, newChild, lanes) {
       if ("string" === typeof newChild && "" !== newChild || "number" === typeof newChild || "bigint" === typeof newChild)
@@ -3360,7 +3399,7 @@
         ), newChild.return = returnFiber, newChild;
       if ("object" === typeof newChild && null !== newChild) {
         switch (newChild.$$typeof) {
-          case REACT_ELEMENT_TYPE$1:
+          case REACT_ELEMENT_TYPE:
             return lanes = createFiberFromTypeAndProps(
               newChild.type,
               newChild.key,
@@ -3403,7 +3442,7 @@
         return null !== key ? null : updateTextNode(returnFiber, oldFiber, "" + newChild, lanes);
       if ("object" === typeof newChild && null !== newChild) {
         switch (newChild.$$typeof) {
-          case REACT_ELEMENT_TYPE$1:
+          case REACT_ELEMENT_TYPE:
             return newChild.key === key ? updateElement(returnFiber, oldFiber, newChild, lanes) : null;
           case REACT_PORTAL_TYPE:
             return newChild.key === key ? updatePortal(returnFiber, oldFiber, newChild, lanes) : null;
@@ -3435,7 +3474,7 @@
         return existingChildren = existingChildren.get(newIdx) || null, updateTextNode(returnFiber, existingChildren, "" + newChild, lanes);
       if ("object" === typeof newChild && null !== newChild) {
         switch (newChild.$$typeof) {
-          case REACT_ELEMENT_TYPE$1:
+          case REACT_ELEMENT_TYPE:
             return existingChildren = existingChildren.get(
               null === newChild.key ? newIdx : newChild.key
             ) || null, updateElement(returnFiber, existingChildren, newChild, lanes);
@@ -3557,15 +3596,15 @@
       return resultingFirstChild;
     }
     function reconcileChildFibersImpl(returnFiber, currentFirstChild, newChild, lanes) {
-      "object" === typeof newChild && null !== newChild && newChild.type === REACT_FRAGMENT_TYPE$1 && null === newChild.key && (newChild = newChild.props.children);
+      "object" === typeof newChild && null !== newChild && newChild.type === REACT_FRAGMENT_TYPE && null === newChild.key && (newChild = newChild.props.children);
       if ("object" === typeof newChild && null !== newChild) {
         switch (newChild.$$typeof) {
-          case REACT_ELEMENT_TYPE$1:
+          case REACT_ELEMENT_TYPE:
             a: {
               for (var key = newChild.key; null !== currentFirstChild; ) {
                 if (currentFirstChild.key === key) {
                   key = newChild.type;
-                  if (key === REACT_FRAGMENT_TYPE$1) {
+                  if (key === REACT_FRAGMENT_TYPE) {
                     if (7 === currentFirstChild.tag) {
                       deleteRemainingChildren(
                         returnFiber,
@@ -3595,7 +3634,7 @@
                 } else deleteChild(returnFiber, currentFirstChild);
                 currentFirstChild = currentFirstChild.sibling;
               }
-              newChild.type === REACT_FRAGMENT_TYPE$1 ? (lanes = createFiberFromFragment(
+              newChild.type === REACT_FRAGMENT_TYPE ? (lanes = createFiberFromFragment(
                 newChild.props.children,
                 returnFiber.mode,
                 lanes,
@@ -3710,13 +3749,13 @@
       callbacks: null
     };
   }
-  function cloneUpdateQueue(current, workInProgress2) {
-    current = current.updateQueue;
-    workInProgress2.updateQueue === current && (workInProgress2.updateQueue = {
-      baseState: current.baseState,
-      firstBaseUpdate: current.firstBaseUpdate,
-      lastBaseUpdate: current.lastBaseUpdate,
-      shared: current.shared,
+  function cloneUpdateQueue(current2, workInProgress2) {
+    current2 = current2.updateQueue;
+    workInProgress2.updateQueue === current2 && (workInProgress2.updateQueue = {
+      baseState: current2.baseState,
+      firstBaseUpdate: current2.firstBaseUpdate,
+      lastBaseUpdate: current2.lastBaseUpdate,
+      shared: current2.shared,
       callbacks: null
     });
   }
@@ -3749,8 +3788,8 @@
     }
   }
   function enqueueCapturedUpdate(workInProgress2, capturedUpdate) {
-    var queue = workInProgress2.updateQueue, current = workInProgress2.alternate;
-    if (null !== current && (current = current.updateQueue, queue === current)) {
+    var queue = workInProgress2.updateQueue, current2 = workInProgress2.alternate;
+    if (null !== current2 && (current2 = current2.updateQueue, queue === current2)) {
       var newFirst = null, newLast = null;
       queue = queue.firstBaseUpdate;
       if (null !== queue) {
@@ -3768,11 +3807,11 @@
         null === newLast ? newFirst = newLast = capturedUpdate : newLast = newLast.next = capturedUpdate;
       } else newFirst = newLast = capturedUpdate;
       queue = {
-        baseState: current.baseState,
+        baseState: current2.baseState,
         firstBaseUpdate: newFirst,
         lastBaseUpdate: newLast,
-        shared: current.shared,
-        callbacks: current.callbacks
+        shared: current2.shared,
+        callbacks: current2.callbacks
       };
       workInProgress2.updateQueue = queue;
       return;
@@ -3799,19 +3838,19 @@
       lastPendingUpdate.next = null;
       null === lastBaseUpdate ? firstBaseUpdate = firstPendingUpdate : lastBaseUpdate.next = firstPendingUpdate;
       lastBaseUpdate = lastPendingUpdate;
-      var current = workInProgress$jscomp$0.alternate;
-      null !== current && (current = current.updateQueue, pendingQueue = current.lastBaseUpdate, pendingQueue !== lastBaseUpdate && (null === pendingQueue ? current.firstBaseUpdate = firstPendingUpdate : pendingQueue.next = firstPendingUpdate, current.lastBaseUpdate = lastPendingUpdate));
+      var current2 = workInProgress$jscomp$0.alternate;
+      null !== current2 && (current2 = current2.updateQueue, pendingQueue = current2.lastBaseUpdate, pendingQueue !== lastBaseUpdate && (null === pendingQueue ? current2.firstBaseUpdate = firstPendingUpdate : pendingQueue.next = firstPendingUpdate, current2.lastBaseUpdate = lastPendingUpdate));
     }
     if (null !== firstBaseUpdate) {
       var newState = queue.baseState;
       lastBaseUpdate = 0;
-      current = firstPendingUpdate = lastPendingUpdate = null;
+      current2 = firstPendingUpdate = lastPendingUpdate = null;
       pendingQueue = firstBaseUpdate;
       do {
         var updateLane = pendingQueue.lane & -536870913, isHiddenUpdate = updateLane !== pendingQueue.lane;
         if (isHiddenUpdate ? (workInProgressRootRenderLanes & updateLane) === updateLane : (renderLanes2 & updateLane) === updateLane) {
           0 !== updateLane && updateLane === currentEntangledLane && (didReadFromEntangledAsyncAction = true);
-          null !== current && (current = current.next = {
+          null !== current2 && (current2 = current2.next = {
             lane: 0,
             tag: pendingQueue.tag,
             payload: pendingQueue.payload,
@@ -3852,7 +3891,7 @@
             payload: pendingQueue.payload,
             callback: pendingQueue.callback,
             next: null
-          }, null === current ? (firstPendingUpdate = current = isHiddenUpdate, lastPendingUpdate = newState) : current = current.next = isHiddenUpdate, lastBaseUpdate |= updateLane;
+          }, null === current2 ? (firstPendingUpdate = current2 = isHiddenUpdate, lastPendingUpdate = newState) : current2 = current2.next = isHiddenUpdate, lastBaseUpdate |= updateLane;
         pendingQueue = pendingQueue.next;
         if (null === pendingQueue)
           if (pendingQueue = queue.shared.pending, null === pendingQueue)
@@ -3860,10 +3899,10 @@
           else
             isHiddenUpdate = pendingQueue, pendingQueue = isHiddenUpdate.next, isHiddenUpdate.next = null, queue.lastBaseUpdate = isHiddenUpdate, queue.shared.pending = null;
       } while (1);
-      null === current && (lastPendingUpdate = newState);
+      null === current2 && (lastPendingUpdate = newState);
       queue.baseState = lastPendingUpdate;
       queue.firstBaseUpdate = firstPendingUpdate;
-      queue.lastBaseUpdate = current;
+      queue.lastBaseUpdate = current2;
       null === firstBaseUpdate && (queue.shared.lanes = 0);
       workInProgressRootSkippedLanes |= lastBaseUpdate;
       workInProgress$jscomp$0.lanes = lastBaseUpdate;
@@ -3899,10 +3938,10 @@
   }
   var suspenseHandlerStackCursor = createCursor(null), shellBoundary = null;
   function pushPrimaryTreeSuspenseHandler(handler) {
-    var current = handler.alternate;
+    var current2 = handler.alternate;
     push(suspenseStackCursor, suspenseStackCursor.current & 1);
     push(suspenseHandlerStackCursor, handler);
-    null === shellBoundary && (null === current || null !== currentTreeHiddenStackCursor.current ? shellBoundary = handler : null !== current.memoizedState && (shellBoundary = handler));
+    null === shellBoundary && (null === current2 || null !== currentTreeHiddenStackCursor.current ? shellBoundary = handler : null !== current2.memoizedState && (shellBoundary = handler));
   }
   function pushDehydratedActivitySuspenseHandler(fiber) {
     push(suspenseStackCursor, suspenseStackCursor.current);
@@ -3955,13 +3994,13 @@
       if (!objectIs(nextDeps[i], prevDeps[i])) return false;
     return true;
   }
-  function renderWithHooks(current, workInProgress2, Component2, props, secondArg, nextRenderLanes) {
+  function renderWithHooks(current2, workInProgress2, Component2, props, secondArg, nextRenderLanes) {
     renderLanes = nextRenderLanes;
     currentlyRenderingFiber = workInProgress2;
     workInProgress2.memoizedState = null;
     workInProgress2.updateQueue = null;
     workInProgress2.lanes = 0;
-    ReactSharedInternals.H = null === current || null === current.memoizedState ? HooksDispatcherOnMount : HooksDispatcherOnUpdate;
+    ReactSharedInternals.H = null === current2 || null === current2.memoizedState ? HooksDispatcherOnMount : HooksDispatcherOnUpdate;
     shouldDoubleInvokeUserFnsInHooksDEV = false;
     nextRenderLanes = Component2(props, secondArg);
     shouldDoubleInvokeUserFnsInHooksDEV = false;
@@ -3971,10 +4010,10 @@
       props,
       secondArg
     ));
-    finishRenderingHooks(current);
+    finishRenderingHooks(current2);
     return nextRenderLanes;
   }
-  function finishRenderingHooks(current) {
+  function finishRenderingHooks(current2) {
     ReactSharedInternals.H = ContextOnlyDispatcher;
     var didRenderTooFewHooks = null !== currentHook && null !== currentHook.next;
     renderLanes = 0;
@@ -3983,7 +4022,7 @@
     thenableIndexCounter = 0;
     thenableState = null;
     if (didRenderTooFewHooks) throw Error(formatProdErrorMessage(300));
-    null === current || didReceiveUpdate || (current = current.dependencies, null !== current && checkIfContextChanged(current) && (didReceiveUpdate = true));
+    null === current2 || didReceiveUpdate || (current2 = current2.dependencies, null !== current2 && checkIfContextChanged(current2) && (didReceiveUpdate = true));
   }
   function renderWithHooksAgain(workInProgress2, Component2, props, secondArg) {
     currentlyRenderingFiber = workInProgress2;
@@ -4019,10 +4058,10 @@
     localIdCounter = 0;
     return didRenderIdHook;
   }
-  function bailoutHooks(current, workInProgress2, lanes) {
-    workInProgress2.updateQueue = current.updateQueue;
+  function bailoutHooks(current2, workInProgress2, lanes) {
+    workInProgress2.updateQueue = current2.updateQueue;
     workInProgress2.flags &= -2053;
-    current.lanes &= ~lanes;
+    current2.lanes &= ~lanes;
   }
   function resetHooksOnUnwind(workInProgress2) {
     if (didScheduleRenderPhaseUpdate) {
@@ -4099,9 +4138,9 @@
     var memoCache = null, updateQueue = currentlyRenderingFiber.updateQueue;
     null !== updateQueue && (memoCache = updateQueue.memoCache);
     if (null == memoCache) {
-      var current = currentlyRenderingFiber.alternate;
-      null !== current && (current = current.updateQueue, null !== current && (current = current.memoCache, null != current && (memoCache = {
-        data: current.data.map(function(array) {
+      var current2 = currentlyRenderingFiber.alternate;
+      null !== current2 && (current2 = current2.updateQueue, null !== current2 && (current2 = current2.memoCache, null != current2 && (memoCache = {
+        data: current2.data.map(function(array) {
           return array.slice();
         }),
         index: 0
@@ -4112,8 +4151,8 @@
     updateQueue.memoCache = memoCache;
     updateQueue = memoCache.data[memoCache.index];
     if (void 0 === updateQueue)
-      for (updateQueue = memoCache.data[memoCache.index] = Array(size), current = 0; current < size; current++)
-        updateQueue[current] = REACT_MEMO_CACHE_SENTINEL;
+      for (updateQueue = memoCache.data[memoCache.index] = Array(size), current2 = 0; current2 < size; current2++)
+        updateQueue[current2] = REACT_MEMO_CACHE_SENTINEL;
     memoCache.index++;
     return updateQueue;
   }
@@ -4124,7 +4163,7 @@
     var hook = updateWorkInProgressHook();
     return updateReducerImpl(hook, currentHook, reducer);
   }
-  function updateReducerImpl(hook, current, reducer) {
+  function updateReducerImpl(hook, current2, reducer) {
     var queue = hook.queue;
     if (null === queue) throw Error(formatProdErrorMessage(311));
     queue.lastRenderedReducer = reducer;
@@ -4135,14 +4174,14 @@
         baseQueue.next = pendingQueue.next;
         pendingQueue.next = baseFirst;
       }
-      current.baseQueue = baseQueue = pendingQueue;
+      current2.baseQueue = baseQueue = pendingQueue;
       queue.pending = null;
     }
     pendingQueue = hook.baseState;
     if (null === baseQueue) hook.memoizedState = pendingQueue;
     else {
-      current = baseQueue.next;
-      var newBaseQueueFirst = baseFirst = null, newBaseQueueLast = null, update = current, didReadFromEntangledAsyncAction$60 = false;
+      current2 = baseQueue.next;
+      var newBaseQueueFirst = baseFirst = null, newBaseQueueLast = null, update = current2, didReadFromEntangledAsyncAction$60 = false;
       do {
         var updateLane = update.lane & -536870913;
         if (updateLane !== update.lane ? (workInProgressRootRenderLanes & updateLane) === updateLane : (renderLanes & updateLane) === updateLane) {
@@ -4185,7 +4224,7 @@
             next: null
           }, null === newBaseQueueLast ? (newBaseQueueFirst = newBaseQueueLast = revertLane, baseFirst = pendingQueue) : newBaseQueueLast = newBaseQueueLast.next = revertLane, currentlyRenderingFiber.lanes |= updateLane, workInProgressRootSkippedLanes |= updateLane;
         update = update.next;
-      } while (null !== update && update !== current);
+      } while (null !== update && update !== current2);
       null === newBaseQueueLast ? baseFirst = pendingQueue : newBaseQueueLast.next = newBaseQueueFirst;
       if (!objectIs(pendingQueue, hook.memoizedState) && (didReceiveUpdate = true, didReadFromEntangledAsyncAction$60 && (reducer = currentEntangledActionThenable, null !== reducer)))
         throw reducer;
@@ -4303,7 +4342,7 @@
     };
     return hook;
   }
-  function updateOptimisticImpl(hook, current, passthrough, reducer) {
+  function updateOptimisticImpl(hook, current2, passthrough, reducer) {
     hook.baseState = passthrough;
     return updateReducerImpl(
       hook,
@@ -5348,15 +5387,15 @@
     return false;
   }
   var SelectiveHydrationException = Error(formatProdErrorMessage(461)), didReceiveUpdate = false;
-  function reconcileChildren(current, workInProgress2, nextChildren, renderLanes2) {
-    workInProgress2.child = null === current ? mountChildFibers(workInProgress2, null, nextChildren, renderLanes2) : reconcileChildFibers(
+  function reconcileChildren(current2, workInProgress2, nextChildren, renderLanes2) {
+    workInProgress2.child = null === current2 ? mountChildFibers(workInProgress2, null, nextChildren, renderLanes2) : reconcileChildFibers(
       workInProgress2,
-      current.child,
+      current2.child,
       nextChildren,
       renderLanes2
     );
   }
-  function updateForwardRef(current, workInProgress2, Component2, nextProps, renderLanes2) {
+  function updateForwardRef(current2, workInProgress2, Component2, nextProps, renderLanes2) {
     Component2 = Component2.render;
     var ref = workInProgress2.ref;
     if ("ref" in nextProps) {
@@ -5366,7 +5405,7 @@
     } else propsWithoutRef = nextProps;
     prepareToReadContext(workInProgress2);
     nextProps = renderWithHooks(
-      current,
+      current2,
       workInProgress2,
       Component2,
       propsWithoutRef,
@@ -5374,25 +5413,25 @@
       renderLanes2
     );
     key = checkDidRenderIdHook();
-    if (null !== current && !didReceiveUpdate)
-      return bailoutHooks(current, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+    if (null !== current2 && !didReceiveUpdate)
+      return bailoutHooks(current2, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
     isHydrating && key && pushMaterializedTreeId(workInProgress2);
     workInProgress2.flags |= 1;
-    reconcileChildren(current, workInProgress2, nextProps, renderLanes2);
+    reconcileChildren(current2, workInProgress2, nextProps, renderLanes2);
     return workInProgress2.child;
   }
-  function updateMemoComponent(current, workInProgress2, Component2, nextProps, renderLanes2) {
-    if (null === current) {
+  function updateMemoComponent(current2, workInProgress2, Component2, nextProps, renderLanes2) {
+    if (null === current2) {
       var type = Component2.type;
       if ("function" === typeof type && !shouldConstruct(type) && void 0 === type.defaultProps && null === Component2.compare)
         return workInProgress2.tag = 15, workInProgress2.type = type, updateSimpleMemoComponent(
-          current,
+          current2,
           workInProgress2,
           type,
           nextProps,
           renderLanes2
         );
-      current = createFiberFromTypeAndProps(
+      current2 = createFiberFromTypeAndProps(
         Component2.type,
         null,
         nextProps,
@@ -5400,44 +5439,44 @@
         workInProgress2.mode,
         renderLanes2
       );
-      current.ref = workInProgress2.ref;
-      current.return = workInProgress2;
-      return workInProgress2.child = current;
+      current2.ref = workInProgress2.ref;
+      current2.return = workInProgress2;
+      return workInProgress2.child = current2;
     }
-    type = current.child;
-    if (!checkScheduledUpdateOrContext(current, renderLanes2)) {
+    type = current2.child;
+    if (!checkScheduledUpdateOrContext(current2, renderLanes2)) {
       var prevProps = type.memoizedProps;
       Component2 = Component2.compare;
       Component2 = null !== Component2 ? Component2 : shallowEqual;
-      if (Component2(prevProps, nextProps) && current.ref === workInProgress2.ref)
-        return bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+      if (Component2(prevProps, nextProps) && current2.ref === workInProgress2.ref)
+        return bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
     }
     workInProgress2.flags |= 1;
-    current = createWorkInProgress(type, nextProps);
-    current.ref = workInProgress2.ref;
-    current.return = workInProgress2;
-    return workInProgress2.child = current;
+    current2 = createWorkInProgress(type, nextProps);
+    current2.ref = workInProgress2.ref;
+    current2.return = workInProgress2;
+    return workInProgress2.child = current2;
   }
-  function updateSimpleMemoComponent(current, workInProgress2, Component2, nextProps, renderLanes2) {
-    if (null !== current) {
-      var prevProps = current.memoizedProps;
-      if (shallowEqual(prevProps, nextProps) && current.ref === workInProgress2.ref)
-        if (didReceiveUpdate = false, workInProgress2.pendingProps = nextProps = prevProps, checkScheduledUpdateOrContext(current, renderLanes2))
-          0 !== (current.flags & 131072) && (didReceiveUpdate = true);
+  function updateSimpleMemoComponent(current2, workInProgress2, Component2, nextProps, renderLanes2) {
+    if (null !== current2) {
+      var prevProps = current2.memoizedProps;
+      if (shallowEqual(prevProps, nextProps) && current2.ref === workInProgress2.ref)
+        if (didReceiveUpdate = false, workInProgress2.pendingProps = nextProps = prevProps, checkScheduledUpdateOrContext(current2, renderLanes2))
+          0 !== (current2.flags & 131072) && (didReceiveUpdate = true);
         else
-          return workInProgress2.lanes = current.lanes, bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+          return workInProgress2.lanes = current2.lanes, bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
     }
     return updateFunctionComponent(
-      current,
+      current2,
       workInProgress2,
       Component2,
       nextProps,
       renderLanes2
     );
   }
-  function updateOffscreenComponent(current, workInProgress2, renderLanes2, nextProps) {
-    var nextChildren = nextProps.children, prevState = null !== current ? current.memoizedState : null;
-    null === current && null === workInProgress2.stateNode && (workInProgress2.stateNode = {
+  function updateOffscreenComponent(current2, workInProgress2, renderLanes2, nextProps) {
+    var nextChildren = nextProps.children, prevState = null !== current2 ? current2.memoizedState : null;
+    null === current2 && null === workInProgress2.stateNode && (workInProgress2.stateNode = {
       _visibility: 1,
       _pendingMarkers: null,
       _retryCache: null,
@@ -5446,14 +5485,14 @@
     if ("hidden" === nextProps.mode) {
       if (0 !== (workInProgress2.flags & 128)) {
         prevState = null !== prevState ? prevState.baseLanes | renderLanes2 : renderLanes2;
-        if (null !== current) {
-          nextProps = workInProgress2.child = current.child;
+        if (null !== current2) {
+          nextProps = workInProgress2.child = current2.child;
           for (nextChildren = 0; null !== nextProps; )
             nextChildren = nextChildren | nextProps.lanes | nextProps.childLanes, nextProps = nextProps.sibling;
           nextProps = nextChildren & ~prevState;
         } else nextProps = 0, workInProgress2.child = null;
         return deferHiddenOffscreenComponent(
-          current,
+          current2,
           workInProgress2,
           prevState,
           renderLanes2,
@@ -5461,25 +5500,25 @@
         );
       }
       if (0 !== (renderLanes2 & 536870912))
-        workInProgress2.memoizedState = { baseLanes: 0, cachePool: null }, null !== current && pushTransition(
+        workInProgress2.memoizedState = { baseLanes: 0, cachePool: null }, null !== current2 && pushTransition(
           workInProgress2,
           null !== prevState ? prevState.cachePool : null
         ), null !== prevState ? pushHiddenContext(workInProgress2, prevState) : reuseHiddenContextOnStack(), pushOffscreenSuspenseHandler(workInProgress2);
       else
         return nextProps = workInProgress2.lanes = 536870912, deferHiddenOffscreenComponent(
-          current,
+          current2,
           workInProgress2,
           null !== prevState ? prevState.baseLanes | renderLanes2 : renderLanes2,
           renderLanes2,
           nextProps
         );
     } else
-      null !== prevState ? (pushTransition(workInProgress2, prevState.cachePool), pushHiddenContext(workInProgress2, prevState), reuseSuspenseHandlerOnStack(), workInProgress2.memoizedState = null) : (null !== current && pushTransition(workInProgress2, null), reuseHiddenContextOnStack(), reuseSuspenseHandlerOnStack());
-    reconcileChildren(current, workInProgress2, nextChildren, renderLanes2);
+      null !== prevState ? (pushTransition(workInProgress2, prevState.cachePool), pushHiddenContext(workInProgress2, prevState), reuseSuspenseHandlerOnStack(), workInProgress2.memoizedState = null) : (null !== current2 && pushTransition(workInProgress2, null), reuseHiddenContextOnStack(), reuseSuspenseHandlerOnStack());
+    reconcileChildren(current2, workInProgress2, nextChildren, renderLanes2);
     return workInProgress2.child;
   }
-  function bailoutOffscreenComponent(current, workInProgress2) {
-    null !== current && 22 === current.tag || null !== workInProgress2.stateNode || (workInProgress2.stateNode = {
+  function bailoutOffscreenComponent(current2, workInProgress2) {
+    null !== current2 && 22 === current2.tag || null !== workInProgress2.stateNode || (workInProgress2.stateNode = {
       _visibility: 1,
       _pendingMarkers: null,
       _retryCache: null,
@@ -5487,17 +5526,17 @@
     });
     return workInProgress2.sibling;
   }
-  function deferHiddenOffscreenComponent(current, workInProgress2, nextBaseLanes, renderLanes2, remainingChildLanes) {
+  function deferHiddenOffscreenComponent(current2, workInProgress2, nextBaseLanes, renderLanes2, remainingChildLanes) {
     var JSCompiler_inline_result = peekCacheFromPool();
     JSCompiler_inline_result = null === JSCompiler_inline_result ? null : { parent: CacheContext._currentValue, pool: JSCompiler_inline_result };
     workInProgress2.memoizedState = {
       baseLanes: nextBaseLanes,
       cachePool: JSCompiler_inline_result
     };
-    null !== current && pushTransition(workInProgress2, null);
+    null !== current2 && pushTransition(workInProgress2, null);
     reuseHiddenContextOnStack();
     pushOffscreenSuspenseHandler(workInProgress2);
-    null !== current && propagateParentContextChanges(current, workInProgress2, renderLanes2, true);
+    null !== current2 && propagateParentContextChanges(current2, workInProgress2, renderLanes2, true);
     workInProgress2.childLanes = remainingChildLanes;
     return null;
   }
@@ -5511,89 +5550,89 @@
     nextProps.return = workInProgress2;
     return nextProps;
   }
-  function retryActivityComponentWithoutHydrating(current, workInProgress2, renderLanes2) {
-    reconcileChildFibers(workInProgress2, current.child, null, renderLanes2);
-    current = mountActivityChildren(workInProgress2, workInProgress2.pendingProps);
-    current.flags |= 2;
+  function retryActivityComponentWithoutHydrating(current2, workInProgress2, renderLanes2) {
+    reconcileChildFibers(workInProgress2, current2.child, null, renderLanes2);
+    current2 = mountActivityChildren(workInProgress2, workInProgress2.pendingProps);
+    current2.flags |= 2;
     popSuspenseHandler(workInProgress2);
     workInProgress2.memoizedState = null;
-    return current;
+    return current2;
   }
-  function updateActivityComponent(current, workInProgress2, renderLanes2) {
+  function updateActivityComponent(current2, workInProgress2, renderLanes2) {
     var nextProps = workInProgress2.pendingProps, didSuspend = 0 !== (workInProgress2.flags & 128);
     workInProgress2.flags &= -129;
-    if (null === current) {
+    if (null === current2) {
       if (isHydrating) {
         if ("hidden" === nextProps.mode)
-          return current = mountActivityChildren(workInProgress2, nextProps), workInProgress2.lanes = 536870912, bailoutOffscreenComponent(null, current);
+          return current2 = mountActivityChildren(workInProgress2, nextProps), workInProgress2.lanes = 536870912, bailoutOffscreenComponent(null, current2);
         pushDehydratedActivitySuspenseHandler(workInProgress2);
-        (current = nextHydratableInstance) ? (current = canHydrateHydrationBoundary(
-          current,
+        (current2 = nextHydratableInstance) ? (current2 = canHydrateHydrationBoundary(
+          current2,
           rootOrSingletonContext
-        ), current = null !== current && "&" === current.data ? current : null, null !== current && (workInProgress2.memoizedState = {
-          dehydrated: current,
+        ), current2 = null !== current2 && "&" === current2.data ? current2 : null, null !== current2 && (workInProgress2.memoizedState = {
+          dehydrated: current2,
           treeContext: null !== treeContextProvider ? { id: treeContextId, overflow: treeContextOverflow } : null,
           retryLane: 536870912,
           hydrationErrors: null
-        }, renderLanes2 = createFiberFromDehydratedFragment(current), renderLanes2.return = workInProgress2, workInProgress2.child = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null)) : current = null;
-        if (null === current) throw throwOnHydrationMismatch(workInProgress2);
+        }, renderLanes2 = createFiberFromDehydratedFragment(current2), renderLanes2.return = workInProgress2, workInProgress2.child = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null)) : current2 = null;
+        if (null === current2) throw throwOnHydrationMismatch(workInProgress2);
         workInProgress2.lanes = 536870912;
         return null;
       }
       return mountActivityChildren(workInProgress2, nextProps);
     }
-    var prevState = current.memoizedState;
+    var prevState = current2.memoizedState;
     if (null !== prevState) {
       var dehydrated = prevState.dehydrated;
       pushDehydratedActivitySuspenseHandler(workInProgress2);
       if (didSuspend)
         if (workInProgress2.flags & 256)
           workInProgress2.flags &= -257, workInProgress2 = retryActivityComponentWithoutHydrating(
-            current,
+            current2,
             workInProgress2,
             renderLanes2
           );
         else if (null !== workInProgress2.memoizedState)
-          workInProgress2.child = current.child, workInProgress2.flags |= 128, workInProgress2 = null;
+          workInProgress2.child = current2.child, workInProgress2.flags |= 128, workInProgress2 = null;
         else throw Error(formatProdErrorMessage(558));
-      else if (didReceiveUpdate || propagateParentContextChanges(current, workInProgress2, renderLanes2, false), didSuspend = 0 !== (renderLanes2 & current.childLanes), didReceiveUpdate || didSuspend) {
+      else if (didReceiveUpdate || propagateParentContextChanges(current2, workInProgress2, renderLanes2, false), didSuspend = 0 !== (renderLanes2 & current2.childLanes), didReceiveUpdate || didSuspend) {
         nextProps = workInProgressRoot;
         if (null !== nextProps && (dehydrated = getBumpedLaneForHydration(nextProps, renderLanes2), 0 !== dehydrated && dehydrated !== prevState.retryLane))
-          throw prevState.retryLane = dehydrated, enqueueConcurrentRenderForLane(current, dehydrated), scheduleUpdateOnFiber(nextProps, current, dehydrated), SelectiveHydrationException;
+          throw prevState.retryLane = dehydrated, enqueueConcurrentRenderForLane(current2, dehydrated), scheduleUpdateOnFiber(nextProps, current2, dehydrated), SelectiveHydrationException;
         renderDidSuspendDelayIfPossible();
         workInProgress2 = retryActivityComponentWithoutHydrating(
-          current,
+          current2,
           workInProgress2,
           renderLanes2
         );
       } else
-        current = prevState.treeContext, nextHydratableInstance = getNextHydratable(dehydrated.nextSibling), hydrationParentFiber = workInProgress2, isHydrating = true, hydrationErrors = null, rootOrSingletonContext = false, null !== current && restoreSuspendedTreeContext(workInProgress2, current), workInProgress2 = mountActivityChildren(workInProgress2, nextProps), workInProgress2.flags |= 4096;
+        current2 = prevState.treeContext, nextHydratableInstance = getNextHydratable(dehydrated.nextSibling), hydrationParentFiber = workInProgress2, isHydrating = true, hydrationErrors = null, rootOrSingletonContext = false, null !== current2 && restoreSuspendedTreeContext(workInProgress2, current2), workInProgress2 = mountActivityChildren(workInProgress2, nextProps), workInProgress2.flags |= 4096;
       return workInProgress2;
     }
-    current = createWorkInProgress(current.child, {
+    current2 = createWorkInProgress(current2.child, {
       mode: nextProps.mode,
       children: nextProps.children
     });
-    current.ref = workInProgress2.ref;
-    workInProgress2.child = current;
-    current.return = workInProgress2;
-    return current;
+    current2.ref = workInProgress2.ref;
+    workInProgress2.child = current2;
+    current2.return = workInProgress2;
+    return current2;
   }
-  function markRef(current, workInProgress2) {
+  function markRef(current2, workInProgress2) {
     var ref = workInProgress2.ref;
     if (null === ref)
-      null !== current && null !== current.ref && (workInProgress2.flags |= 4194816);
+      null !== current2 && null !== current2.ref && (workInProgress2.flags |= 4194816);
     else {
       if ("function" !== typeof ref && "object" !== typeof ref)
         throw Error(formatProdErrorMessage(284));
-      if (null === current || current.ref !== ref)
+      if (null === current2 || current2.ref !== ref)
         workInProgress2.flags |= 4194816;
     }
   }
-  function updateFunctionComponent(current, workInProgress2, Component2, nextProps, renderLanes2) {
+  function updateFunctionComponent(current2, workInProgress2, Component2, nextProps, renderLanes2) {
     prepareToReadContext(workInProgress2);
     Component2 = renderWithHooks(
-      current,
+      current2,
       workInProgress2,
       Component2,
       nextProps,
@@ -5601,14 +5640,14 @@
       renderLanes2
     );
     nextProps = checkDidRenderIdHook();
-    if (null !== current && !didReceiveUpdate)
-      return bailoutHooks(current, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+    if (null !== current2 && !didReceiveUpdate)
+      return bailoutHooks(current2, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
     isHydrating && nextProps && pushMaterializedTreeId(workInProgress2);
     workInProgress2.flags |= 1;
-    reconcileChildren(current, workInProgress2, Component2, renderLanes2);
+    reconcileChildren(current2, workInProgress2, Component2, renderLanes2);
     return workInProgress2.child;
   }
-  function replayFunctionComponent(current, workInProgress2, nextProps, Component2, secondArg, renderLanes2) {
+  function replayFunctionComponent(current2, workInProgress2, nextProps, Component2, secondArg, renderLanes2) {
     prepareToReadContext(workInProgress2);
     workInProgress2.updateQueue = null;
     nextProps = renderWithHooksAgain(
@@ -5617,16 +5656,16 @@
       nextProps,
       secondArg
     );
-    finishRenderingHooks(current);
+    finishRenderingHooks(current2);
     Component2 = checkDidRenderIdHook();
-    if (null !== current && !didReceiveUpdate)
-      return bailoutHooks(current, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+    if (null !== current2 && !didReceiveUpdate)
+      return bailoutHooks(current2, workInProgress2, renderLanes2), bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
     isHydrating && Component2 && pushMaterializedTreeId(workInProgress2);
     workInProgress2.flags |= 1;
-    reconcileChildren(current, workInProgress2, nextProps, renderLanes2);
+    reconcileChildren(current2, workInProgress2, nextProps, renderLanes2);
     return workInProgress2.child;
   }
-  function updateClassComponent(current, workInProgress2, Component2, nextProps, renderLanes2) {
+  function updateClassComponent(current2, workInProgress2, Component2, nextProps, renderLanes2) {
     prepareToReadContext(workInProgress2);
     if (null === workInProgress2.stateNode) {
       var context = emptyContextObject, contextType = Component2.contextType;
@@ -5654,7 +5693,7 @@
       "function" === typeof Component2.getDerivedStateFromProps || "function" === typeof context.getSnapshotBeforeUpdate || "function" !== typeof context.UNSAFE_componentWillMount && "function" !== typeof context.componentWillMount || (contextType = context.state, "function" === typeof context.componentWillMount && context.componentWillMount(), "function" === typeof context.UNSAFE_componentWillMount && context.UNSAFE_componentWillMount(), contextType !== context.state && classComponentUpdater.enqueueReplaceState(context, context.state, null), processUpdateQueue(workInProgress2, nextProps, context, renderLanes2), suspendIfUpdateReadFromEntangledAsyncAction(), context.state = workInProgress2.memoizedState);
       "function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308);
       nextProps = true;
-    } else if (null === current) {
+    } else if (null === current2) {
       context = workInProgress2.stateNode;
       var unresolvedOldProps = workInProgress2.memoizedProps, oldProps = resolveClassComponentProps(Component2, unresolvedOldProps);
       context.props = oldProps;
@@ -5692,7 +5731,7 @@
       )) ? (contextType$jscomp$0 || "function" !== typeof context.UNSAFE_componentWillMount && "function" !== typeof context.componentWillMount || ("function" === typeof context.componentWillMount && context.componentWillMount(), "function" === typeof context.UNSAFE_componentWillMount && context.UNSAFE_componentWillMount()), "function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308)) : ("function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308), workInProgress2.memoizedProps = nextProps, workInProgress2.memoizedState = oldContext), context.props = nextProps, context.state = oldContext, context.context = contextType, nextProps = oldProps) : ("function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308), nextProps = false);
     } else {
       context = workInProgress2.stateNode;
-      cloneUpdateQueue(current, workInProgress2);
+      cloneUpdateQueue(current2, workInProgress2);
       contextType = workInProgress2.memoizedProps;
       contextType$jscomp$0 = resolveClassComponentProps(Component2, contextType);
       context.props = contextType$jscomp$0;
@@ -5714,7 +5753,7 @@
       processUpdateQueue(workInProgress2, nextProps, context, renderLanes2);
       suspendIfUpdateReadFromEntangledAsyncAction();
       var newState = workInProgress2.memoizedState;
-      contextType !== getDerivedStateFromProps || oldState !== newState || hasForceUpdate || null !== current && null !== current.dependencies && checkIfContextChanged(current.dependencies) ? ("function" === typeof unresolvedOldProps && (applyDerivedStateFromProps(
+      contextType !== getDerivedStateFromProps || oldState !== newState || hasForceUpdate || null !== current2 && null !== current2.dependencies && checkIfContextChanged(current2.dependencies) ? ("function" === typeof unresolvedOldProps && (applyDerivedStateFromProps(
         workInProgress2,
         Component2,
         unresolvedOldProps,
@@ -5727,18 +5766,18 @@
         oldState,
         newState,
         oldProps
-      ) || null !== current && null !== current.dependencies && checkIfContextChanged(current.dependencies)) ? (oldContext || "function" !== typeof context.UNSAFE_componentWillUpdate && "function" !== typeof context.componentWillUpdate || ("function" === typeof context.componentWillUpdate && context.componentWillUpdate(nextProps, newState, oldProps), "function" === typeof context.UNSAFE_componentWillUpdate && context.UNSAFE_componentWillUpdate(
+      ) || null !== current2 && null !== current2.dependencies && checkIfContextChanged(current2.dependencies)) ? (oldContext || "function" !== typeof context.UNSAFE_componentWillUpdate && "function" !== typeof context.componentWillUpdate || ("function" === typeof context.componentWillUpdate && context.componentWillUpdate(nextProps, newState, oldProps), "function" === typeof context.UNSAFE_componentWillUpdate && context.UNSAFE_componentWillUpdate(
         nextProps,
         newState,
         oldProps
-      )), "function" === typeof context.componentDidUpdate && (workInProgress2.flags |= 4), "function" === typeof context.getSnapshotBeforeUpdate && (workInProgress2.flags |= 1024)) : ("function" !== typeof context.componentDidUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context.getSnapshotBeforeUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 1024), workInProgress2.memoizedProps = nextProps, workInProgress2.memoizedState = newState), context.props = nextProps, context.state = newState, context.context = oldProps, nextProps = contextType$jscomp$0) : ("function" !== typeof context.componentDidUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context.getSnapshotBeforeUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 1024), nextProps = false);
+      )), "function" === typeof context.componentDidUpdate && (workInProgress2.flags |= 4), "function" === typeof context.getSnapshotBeforeUpdate && (workInProgress2.flags |= 1024)) : ("function" !== typeof context.componentDidUpdate || contextType === current2.memoizedProps && oldState === current2.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context.getSnapshotBeforeUpdate || contextType === current2.memoizedProps && oldState === current2.memoizedState || (workInProgress2.flags |= 1024), workInProgress2.memoizedProps = nextProps, workInProgress2.memoizedState = newState), context.props = nextProps, context.state = newState, context.context = oldProps, nextProps = contextType$jscomp$0) : ("function" !== typeof context.componentDidUpdate || contextType === current2.memoizedProps && oldState === current2.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context.getSnapshotBeforeUpdate || contextType === current2.memoizedProps && oldState === current2.memoizedState || (workInProgress2.flags |= 1024), nextProps = false);
     }
     context = nextProps;
-    markRef(current, workInProgress2);
+    markRef(current2, workInProgress2);
     nextProps = 0 !== (workInProgress2.flags & 128);
-    context || nextProps ? (context = workInProgress2.stateNode, Component2 = nextProps && "function" !== typeof Component2.getDerivedStateFromError ? null : context.render(), workInProgress2.flags |= 1, null !== current && nextProps ? (workInProgress2.child = reconcileChildFibers(
+    context || nextProps ? (context = workInProgress2.stateNode, Component2 = nextProps && "function" !== typeof Component2.getDerivedStateFromError ? null : context.render(), workInProgress2.flags |= 1, null !== current2 && nextProps ? (workInProgress2.child = reconcileChildFibers(
       workInProgress2,
-      current.child,
+      current2.child,
       null,
       renderLanes2
     ), workInProgress2.child = reconcileChildFibers(
@@ -5746,17 +5785,17 @@
       null,
       Component2,
       renderLanes2
-    )) : reconcileChildren(current, workInProgress2, Component2, renderLanes2), workInProgress2.memoizedState = context.state, current = workInProgress2.child) : current = bailoutOnAlreadyFinishedWork(
-      current,
+    )) : reconcileChildren(current2, workInProgress2, Component2, renderLanes2), workInProgress2.memoizedState = context.state, current2 = workInProgress2.child) : current2 = bailoutOnAlreadyFinishedWork(
+      current2,
       workInProgress2,
       renderLanes2
     );
-    return current;
+    return current2;
   }
-  function mountHostRootWithoutHydrating(current, workInProgress2, nextChildren, renderLanes2) {
+  function mountHostRootWithoutHydrating(current2, workInProgress2, nextChildren, renderLanes2) {
     resetHydrationState();
     workInProgress2.flags |= 256;
-    reconcileChildren(current, workInProgress2, nextChildren, renderLanes2);
+    reconcileChildren(current2, workInProgress2, nextChildren, renderLanes2);
     return workInProgress2.child;
   }
   var SUSPENDED_MARKER = {
@@ -5768,31 +5807,31 @@
   function mountSuspenseOffscreenState(renderLanes2) {
     return { baseLanes: renderLanes2, cachePool: getSuspendedCache() };
   }
-  function getRemainingWorkInPrimaryTree(current, primaryTreeDidDefer, renderLanes2) {
-    current = null !== current ? current.childLanes & ~renderLanes2 : 0;
-    primaryTreeDidDefer && (current |= workInProgressDeferredLane);
-    return current;
+  function getRemainingWorkInPrimaryTree(current2, primaryTreeDidDefer, renderLanes2) {
+    current2 = null !== current2 ? current2.childLanes & ~renderLanes2 : 0;
+    primaryTreeDidDefer && (current2 |= workInProgressDeferredLane);
+    return current2;
   }
-  function updateSuspenseComponent(current, workInProgress2, renderLanes2) {
+  function updateSuspenseComponent(current2, workInProgress2, renderLanes2) {
     var nextProps = workInProgress2.pendingProps, showFallback = false, didSuspend = 0 !== (workInProgress2.flags & 128), JSCompiler_temp;
-    (JSCompiler_temp = didSuspend) || (JSCompiler_temp = null !== current && null === current.memoizedState ? false : 0 !== (suspenseStackCursor.current & 2));
+    (JSCompiler_temp = didSuspend) || (JSCompiler_temp = null !== current2 && null === current2.memoizedState ? false : 0 !== (suspenseStackCursor.current & 2));
     JSCompiler_temp && (showFallback = true, workInProgress2.flags &= -129);
     JSCompiler_temp = 0 !== (workInProgress2.flags & 32);
     workInProgress2.flags &= -33;
-    if (null === current) {
+    if (null === current2) {
       if (isHydrating) {
         showFallback ? pushPrimaryTreeSuspenseHandler(workInProgress2) : reuseSuspenseHandlerOnStack();
-        (current = nextHydratableInstance) ? (current = canHydrateHydrationBoundary(
-          current,
+        (current2 = nextHydratableInstance) ? (current2 = canHydrateHydrationBoundary(
+          current2,
           rootOrSingletonContext
-        ), current = null !== current && "&" !== current.data ? current : null, null !== current && (workInProgress2.memoizedState = {
-          dehydrated: current,
+        ), current2 = null !== current2 && "&" !== current2.data ? current2 : null, null !== current2 && (workInProgress2.memoizedState = {
+          dehydrated: current2,
           treeContext: null !== treeContextProvider ? { id: treeContextId, overflow: treeContextOverflow } : null,
           retryLane: 536870912,
           hydrationErrors: null
-        }, renderLanes2 = createFiberFromDehydratedFragment(current), renderLanes2.return = workInProgress2, workInProgress2.child = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null)) : current = null;
-        if (null === current) throw throwOnHydrationMismatch(workInProgress2);
-        isSuspenseInstanceFallback(current) ? workInProgress2.lanes = 32 : workInProgress2.lanes = 536870912;
+        }, renderLanes2 = createFiberFromDehydratedFragment(current2), renderLanes2.return = workInProgress2, workInProgress2.child = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null)) : current2 = null;
+        if (null === current2) throw throwOnHydrationMismatch(workInProgress2);
+        isSuspenseInstanceFallback(current2) ? workInProgress2.lanes = 32 : workInProgress2.lanes = 536870912;
         return null;
       }
       var nextPrimaryChildren = nextProps.children;
@@ -5807,21 +5846,21 @@
           renderLanes2,
           null
         ), nextPrimaryChildren.return = workInProgress2, nextProps.return = workInProgress2, nextPrimaryChildren.sibling = nextProps, workInProgress2.child = nextPrimaryChildren, nextProps = workInProgress2.child, nextProps.memoizedState = mountSuspenseOffscreenState(renderLanes2), nextProps.childLanes = getRemainingWorkInPrimaryTree(
-          current,
+          current2,
           JSCompiler_temp,
           renderLanes2
         ), workInProgress2.memoizedState = SUSPENDED_MARKER, bailoutOffscreenComponent(null, nextProps);
       pushPrimaryTreeSuspenseHandler(workInProgress2);
       return mountSuspensePrimaryChildren(workInProgress2, nextPrimaryChildren);
     }
-    var prevState = current.memoizedState;
+    var prevState = current2.memoizedState;
     if (null !== prevState && (nextPrimaryChildren = prevState.dehydrated, null !== nextPrimaryChildren)) {
       if (didSuspend)
         workInProgress2.flags & 256 ? (pushPrimaryTreeSuspenseHandler(workInProgress2), workInProgress2.flags &= -257, workInProgress2 = retrySuspenseComponentWithoutHydrating(
-          current,
+          current2,
           workInProgress2,
           renderLanes2
-        )) : null !== workInProgress2.memoizedState ? (reuseSuspenseHandlerOnStack(), workInProgress2.child = current.child, workInProgress2.flags |= 128, workInProgress2 = null) : (reuseSuspenseHandlerOnStack(), nextPrimaryChildren = nextProps.fallback, showFallback = workInProgress2.mode, nextProps = mountWorkInProgressOffscreenFiber(
+        )) : null !== workInProgress2.memoizedState ? (reuseSuspenseHandlerOnStack(), workInProgress2.child = current2.child, workInProgress2.flags |= 128, workInProgress2 = null) : (reuseSuspenseHandlerOnStack(), nextPrimaryChildren = nextProps.fallback, showFallback = workInProgress2.mode, nextProps = mountWorkInProgressOffscreenFiber(
           { mode: "visible", children: nextProps.children },
           showFallback
         ), nextPrimaryChildren = createFiberFromFragment(
@@ -5831,11 +5870,11 @@
           null
         ), nextPrimaryChildren.flags |= 2, nextProps.return = workInProgress2, nextPrimaryChildren.return = workInProgress2, nextProps.sibling = nextPrimaryChildren, workInProgress2.child = nextProps, reconcileChildFibers(
           workInProgress2,
-          current.child,
+          current2.child,
           null,
           renderLanes2
         ), nextProps = workInProgress2.child, nextProps.memoizedState = mountSuspenseOffscreenState(renderLanes2), nextProps.childLanes = getRemainingWorkInPrimaryTree(
-          current,
+          current2,
           JSCompiler_temp,
           renderLanes2
         ), workInProgress2.memoizedState = SUSPENDED_MARKER, workInProgress2 = bailoutOffscreenComponent(null, nextProps));
@@ -5848,31 +5887,31 @@
         nextProps.digest = JSCompiler_temp;
         queueHydrationError({ value: nextProps, source: null, stack: null });
         workInProgress2 = retrySuspenseComponentWithoutHydrating(
-          current,
+          current2,
           workInProgress2,
           renderLanes2
         );
-      } else if (didReceiveUpdate || propagateParentContextChanges(current, workInProgress2, renderLanes2, false), JSCompiler_temp = 0 !== (renderLanes2 & current.childLanes), didReceiveUpdate || JSCompiler_temp) {
+      } else if (didReceiveUpdate || propagateParentContextChanges(current2, workInProgress2, renderLanes2, false), JSCompiler_temp = 0 !== (renderLanes2 & current2.childLanes), didReceiveUpdate || JSCompiler_temp) {
         JSCompiler_temp = workInProgressRoot;
         if (null !== JSCompiler_temp && (nextProps = getBumpedLaneForHydration(JSCompiler_temp, renderLanes2), 0 !== nextProps && nextProps !== prevState.retryLane))
-          throw prevState.retryLane = nextProps, enqueueConcurrentRenderForLane(current, nextProps), scheduleUpdateOnFiber(JSCompiler_temp, current, nextProps), SelectiveHydrationException;
+          throw prevState.retryLane = nextProps, enqueueConcurrentRenderForLane(current2, nextProps), scheduleUpdateOnFiber(JSCompiler_temp, current2, nextProps), SelectiveHydrationException;
         isSuspenseInstancePending(nextPrimaryChildren) || renderDidSuspendDelayIfPossible();
         workInProgress2 = retrySuspenseComponentWithoutHydrating(
-          current,
+          current2,
           workInProgress2,
           renderLanes2
         );
       } else
-        isSuspenseInstancePending(nextPrimaryChildren) ? (workInProgress2.flags |= 192, workInProgress2.child = current.child, workInProgress2 = null) : (current = prevState.treeContext, nextHydratableInstance = getNextHydratable(
+        isSuspenseInstancePending(nextPrimaryChildren) ? (workInProgress2.flags |= 192, workInProgress2.child = current2.child, workInProgress2 = null) : (current2 = prevState.treeContext, nextHydratableInstance = getNextHydratable(
           nextPrimaryChildren.nextSibling
-        ), hydrationParentFiber = workInProgress2, isHydrating = true, hydrationErrors = null, rootOrSingletonContext = false, null !== current && restoreSuspendedTreeContext(workInProgress2, current), workInProgress2 = mountSuspensePrimaryChildren(
+        ), hydrationParentFiber = workInProgress2, isHydrating = true, hydrationErrors = null, rootOrSingletonContext = false, null !== current2 && restoreSuspendedTreeContext(workInProgress2, current2), workInProgress2 = mountSuspensePrimaryChildren(
           workInProgress2,
           nextProps.children
         ), workInProgress2.flags |= 4096);
       return workInProgress2;
     }
     if (showFallback)
-      return reuseSuspenseHandlerOnStack(), nextPrimaryChildren = nextProps.fallback, showFallback = workInProgress2.mode, prevState = current.child, digest = prevState.sibling, nextProps = createWorkInProgress(prevState, {
+      return reuseSuspenseHandlerOnStack(), nextPrimaryChildren = nextProps.fallback, showFallback = workInProgress2.mode, prevState = current2.child, digest = prevState.sibling, nextProps = createWorkInProgress(prevState, {
         mode: "hidden",
         children: nextProps.children
       }), nextProps.subtreeFlags = prevState.subtreeFlags & 65011712, null !== digest ? nextPrimaryChildren = createWorkInProgress(
@@ -5883,24 +5922,24 @@
         showFallback,
         renderLanes2,
         null
-      ), nextPrimaryChildren.flags |= 2), nextPrimaryChildren.return = workInProgress2, nextProps.return = workInProgress2, nextProps.sibling = nextPrimaryChildren, workInProgress2.child = nextProps, bailoutOffscreenComponent(null, nextProps), nextProps = workInProgress2.child, nextPrimaryChildren = current.child.memoizedState, null === nextPrimaryChildren ? nextPrimaryChildren = mountSuspenseOffscreenState(renderLanes2) : (showFallback = nextPrimaryChildren.cachePool, null !== showFallback ? (prevState = CacheContext._currentValue, showFallback = showFallback.parent !== prevState ? { parent: prevState, pool: prevState } : showFallback) : showFallback = getSuspendedCache(), nextPrimaryChildren = {
+      ), nextPrimaryChildren.flags |= 2), nextPrimaryChildren.return = workInProgress2, nextProps.return = workInProgress2, nextProps.sibling = nextPrimaryChildren, workInProgress2.child = nextProps, bailoutOffscreenComponent(null, nextProps), nextProps = workInProgress2.child, nextPrimaryChildren = current2.child.memoizedState, null === nextPrimaryChildren ? nextPrimaryChildren = mountSuspenseOffscreenState(renderLanes2) : (showFallback = nextPrimaryChildren.cachePool, null !== showFallback ? (prevState = CacheContext._currentValue, showFallback = showFallback.parent !== prevState ? { parent: prevState, pool: prevState } : showFallback) : showFallback = getSuspendedCache(), nextPrimaryChildren = {
         baseLanes: nextPrimaryChildren.baseLanes | renderLanes2,
         cachePool: showFallback
       }), nextProps.memoizedState = nextPrimaryChildren, nextProps.childLanes = getRemainingWorkInPrimaryTree(
-        current,
+        current2,
         JSCompiler_temp,
         renderLanes2
-      ), workInProgress2.memoizedState = SUSPENDED_MARKER, bailoutOffscreenComponent(current.child, nextProps);
+      ), workInProgress2.memoizedState = SUSPENDED_MARKER, bailoutOffscreenComponent(current2.child, nextProps);
     pushPrimaryTreeSuspenseHandler(workInProgress2);
-    renderLanes2 = current.child;
-    current = renderLanes2.sibling;
+    renderLanes2 = current2.child;
+    current2 = renderLanes2.sibling;
     renderLanes2 = createWorkInProgress(renderLanes2, {
       mode: "visible",
       children: nextProps.children
     });
     renderLanes2.return = workInProgress2;
     renderLanes2.sibling = null;
-    null !== current && (JSCompiler_temp = workInProgress2.deletions, null === JSCompiler_temp ? (workInProgress2.deletions = [current], workInProgress2.flags |= 16) : JSCompiler_temp.push(current));
+    null !== current2 && (JSCompiler_temp = workInProgress2.deletions, null === JSCompiler_temp ? (workInProgress2.deletions = [current2], workInProgress2.flags |= 16) : JSCompiler_temp.push(current2));
     workInProgress2.child = renderLanes2;
     workInProgress2.memoizedState = null;
     return renderLanes2;
@@ -5918,15 +5957,15 @@
     offscreenProps.lanes = 0;
     return offscreenProps;
   }
-  function retrySuspenseComponentWithoutHydrating(current, workInProgress2, renderLanes2) {
-    reconcileChildFibers(workInProgress2, current.child, null, renderLanes2);
-    current = mountSuspensePrimaryChildren(
+  function retrySuspenseComponentWithoutHydrating(current2, workInProgress2, renderLanes2) {
+    reconcileChildFibers(workInProgress2, current2.child, null, renderLanes2);
+    current2 = mountSuspensePrimaryChildren(
       workInProgress2,
       workInProgress2.pendingProps.children
     );
-    current.flags |= 2;
+    current2.flags |= 2;
     workInProgress2.memoizedState = null;
-    return current;
+    return current2;
   }
   function scheduleSuspenseWorkOnFiber(fiber, renderLanes2, propagationRoot) {
     fiber.lanes |= renderLanes2;
@@ -5946,39 +5985,39 @@
       treeForkCount: treeForkCount2
     } : (renderState.isBackwards = isBackwards, renderState.rendering = null, renderState.renderingStartTime = 0, renderState.last = lastContentRow, renderState.tail = tail, renderState.tailMode = tailMode, renderState.treeForkCount = treeForkCount2);
   }
-  function updateSuspenseListComponent(current, workInProgress2, renderLanes2) {
+  function updateSuspenseListComponent(current2, workInProgress2, renderLanes2) {
     var nextProps = workInProgress2.pendingProps, revealOrder = nextProps.revealOrder, tailMode = nextProps.tail;
     nextProps = nextProps.children;
     var suspenseContext = suspenseStackCursor.current, shouldForceFallback = 0 !== (suspenseContext & 2);
     shouldForceFallback ? (suspenseContext = suspenseContext & 1 | 2, workInProgress2.flags |= 128) : suspenseContext &= 1;
     push(suspenseStackCursor, suspenseContext);
-    reconcileChildren(current, workInProgress2, nextProps, renderLanes2);
+    reconcileChildren(current2, workInProgress2, nextProps, renderLanes2);
     nextProps = isHydrating ? treeForkCount : 0;
-    if (!shouldForceFallback && null !== current && 0 !== (current.flags & 128))
-      a: for (current = workInProgress2.child; null !== current; ) {
-        if (13 === current.tag)
-          null !== current.memoizedState && scheduleSuspenseWorkOnFiber(current, renderLanes2, workInProgress2);
-        else if (19 === current.tag)
-          scheduleSuspenseWorkOnFiber(current, renderLanes2, workInProgress2);
-        else if (null !== current.child) {
-          current.child.return = current;
-          current = current.child;
+    if (!shouldForceFallback && null !== current2 && 0 !== (current2.flags & 128))
+      a: for (current2 = workInProgress2.child; null !== current2; ) {
+        if (13 === current2.tag)
+          null !== current2.memoizedState && scheduleSuspenseWorkOnFiber(current2, renderLanes2, workInProgress2);
+        else if (19 === current2.tag)
+          scheduleSuspenseWorkOnFiber(current2, renderLanes2, workInProgress2);
+        else if (null !== current2.child) {
+          current2.child.return = current2;
+          current2 = current2.child;
           continue;
         }
-        if (current === workInProgress2) break a;
-        for (; null === current.sibling; ) {
-          if (null === current.return || current.return === workInProgress2)
+        if (current2 === workInProgress2) break a;
+        for (; null === current2.sibling; ) {
+          if (null === current2.return || current2.return === workInProgress2)
             break a;
-          current = current.return;
+          current2 = current2.return;
         }
-        current.sibling.return = current.return;
-        current = current.sibling;
+        current2.sibling.return = current2.return;
+        current2 = current2.sibling;
       }
     switch (revealOrder) {
       case "forwards":
         renderLanes2 = workInProgress2.child;
         for (revealOrder = null; null !== renderLanes2; )
-          current = renderLanes2.alternate, null !== current && null === findFirstSuspended(current) && (revealOrder = renderLanes2), renderLanes2 = renderLanes2.sibling;
+          current2 = renderLanes2.alternate, null !== current2 && null === findFirstSuspended(current2) && (revealOrder = renderLanes2), renderLanes2 = renderLanes2.sibling;
         renderLanes2 = revealOrder;
         null === renderLanes2 ? (revealOrder = workInProgress2.child, workInProgress2.child = null) : (revealOrder = renderLanes2.sibling, renderLanes2.sibling = null);
         initSuspenseListRenderState(
@@ -5995,15 +6034,15 @@
         renderLanes2 = null;
         revealOrder = workInProgress2.child;
         for (workInProgress2.child = null; null !== revealOrder; ) {
-          current = revealOrder.alternate;
-          if (null !== current && null === findFirstSuspended(current)) {
+          current2 = revealOrder.alternate;
+          if (null !== current2 && null === findFirstSuspended(current2)) {
             workInProgress2.child = revealOrder;
             break;
           }
-          current = revealOrder.sibling;
+          current2 = revealOrder.sibling;
           revealOrder.sibling = renderLanes2;
           renderLanes2 = revealOrder;
-          revealOrder = current;
+          revealOrder = current2;
         }
         initSuspenseListRenderState(
           workInProgress2,
@@ -6029,41 +6068,41 @@
     }
     return workInProgress2.child;
   }
-  function bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2) {
-    null !== current && (workInProgress2.dependencies = current.dependencies);
+  function bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2) {
+    null !== current2 && (workInProgress2.dependencies = current2.dependencies);
     workInProgressRootSkippedLanes |= workInProgress2.lanes;
     if (0 === (renderLanes2 & workInProgress2.childLanes))
-      if (null !== current) {
+      if (null !== current2) {
         if (propagateParentContextChanges(
-          current,
+          current2,
           workInProgress2,
           renderLanes2,
           false
         ), 0 === (renderLanes2 & workInProgress2.childLanes))
           return null;
       } else return null;
-    if (null !== current && workInProgress2.child !== current.child)
+    if (null !== current2 && workInProgress2.child !== current2.child)
       throw Error(formatProdErrorMessage(153));
     if (null !== workInProgress2.child) {
-      current = workInProgress2.child;
-      renderLanes2 = createWorkInProgress(current, current.pendingProps);
+      current2 = workInProgress2.child;
+      renderLanes2 = createWorkInProgress(current2, current2.pendingProps);
       workInProgress2.child = renderLanes2;
-      for (renderLanes2.return = workInProgress2; null !== current.sibling; )
-        current = current.sibling, renderLanes2 = renderLanes2.sibling = createWorkInProgress(current, current.pendingProps), renderLanes2.return = workInProgress2;
+      for (renderLanes2.return = workInProgress2; null !== current2.sibling; )
+        current2 = current2.sibling, renderLanes2 = renderLanes2.sibling = createWorkInProgress(current2, current2.pendingProps), renderLanes2.return = workInProgress2;
       renderLanes2.sibling = null;
     }
     return workInProgress2.child;
   }
-  function checkScheduledUpdateOrContext(current, renderLanes2) {
-    if (0 !== (current.lanes & renderLanes2)) return true;
-    current = current.dependencies;
-    return null !== current && checkIfContextChanged(current) ? true : false;
+  function checkScheduledUpdateOrContext(current2, renderLanes2) {
+    if (0 !== (current2.lanes & renderLanes2)) return true;
+    current2 = current2.dependencies;
+    return null !== current2 && checkIfContextChanged(current2) ? true : false;
   }
-  function attemptEarlyBailoutIfNoScheduledUpdate(current, workInProgress2, renderLanes2) {
+  function attemptEarlyBailoutIfNoScheduledUpdate(current2, workInProgress2, renderLanes2) {
     switch (workInProgress2.tag) {
       case 3:
         pushHostContainer(workInProgress2, workInProgress2.stateNode.containerInfo);
-        pushProvider(workInProgress2, CacheContext, current.memoizedState.cache);
+        pushProvider(workInProgress2, CacheContext, current2.memoizedState.cache);
         resetHydrationState();
         break;
       case 27:
@@ -6090,22 +6129,22 @@
           if (null !== state$102.dehydrated)
             return pushPrimaryTreeSuspenseHandler(workInProgress2), workInProgress2.flags |= 128, null;
           if (0 !== (renderLanes2 & workInProgress2.child.childLanes))
-            return updateSuspenseComponent(current, workInProgress2, renderLanes2);
+            return updateSuspenseComponent(current2, workInProgress2, renderLanes2);
           pushPrimaryTreeSuspenseHandler(workInProgress2);
-          current = bailoutOnAlreadyFinishedWork(
-            current,
+          current2 = bailoutOnAlreadyFinishedWork(
+            current2,
             workInProgress2,
             renderLanes2
           );
-          return null !== current ? current.sibling : null;
+          return null !== current2 ? current2.sibling : null;
         }
         pushPrimaryTreeSuspenseHandler(workInProgress2);
         break;
       case 19:
-        var didSuspendBefore = 0 !== (current.flags & 128);
+        var didSuspendBefore = 0 !== (current2.flags & 128);
         state$102 = 0 !== (renderLanes2 & workInProgress2.childLanes);
         state$102 || (propagateParentContextChanges(
-          current,
+          current2,
           workInProgress2,
           renderLanes2,
           false
@@ -6113,7 +6152,7 @@
         if (didSuspendBefore) {
           if (state$102)
             return updateSuspenseListComponent(
-              current,
+              current2,
               workInProgress2,
               renderLanes2
             );
@@ -6126,28 +6165,28 @@
         else return null;
       case 22:
         return workInProgress2.lanes = 0, updateOffscreenComponent(
-          current,
+          current2,
           workInProgress2,
           renderLanes2,
           workInProgress2.pendingProps
         );
       case 24:
-        pushProvider(workInProgress2, CacheContext, current.memoizedState.cache);
+        pushProvider(workInProgress2, CacheContext, current2.memoizedState.cache);
     }
-    return bailoutOnAlreadyFinishedWork(current, workInProgress2, renderLanes2);
+    return bailoutOnAlreadyFinishedWork(current2, workInProgress2, renderLanes2);
   }
-  function beginWork(current, workInProgress2, renderLanes2) {
-    if (null !== current)
-      if (current.memoizedProps !== workInProgress2.pendingProps)
+  function beginWork(current2, workInProgress2, renderLanes2) {
+    if (null !== current2)
+      if (current2.memoizedProps !== workInProgress2.pendingProps)
         didReceiveUpdate = true;
       else {
-        if (!checkScheduledUpdateOrContext(current, renderLanes2) && 0 === (workInProgress2.flags & 128))
+        if (!checkScheduledUpdateOrContext(current2, renderLanes2) && 0 === (workInProgress2.flags & 128))
           return didReceiveUpdate = false, attemptEarlyBailoutIfNoScheduledUpdate(
-            current,
+            current2,
             workInProgress2,
             renderLanes2
           );
-        didReceiveUpdate = 0 !== (current.flags & 131072) ? true : false;
+        didReceiveUpdate = 0 !== (current2.flags & 131072) ? true : false;
       }
     else
       didReceiveUpdate = false, isHydrating && 0 !== (workInProgress2.flags & 1048576) && pushTreeId(workInProgress2, treeForkCount, workInProgress2.index);
@@ -6156,31 +6195,31 @@
       case 16:
         a: {
           var props = workInProgress2.pendingProps;
-          current = resolveLazy(workInProgress2.elementType);
-          workInProgress2.type = current;
-          if ("function" === typeof current)
-            shouldConstruct(current) ? (props = resolveClassComponentProps(current, props), workInProgress2.tag = 1, workInProgress2 = updateClassComponent(
+          current2 = resolveLazy(workInProgress2.elementType);
+          workInProgress2.type = current2;
+          if ("function" === typeof current2)
+            shouldConstruct(current2) ? (props = resolveClassComponentProps(current2, props), workInProgress2.tag = 1, workInProgress2 = updateClassComponent(
               null,
               workInProgress2,
-              current,
+              current2,
               props,
               renderLanes2
             )) : (workInProgress2.tag = 0, workInProgress2 = updateFunctionComponent(
               null,
               workInProgress2,
-              current,
+              current2,
               props,
               renderLanes2
             ));
           else {
-            if (void 0 !== current && null !== current) {
-              var $$typeof = current.$$typeof;
+            if (void 0 !== current2 && null !== current2) {
+              var $$typeof = current2.$$typeof;
               if ($$typeof === REACT_FORWARD_REF_TYPE) {
                 workInProgress2.tag = 11;
                 workInProgress2 = updateForwardRef(
                   null,
                   workInProgress2,
-                  current,
+                  current2,
                   props,
                   renderLanes2
                 );
@@ -6190,21 +6229,21 @@
                 workInProgress2 = updateMemoComponent(
                   null,
                   workInProgress2,
-                  current,
+                  current2,
                   props,
                   renderLanes2
                 );
                 break a;
               }
             }
-            workInProgress2 = getComponentNameFromType(current) || current;
+            workInProgress2 = getComponentNameFromType(current2) || current2;
             throw Error(formatProdErrorMessage(306, workInProgress2, ""));
           }
         }
         return workInProgress2;
       case 0:
         return updateFunctionComponent(
-          current,
+          current2,
           workInProgress2,
           workInProgress2.type,
           workInProgress2.pendingProps,
@@ -6215,7 +6254,7 @@
           props,
           workInProgress2.pendingProps
         ), updateClassComponent(
-          current,
+          current2,
           workInProgress2,
           props,
           $$typeof,
@@ -6227,11 +6266,11 @@
             workInProgress2,
             workInProgress2.stateNode.containerInfo
           );
-          if (null === current) throw Error(formatProdErrorMessage(387));
+          if (null === current2) throw Error(formatProdErrorMessage(387));
           props = workInProgress2.pendingProps;
           var prevState = workInProgress2.memoizedState;
           $$typeof = prevState.element;
-          cloneUpdateQueue(current, workInProgress2);
+          cloneUpdateQueue(current2, workInProgress2);
           processUpdateQueue(workInProgress2, props, null, renderLanes2);
           var nextState = workInProgress2.memoizedState;
           props = nextState.cache;
@@ -6251,7 +6290,7 @@
               cache: nextState.cache
             }, workInProgress2.updateQueue.baseState = prevState, workInProgress2.memoizedState = prevState, workInProgress2.flags & 256) {
               workInProgress2 = mountHostRootWithoutHydrating(
-                current,
+                current2,
                 workInProgress2,
                 props,
                 renderLanes2
@@ -6264,22 +6303,22 @@
               );
               queueHydrationError($$typeof);
               workInProgress2 = mountHostRootWithoutHydrating(
-                current,
+                current2,
                 workInProgress2,
                 props,
                 renderLanes2
               );
               break a;
             } else {
-              current = workInProgress2.stateNode.containerInfo;
-              switch (current.nodeType) {
+              current2 = workInProgress2.stateNode.containerInfo;
+              switch (current2.nodeType) {
                 case 9:
-                  current = current.body;
+                  current2 = current2.body;
                   break;
                 default:
-                  current = "HTML" === current.nodeName ? current.ownerDocument.body : current;
+                  current2 = "HTML" === current2.nodeName ? current2.ownerDocument.body : current2;
               }
-              nextHydratableInstance = getNextHydratable(current.firstChild);
+              nextHydratableInstance = getNextHydratable(current2.firstChild);
               hydrationParentFiber = workInProgress2;
               isHydrating = true;
               hydrationErrors = null;
@@ -6297,44 +6336,44 @@
             resetHydrationState();
             if (props === $$typeof) {
               workInProgress2 = bailoutOnAlreadyFinishedWork(
-                current,
+                current2,
                 workInProgress2,
                 renderLanes2
               );
               break a;
             }
-            reconcileChildren(current, workInProgress2, props, renderLanes2);
+            reconcileChildren(current2, workInProgress2, props, renderLanes2);
           }
           workInProgress2 = workInProgress2.child;
         }
         return workInProgress2;
       case 26:
-        return markRef(current, workInProgress2), null === current ? (renderLanes2 = getResource(
+        return markRef(current2, workInProgress2), null === current2 ? (renderLanes2 = getResource(
           workInProgress2.type,
           null,
           workInProgress2.pendingProps,
           null
-        )) ? workInProgress2.memoizedState = renderLanes2 : isHydrating || (renderLanes2 = workInProgress2.type, current = workInProgress2.pendingProps, props = getOwnerDocumentFromRootContainer(
+        )) ? workInProgress2.memoizedState = renderLanes2 : isHydrating || (renderLanes2 = workInProgress2.type, current2 = workInProgress2.pendingProps, props = getOwnerDocumentFromRootContainer(
           rootInstanceStackCursor.current
-        ).createElement(renderLanes2), props[internalInstanceKey] = workInProgress2, props[internalPropsKey] = current, setInitialProperties(props, renderLanes2, current), markNodeAsHoistable(props), workInProgress2.stateNode = props) : workInProgress2.memoizedState = getResource(
+        ).createElement(renderLanes2), props[internalInstanceKey] = workInProgress2, props[internalPropsKey] = current2, setInitialProperties(props, renderLanes2, current2), markNodeAsHoistable(props), workInProgress2.stateNode = props) : workInProgress2.memoizedState = getResource(
           workInProgress2.type,
-          current.memoizedProps,
+          current2.memoizedProps,
           workInProgress2.pendingProps,
-          current.memoizedState
+          current2.memoizedState
         ), null;
       case 27:
-        return pushHostContext(workInProgress2), null === current && isHydrating && (props = workInProgress2.stateNode = resolveSingletonInstance(
+        return pushHostContext(workInProgress2), null === current2 && isHydrating && (props = workInProgress2.stateNode = resolveSingletonInstance(
           workInProgress2.type,
           workInProgress2.pendingProps,
           rootInstanceStackCursor.current
         ), hydrationParentFiber = workInProgress2, rootOrSingletonContext = true, $$typeof = nextHydratableInstance, isSingletonScope(workInProgress2.type) ? (previousHydratableOnEnteringScopedSingleton = $$typeof, nextHydratableInstance = getNextHydratable(props.firstChild)) : nextHydratableInstance = $$typeof), reconcileChildren(
-          current,
+          current2,
           workInProgress2,
           workInProgress2.pendingProps.children,
           renderLanes2
-        ), markRef(current, workInProgress2), null === current && (workInProgress2.flags |= 4194304), workInProgress2.child;
+        ), markRef(current2, workInProgress2), null === current2 && (workInProgress2.flags |= 4194304), workInProgress2.child;
       case 5:
-        if (null === current && isHydrating) {
+        if (null === current2 && isHydrating) {
           if ($$typeof = props = nextHydratableInstance)
             props = canHydrateInstance(
               props,
@@ -6347,46 +6386,46 @@
         pushHostContext(workInProgress2);
         $$typeof = workInProgress2.type;
         prevState = workInProgress2.pendingProps;
-        nextState = null !== current ? current.memoizedProps : null;
+        nextState = null !== current2 ? current2.memoizedProps : null;
         props = prevState.children;
         shouldSetTextContent($$typeof, prevState) ? props = null : null !== nextState && shouldSetTextContent($$typeof, nextState) && (workInProgress2.flags |= 32);
         null !== workInProgress2.memoizedState && ($$typeof = renderWithHooks(
-          current,
+          current2,
           workInProgress2,
           TransitionAwareHostComponent,
           null,
           null,
           renderLanes2
         ), HostTransitionContext._currentValue = $$typeof);
-        markRef(current, workInProgress2);
-        reconcileChildren(current, workInProgress2, props, renderLanes2);
+        markRef(current2, workInProgress2);
+        reconcileChildren(current2, workInProgress2, props, renderLanes2);
         return workInProgress2.child;
       case 6:
-        if (null === current && isHydrating) {
-          if (current = renderLanes2 = nextHydratableInstance)
+        if (null === current2 && isHydrating) {
+          if (current2 = renderLanes2 = nextHydratableInstance)
             renderLanes2 = canHydrateTextInstance(
               renderLanes2,
               workInProgress2.pendingProps,
               rootOrSingletonContext
-            ), null !== renderLanes2 ? (workInProgress2.stateNode = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null, current = true) : current = false;
-          current || throwOnHydrationMismatch(workInProgress2);
+            ), null !== renderLanes2 ? (workInProgress2.stateNode = renderLanes2, hydrationParentFiber = workInProgress2, nextHydratableInstance = null, current2 = true) : current2 = false;
+          current2 || throwOnHydrationMismatch(workInProgress2);
         }
         return null;
       case 13:
-        return updateSuspenseComponent(current, workInProgress2, renderLanes2);
+        return updateSuspenseComponent(current2, workInProgress2, renderLanes2);
       case 4:
         return pushHostContainer(
           workInProgress2,
           workInProgress2.stateNode.containerInfo
-        ), props = workInProgress2.pendingProps, null === current ? workInProgress2.child = reconcileChildFibers(
+        ), props = workInProgress2.pendingProps, null === current2 ? workInProgress2.child = reconcileChildFibers(
           workInProgress2,
           null,
           props,
           renderLanes2
-        ) : reconcileChildren(current, workInProgress2, props, renderLanes2), workInProgress2.child;
+        ) : reconcileChildren(current2, workInProgress2, props, renderLanes2), workInProgress2.child;
       case 11:
         return updateForwardRef(
-          current,
+          current2,
           workInProgress2,
           workInProgress2.type,
           workInProgress2.pendingProps,
@@ -6394,32 +6433,32 @@
         );
       case 7:
         return reconcileChildren(
-          current,
+          current2,
           workInProgress2,
           workInProgress2.pendingProps,
           renderLanes2
         ), workInProgress2.child;
       case 8:
         return reconcileChildren(
-          current,
+          current2,
           workInProgress2,
           workInProgress2.pendingProps.children,
           renderLanes2
         ), workInProgress2.child;
       case 12:
         return reconcileChildren(
-          current,
+          current2,
           workInProgress2,
           workInProgress2.pendingProps.children,
           renderLanes2
         ), workInProgress2.child;
       case 10:
-        return props = workInProgress2.pendingProps, pushProvider(workInProgress2, workInProgress2.type, props.value), reconcileChildren(current, workInProgress2, props.children, renderLanes2), workInProgress2.child;
+        return props = workInProgress2.pendingProps, pushProvider(workInProgress2, workInProgress2.type, props.value), reconcileChildren(current2, workInProgress2, props.children, renderLanes2), workInProgress2.child;
       case 9:
-        return $$typeof = workInProgress2.type._context, props = workInProgress2.pendingProps.children, prepareToReadContext(workInProgress2), $$typeof = readContext($$typeof), props = props($$typeof), workInProgress2.flags |= 1, reconcileChildren(current, workInProgress2, props, renderLanes2), workInProgress2.child;
+        return $$typeof = workInProgress2.type._context, props = workInProgress2.pendingProps.children, prepareToReadContext(workInProgress2), $$typeof = readContext($$typeof), props = props($$typeof), workInProgress2.flags |= 1, reconcileChildren(current2, workInProgress2, props, renderLanes2), workInProgress2.child;
       case 14:
         return updateMemoComponent(
-          current,
+          current2,
           workInProgress2,
           workInProgress2.type,
           workInProgress2.pendingProps,
@@ -6427,31 +6466,31 @@
         );
       case 15:
         return updateSimpleMemoComponent(
-          current,
+          current2,
           workInProgress2,
           workInProgress2.type,
           workInProgress2.pendingProps,
           renderLanes2
         );
       case 19:
-        return updateSuspenseListComponent(current, workInProgress2, renderLanes2);
+        return updateSuspenseListComponent(current2, workInProgress2, renderLanes2);
       case 31:
-        return updateActivityComponent(current, workInProgress2, renderLanes2);
+        return updateActivityComponent(current2, workInProgress2, renderLanes2);
       case 22:
         return updateOffscreenComponent(
-          current,
+          current2,
           workInProgress2,
           renderLanes2,
           workInProgress2.pendingProps
         );
       case 24:
-        return prepareToReadContext(workInProgress2), props = readContext(CacheContext), null === current ? ($$typeof = peekCacheFromPool(), null === $$typeof && ($$typeof = workInProgressRoot, prevState = createCache(), $$typeof.pooledCache = prevState, prevState.refCount++, null !== prevState && ($$typeof.pooledCacheLanes |= renderLanes2), $$typeof = prevState), workInProgress2.memoizedState = { parent: props, cache: $$typeof }, initializeUpdateQueue(workInProgress2), pushProvider(workInProgress2, CacheContext, $$typeof)) : (0 !== (current.lanes & renderLanes2) && (cloneUpdateQueue(current, workInProgress2), processUpdateQueue(workInProgress2, null, null, renderLanes2), suspendIfUpdateReadFromEntangledAsyncAction()), $$typeof = current.memoizedState, prevState = workInProgress2.memoizedState, $$typeof.parent !== props ? ($$typeof = { parent: props, cache: props }, workInProgress2.memoizedState = $$typeof, 0 === workInProgress2.lanes && (workInProgress2.memoizedState = workInProgress2.updateQueue.baseState = $$typeof), pushProvider(workInProgress2, CacheContext, props)) : (props = prevState.cache, pushProvider(workInProgress2, CacheContext, props), props !== $$typeof.cache && propagateContextChanges(
+        return prepareToReadContext(workInProgress2), props = readContext(CacheContext), null === current2 ? ($$typeof = peekCacheFromPool(), null === $$typeof && ($$typeof = workInProgressRoot, prevState = createCache(), $$typeof.pooledCache = prevState, prevState.refCount++, null !== prevState && ($$typeof.pooledCacheLanes |= renderLanes2), $$typeof = prevState), workInProgress2.memoizedState = { parent: props, cache: $$typeof }, initializeUpdateQueue(workInProgress2), pushProvider(workInProgress2, CacheContext, $$typeof)) : (0 !== (current2.lanes & renderLanes2) && (cloneUpdateQueue(current2, workInProgress2), processUpdateQueue(workInProgress2, null, null, renderLanes2), suspendIfUpdateReadFromEntangledAsyncAction()), $$typeof = current2.memoizedState, prevState = workInProgress2.memoizedState, $$typeof.parent !== props ? ($$typeof = { parent: props, cache: props }, workInProgress2.memoizedState = $$typeof, 0 === workInProgress2.lanes && (workInProgress2.memoizedState = workInProgress2.updateQueue.baseState = $$typeof), pushProvider(workInProgress2, CacheContext, props)) : (props = prevState.cache, pushProvider(workInProgress2, CacheContext, props), props !== $$typeof.cache && propagateContextChanges(
           workInProgress2,
           [CacheContext],
           renderLanes2,
           true
         ))), reconcileChildren(
-          current,
+          current2,
           workInProgress2,
           workInProgress2.pendingProps.children,
           renderLanes2
@@ -6514,7 +6553,7 @@
     completedWork.childLanes = newChildLanes;
     return didBailout;
   }
-  function completeWork(current, workInProgress2, renderLanes2) {
+  function completeWork(current2, workInProgress2, renderLanes2) {
     var newProps = workInProgress2.pendingProps;
     popTreeContext(workInProgress2);
     switch (workInProgress2.tag) {
@@ -6533,27 +6572,27 @@
       case 3:
         renderLanes2 = workInProgress2.stateNode;
         newProps = null;
-        null !== current && (newProps = current.memoizedState.cache);
+        null !== current2 && (newProps = current2.memoizedState.cache);
         workInProgress2.memoizedState.cache !== newProps && (workInProgress2.flags |= 2048);
         popProvider(CacheContext);
         popHostContainer();
         renderLanes2.pendingContext && (renderLanes2.context = renderLanes2.pendingContext, renderLanes2.pendingContext = null);
-        if (null === current || null === current.child)
-          popHydrationState(workInProgress2) ? markUpdate(workInProgress2) : null === current || current.memoizedState.isDehydrated && 0 === (workInProgress2.flags & 256) || (workInProgress2.flags |= 1024, upgradeHydrationErrorsToRecoverable());
+        if (null === current2 || null === current2.child)
+          popHydrationState(workInProgress2) ? markUpdate(workInProgress2) : null === current2 || current2.memoizedState.isDehydrated && 0 === (workInProgress2.flags & 256) || (workInProgress2.flags |= 1024, upgradeHydrationErrorsToRecoverable());
         bubbleProperties(workInProgress2);
         return null;
       case 26:
         var type = workInProgress2.type, nextResource = workInProgress2.memoizedState;
-        null === current ? (markUpdate(workInProgress2), null !== nextResource ? (bubbleProperties(workInProgress2), preloadResourceAndSuspendIfNeeded(workInProgress2, nextResource)) : (bubbleProperties(workInProgress2), preloadInstanceAndSuspendIfNeeded(
+        null === current2 ? (markUpdate(workInProgress2), null !== nextResource ? (bubbleProperties(workInProgress2), preloadResourceAndSuspendIfNeeded(workInProgress2, nextResource)) : (bubbleProperties(workInProgress2), preloadInstanceAndSuspendIfNeeded(
           workInProgress2,
           type,
           null,
           newProps,
           renderLanes2
-        ))) : nextResource ? nextResource !== current.memoizedState ? (markUpdate(workInProgress2), bubbleProperties(workInProgress2), preloadResourceAndSuspendIfNeeded(workInProgress2, nextResource)) : (bubbleProperties(workInProgress2), workInProgress2.flags &= -16777217) : (current = current.memoizedProps, current !== newProps && markUpdate(workInProgress2), bubbleProperties(workInProgress2), preloadInstanceAndSuspendIfNeeded(
+        ))) : nextResource ? nextResource !== current2.memoizedState ? (markUpdate(workInProgress2), bubbleProperties(workInProgress2), preloadResourceAndSuspendIfNeeded(workInProgress2, nextResource)) : (bubbleProperties(workInProgress2), workInProgress2.flags &= -16777217) : (current2 = current2.memoizedProps, current2 !== newProps && markUpdate(workInProgress2), bubbleProperties(workInProgress2), preloadInstanceAndSuspendIfNeeded(
           workInProgress2,
           type,
-          current,
+          current2,
           newProps,
           renderLanes2
         ));
@@ -6562,8 +6601,8 @@
         popHostContext(workInProgress2);
         renderLanes2 = rootInstanceStackCursor.current;
         type = workInProgress2.type;
-        if (null !== current && null != workInProgress2.stateNode)
-          current.memoizedProps !== newProps && markUpdate(workInProgress2);
+        if (null !== current2 && null != workInProgress2.stateNode)
+          current2.memoizedProps !== newProps && markUpdate(workInProgress2);
         else {
           if (!newProps) {
             if (null === workInProgress2.stateNode)
@@ -6571,16 +6610,16 @@
             bubbleProperties(workInProgress2);
             return null;
           }
-          current = contextStackCursor.current;
-          popHydrationState(workInProgress2) ? prepareToHydrateHostInstance(workInProgress2) : (current = resolveSingletonInstance(type, newProps, renderLanes2), workInProgress2.stateNode = current, markUpdate(workInProgress2));
+          current2 = contextStackCursor.current;
+          popHydrationState(workInProgress2) ? prepareToHydrateHostInstance(workInProgress2) : (current2 = resolveSingletonInstance(type, newProps, renderLanes2), workInProgress2.stateNode = current2, markUpdate(workInProgress2));
         }
         bubbleProperties(workInProgress2);
         return null;
       case 5:
         popHostContext(workInProgress2);
         type = workInProgress2.type;
-        if (null !== current && null != workInProgress2.stateNode)
-          current.memoizedProps !== newProps && markUpdate(workInProgress2);
+        if (null !== current2 && null != workInProgress2.stateNode)
+          current2.memoizedProps !== newProps && markUpdate(workInProgress2);
         else {
           if (!newProps) {
             if (null === workInProgress2.stateNode)
@@ -6679,20 +6718,20 @@
         preloadInstanceAndSuspendIfNeeded(
           workInProgress2,
           workInProgress2.type,
-          null === current ? null : current.memoizedProps,
+          null === current2 ? null : current2.memoizedProps,
           workInProgress2.pendingProps,
           renderLanes2
         );
         return null;
       case 6:
-        if (current && null != workInProgress2.stateNode)
-          current.memoizedProps !== newProps && markUpdate(workInProgress2);
+        if (current2 && null != workInProgress2.stateNode)
+          current2.memoizedProps !== newProps && markUpdate(workInProgress2);
         else {
           if ("string" !== typeof newProps && null === workInProgress2.stateNode)
             throw Error(formatProdErrorMessage(166));
-          current = rootInstanceStackCursor.current;
+          current2 = rootInstanceStackCursor.current;
           if (popHydrationState(workInProgress2)) {
-            current = workInProgress2.stateNode;
+            current2 = workInProgress2.stateNode;
             renderLanes2 = workInProgress2.memoizedProps;
             newProps = null;
             type = hydrationParentFiber;
@@ -6702,34 +6741,34 @@
                 case 5:
                   newProps = type.memoizedProps;
               }
-            current[internalInstanceKey] = workInProgress2;
-            current = current.nodeValue === renderLanes2 || null !== newProps && true === newProps.suppressHydrationWarning || checkForUnmatchedText(current.nodeValue, renderLanes2) ? true : false;
-            current || throwOnHydrationMismatch(workInProgress2, true);
+            current2[internalInstanceKey] = workInProgress2;
+            current2 = current2.nodeValue === renderLanes2 || null !== newProps && true === newProps.suppressHydrationWarning || checkForUnmatchedText(current2.nodeValue, renderLanes2) ? true : false;
+            current2 || throwOnHydrationMismatch(workInProgress2, true);
           } else
-            current = getOwnerDocumentFromRootContainer(current).createTextNode(
+            current2 = getOwnerDocumentFromRootContainer(current2).createTextNode(
               newProps
-            ), current[internalInstanceKey] = workInProgress2, workInProgress2.stateNode = current;
+            ), current2[internalInstanceKey] = workInProgress2, workInProgress2.stateNode = current2;
         }
         bubbleProperties(workInProgress2);
         return null;
       case 31:
         renderLanes2 = workInProgress2.memoizedState;
-        if (null === current || null !== current.memoizedState) {
+        if (null === current2 || null !== current2.memoizedState) {
           newProps = popHydrationState(workInProgress2);
           if (null !== renderLanes2) {
-            if (null === current) {
+            if (null === current2) {
               if (!newProps) throw Error(formatProdErrorMessage(318));
-              current = workInProgress2.memoizedState;
-              current = null !== current ? current.dehydrated : null;
-              if (!current) throw Error(formatProdErrorMessage(557));
-              current[internalInstanceKey] = workInProgress2;
+              current2 = workInProgress2.memoizedState;
+              current2 = null !== current2 ? current2.dehydrated : null;
+              if (!current2) throw Error(formatProdErrorMessage(557));
+              current2[internalInstanceKey] = workInProgress2;
             } else
               resetHydrationState(), 0 === (workInProgress2.flags & 128) && (workInProgress2.memoizedState = null), workInProgress2.flags |= 4;
             bubbleProperties(workInProgress2);
-            current = false;
+            current2 = false;
           } else
-            renderLanes2 = upgradeHydrationErrorsToRecoverable(), null !== current && null !== current.memoizedState && (current.memoizedState.hydrationErrors = renderLanes2), current = true;
-          if (!current) {
+            renderLanes2 = upgradeHydrationErrorsToRecoverable(), null !== current2 && null !== current2.memoizedState && (current2.memoizedState.hydrationErrors = renderLanes2), current2 = true;
+          if (!current2) {
             if (workInProgress2.flags & 256)
               return popSuspenseHandler(workInProgress2), workInProgress2;
             popSuspenseHandler(workInProgress2);
@@ -6742,10 +6781,10 @@
         return null;
       case 13:
         newProps = workInProgress2.memoizedState;
-        if (null === current || null !== current.memoizedState && null !== current.memoizedState.dehydrated) {
+        if (null === current2 || null !== current2.memoizedState && null !== current2.memoizedState.dehydrated) {
           type = popHydrationState(workInProgress2);
           if (null !== newProps && null !== newProps.dehydrated) {
-            if (null === current) {
+            if (null === current2) {
               if (!type) throw Error(formatProdErrorMessage(318));
               type = workInProgress2.memoizedState;
               type = null !== type ? type.dehydrated : null;
@@ -6756,7 +6795,7 @@
             bubbleProperties(workInProgress2);
             type = false;
           } else
-            type = upgradeHydrationErrorsToRecoverable(), null !== current && null !== current.memoizedState && (current.memoizedState.hydrationErrors = type), type = true;
+            type = upgradeHydrationErrorsToRecoverable(), null !== current2 && null !== current2.memoizedState && (current2.memoizedState.hydrationErrors = type), type = true;
           if (!type) {
             if (workInProgress2.flags & 256)
               return popSuspenseHandler(workInProgress2), workInProgress2;
@@ -6768,14 +6807,14 @@
         if (0 !== (workInProgress2.flags & 128))
           return workInProgress2.lanes = renderLanes2, workInProgress2;
         renderLanes2 = null !== newProps;
-        current = null !== current && null !== current.memoizedState;
+        current2 = null !== current2 && null !== current2.memoizedState;
         renderLanes2 && (newProps = workInProgress2.child, type = null, null !== newProps.alternate && null !== newProps.alternate.memoizedState && null !== newProps.alternate.memoizedState.cachePool && (type = newProps.alternate.memoizedState.cachePool.pool), nextResource = null, null !== newProps.memoizedState && null !== newProps.memoizedState.cachePool && (nextResource = newProps.memoizedState.cachePool.pool), nextResource !== type && (newProps.flags |= 2048));
-        renderLanes2 !== current && renderLanes2 && (workInProgress2.child.flags |= 8192);
+        renderLanes2 !== current2 && renderLanes2 && (workInProgress2.child.flags |= 8192);
         scheduleRetryEffect(workInProgress2, workInProgress2.updateQueue);
         bubbleProperties(workInProgress2);
         return null;
       case 4:
-        return popHostContainer(), null === current && listenToAllSupportedEvents(workInProgress2.stateNode.containerInfo), bubbleProperties(workInProgress2), null;
+        return popHostContainer(), null === current2 && listenToAllSupportedEvents(workInProgress2.stateNode.containerInfo), bubbleProperties(workInProgress2), null;
       case 10:
         return popProvider(workInProgress2.type), bubbleProperties(workInProgress2), null;
       case 19:
@@ -6787,19 +6826,19 @@
         if (null === nextResource)
           if (type) cutOffTailIfNeeded(newProps, false);
           else {
-            if (0 !== workInProgressRootExitStatus || null !== current && 0 !== (current.flags & 128))
-              for (current = workInProgress2.child; null !== current; ) {
-                nextResource = findFirstSuspended(current);
+            if (0 !== workInProgressRootExitStatus || null !== current2 && 0 !== (current2.flags & 128))
+              for (current2 = workInProgress2.child; null !== current2; ) {
+                nextResource = findFirstSuspended(current2);
                 if (null !== nextResource) {
                   workInProgress2.flags |= 128;
                   cutOffTailIfNeeded(newProps, false);
-                  current = nextResource.updateQueue;
-                  workInProgress2.updateQueue = current;
-                  scheduleRetryEffect(workInProgress2, current);
+                  current2 = nextResource.updateQueue;
+                  workInProgress2.updateQueue = current2;
+                  scheduleRetryEffect(workInProgress2, current2);
                   workInProgress2.subtreeFlags = 0;
-                  current = renderLanes2;
+                  current2 = renderLanes2;
                   for (renderLanes2 = workInProgress2.child; null !== renderLanes2; )
-                    resetWorkInProgress(renderLanes2, current), renderLanes2 = renderLanes2.sibling;
+                    resetWorkInProgress(renderLanes2, current2), renderLanes2 = renderLanes2.sibling;
                   push(
                     suspenseStackCursor,
                     suspenseStackCursor.current & 1 | 2
@@ -6807,31 +6846,31 @@
                   isHydrating && pushTreeFork(workInProgress2, newProps.treeForkCount);
                   return workInProgress2.child;
                 }
-                current = current.sibling;
+                current2 = current2.sibling;
               }
             null !== newProps.tail && now() > workInProgressRootRenderTargetTime && (workInProgress2.flags |= 128, type = true, cutOffTailIfNeeded(newProps, false), workInProgress2.lanes = 4194304);
           }
         else {
           if (!type)
-            if (current = findFirstSuspended(nextResource), null !== current) {
-              if (workInProgress2.flags |= 128, type = true, current = current.updateQueue, workInProgress2.updateQueue = current, scheduleRetryEffect(workInProgress2, current), cutOffTailIfNeeded(newProps, true), null === newProps.tail && "hidden" === newProps.tailMode && !nextResource.alternate && !isHydrating)
+            if (current2 = findFirstSuspended(nextResource), null !== current2) {
+              if (workInProgress2.flags |= 128, type = true, current2 = current2.updateQueue, workInProgress2.updateQueue = current2, scheduleRetryEffect(workInProgress2, current2), cutOffTailIfNeeded(newProps, true), null === newProps.tail && "hidden" === newProps.tailMode && !nextResource.alternate && !isHydrating)
                 return bubbleProperties(workInProgress2), null;
             } else
               2 * now() - newProps.renderingStartTime > workInProgressRootRenderTargetTime && 536870912 !== renderLanes2 && (workInProgress2.flags |= 128, type = true, cutOffTailIfNeeded(newProps, false), workInProgress2.lanes = 4194304);
-          newProps.isBackwards ? (nextResource.sibling = workInProgress2.child, workInProgress2.child = nextResource) : (current = newProps.last, null !== current ? current.sibling = nextResource : workInProgress2.child = nextResource, newProps.last = nextResource);
+          newProps.isBackwards ? (nextResource.sibling = workInProgress2.child, workInProgress2.child = nextResource) : (current2 = newProps.last, null !== current2 ? current2.sibling = nextResource : workInProgress2.child = nextResource, newProps.last = nextResource);
         }
         if (null !== newProps.tail)
-          return current = newProps.tail, newProps.rendering = current, newProps.tail = current.sibling, newProps.renderingStartTime = now(), current.sibling = null, renderLanes2 = suspenseStackCursor.current, push(
+          return current2 = newProps.tail, newProps.rendering = current2, newProps.tail = current2.sibling, newProps.renderingStartTime = now(), current2.sibling = null, renderLanes2 = suspenseStackCursor.current, push(
             suspenseStackCursor,
             type ? renderLanes2 & 1 | 2 : renderLanes2 & 1
-          ), isHydrating && pushTreeFork(workInProgress2, newProps.treeForkCount), current;
+          ), isHydrating && pushTreeFork(workInProgress2, newProps.treeForkCount), current2;
         bubbleProperties(workInProgress2);
         return null;
       case 22:
       case 23:
-        return popSuspenseHandler(workInProgress2), popHiddenContext(), newProps = null !== workInProgress2.memoizedState, null !== current ? null !== current.memoizedState !== newProps && (workInProgress2.flags |= 8192) : newProps && (workInProgress2.flags |= 8192), newProps ? 0 !== (renderLanes2 & 536870912) && 0 === (workInProgress2.flags & 128) && (bubbleProperties(workInProgress2), workInProgress2.subtreeFlags & 6 && (workInProgress2.flags |= 8192)) : bubbleProperties(workInProgress2), renderLanes2 = workInProgress2.updateQueue, null !== renderLanes2 && scheduleRetryEffect(workInProgress2, renderLanes2.retryQueue), renderLanes2 = null, null !== current && null !== current.memoizedState && null !== current.memoizedState.cachePool && (renderLanes2 = current.memoizedState.cachePool.pool), newProps = null, null !== workInProgress2.memoizedState && null !== workInProgress2.memoizedState.cachePool && (newProps = workInProgress2.memoizedState.cachePool.pool), newProps !== renderLanes2 && (workInProgress2.flags |= 2048), null !== current && pop(resumedCache), null;
+        return popSuspenseHandler(workInProgress2), popHiddenContext(), newProps = null !== workInProgress2.memoizedState, null !== current2 ? null !== current2.memoizedState !== newProps && (workInProgress2.flags |= 8192) : newProps && (workInProgress2.flags |= 8192), newProps ? 0 !== (renderLanes2 & 536870912) && 0 === (workInProgress2.flags & 128) && (bubbleProperties(workInProgress2), workInProgress2.subtreeFlags & 6 && (workInProgress2.flags |= 8192)) : bubbleProperties(workInProgress2), renderLanes2 = workInProgress2.updateQueue, null !== renderLanes2 && scheduleRetryEffect(workInProgress2, renderLanes2.retryQueue), renderLanes2 = null, null !== current2 && null !== current2.memoizedState && null !== current2.memoizedState.cachePool && (renderLanes2 = current2.memoizedState.cachePool.pool), newProps = null, null !== workInProgress2.memoizedState && null !== workInProgress2.memoizedState.cachePool && (newProps = workInProgress2.memoizedState.cachePool.pool), newProps !== renderLanes2 && (workInProgress2.flags |= 2048), null !== current2 && pop(resumedCache), null;
       case 24:
-        return renderLanes2 = null, null !== current && (renderLanes2 = current.memoizedState.cache), workInProgress2.memoizedState.cache !== renderLanes2 && (workInProgress2.flags |= 2048), popProvider(CacheContext), bubbleProperties(workInProgress2), null;
+        return renderLanes2 = null, null !== current2 && (renderLanes2 = current2.memoizedState.cache), workInProgress2.memoizedState.cache !== renderLanes2 && (workInProgress2.flags |= 2048), popProvider(CacheContext), bubbleProperties(workInProgress2), null;
       case 25:
         return null;
       case 30:
@@ -6839,13 +6878,13 @@
     }
     throw Error(formatProdErrorMessage(156, workInProgress2.tag));
   }
-  function unwindWork(current, workInProgress2) {
+  function unwindWork(current2, workInProgress2) {
     popTreeContext(workInProgress2);
     switch (workInProgress2.tag) {
       case 1:
-        return current = workInProgress2.flags, current & 65536 ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+        return current2 = workInProgress2.flags, current2 & 65536 ? (workInProgress2.flags = current2 & -65537 | 128, workInProgress2) : null;
       case 3:
-        return popProvider(CacheContext), popHostContainer(), current = workInProgress2.flags, 0 !== (current & 65536) && 0 === (current & 128) ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+        return popProvider(CacheContext), popHostContainer(), current2 = workInProgress2.flags, 0 !== (current2 & 65536) && 0 === (current2 & 128) ? (workInProgress2.flags = current2 & -65537 | 128, workInProgress2) : null;
       case 26:
       case 27:
       case 5:
@@ -6857,18 +6896,18 @@
             throw Error(formatProdErrorMessage(340));
           resetHydrationState();
         }
-        current = workInProgress2.flags;
-        return current & 65536 ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+        current2 = workInProgress2.flags;
+        return current2 & 65536 ? (workInProgress2.flags = current2 & -65537 | 128, workInProgress2) : null;
       case 13:
         popSuspenseHandler(workInProgress2);
-        current = workInProgress2.memoizedState;
-        if (null !== current && null !== current.dehydrated) {
+        current2 = workInProgress2.memoizedState;
+        if (null !== current2 && null !== current2.dehydrated) {
           if (null === workInProgress2.alternate)
             throw Error(formatProdErrorMessage(340));
           resetHydrationState();
         }
-        current = workInProgress2.flags;
-        return current & 65536 ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+        current2 = workInProgress2.flags;
+        return current2 & 65536 ? (workInProgress2.flags = current2 & -65537 | 128, workInProgress2) : null;
       case 19:
         return pop(suspenseStackCursor), null;
       case 4:
@@ -6877,7 +6916,7 @@
         return popProvider(workInProgress2.type), null;
       case 22:
       case 23:
-        return popSuspenseHandler(workInProgress2), popHiddenContext(), null !== current && pop(resumedCache), current = workInProgress2.flags, current & 65536 ? (workInProgress2.flags = current & -65537 | 128, workInProgress2) : null;
+        return popSuspenseHandler(workInProgress2), popHiddenContext(), null !== current2 && pop(resumedCache), current2 = workInProgress2.flags, current2 & 65536 ? (workInProgress2.flags = current2 & -65537 | 128, workInProgress2) : null;
       case 24:
         return popProvider(CacheContext), null;
       case 25:
@@ -6886,7 +6925,7 @@
         return null;
     }
   }
-  function unwindInterruptedWork(current, interruptedWork) {
+  function unwindInterruptedWork(current2, interruptedWork) {
     popTreeContext(interruptedWork);
     switch (interruptedWork.tag) {
       case 3:
@@ -6917,7 +6956,7 @@
       case 23:
         popSuspenseHandler(interruptedWork);
         popHiddenContext();
-        null !== current && pop(resumedCache);
+        null !== current2 && pop(resumedCache);
         break;
       case 24:
         popProvider(CacheContext);
@@ -6985,56 +7024,56 @@
       }
     }
   }
-  function safelyCallComponentWillUnmount(current, nearestMountedAncestor, instance) {
+  function safelyCallComponentWillUnmount(current2, nearestMountedAncestor, instance) {
     instance.props = resolveClassComponentProps(
-      current.type,
-      current.memoizedProps
+      current2.type,
+      current2.memoizedProps
     );
-    instance.state = current.memoizedState;
+    instance.state = current2.memoizedState;
     try {
       instance.componentWillUnmount();
     } catch (error) {
-      captureCommitPhaseError(current, nearestMountedAncestor, error);
+      captureCommitPhaseError(current2, nearestMountedAncestor, error);
     }
   }
-  function safelyAttachRef(current, nearestMountedAncestor) {
+  function safelyAttachRef(current2, nearestMountedAncestor) {
     try {
-      var ref = current.ref;
+      var ref = current2.ref;
       if (null !== ref) {
-        switch (current.tag) {
+        switch (current2.tag) {
           case 26:
           case 27:
           case 5:
-            var instanceToUse = current.stateNode;
+            var instanceToUse = current2.stateNode;
             break;
           case 30:
-            instanceToUse = current.stateNode;
+            instanceToUse = current2.stateNode;
             break;
           default:
-            instanceToUse = current.stateNode;
+            instanceToUse = current2.stateNode;
         }
-        "function" === typeof ref ? current.refCleanup = ref(instanceToUse) : ref.current = instanceToUse;
+        "function" === typeof ref ? current2.refCleanup = ref(instanceToUse) : ref.current = instanceToUse;
       }
     } catch (error) {
-      captureCommitPhaseError(current, nearestMountedAncestor, error);
+      captureCommitPhaseError(current2, nearestMountedAncestor, error);
     }
   }
-  function safelyDetachRef(current, nearestMountedAncestor) {
-    var ref = current.ref, refCleanup = current.refCleanup;
+  function safelyDetachRef(current2, nearestMountedAncestor) {
+    var ref = current2.ref, refCleanup = current2.refCleanup;
     if (null !== ref)
       if ("function" === typeof refCleanup)
         try {
           refCleanup();
         } catch (error) {
-          captureCommitPhaseError(current, nearestMountedAncestor, error);
+          captureCommitPhaseError(current2, nearestMountedAncestor, error);
         } finally {
-          current.refCleanup = null, current = current.alternate, null != current && (current.refCleanup = null);
+          current2.refCleanup = null, current2 = current2.alternate, null != current2 && (current2.refCleanup = null);
         }
       else if ("function" === typeof ref)
         try {
           ref(null);
         } catch (error$140) {
-          captureCommitPhaseError(current, nearestMountedAncestor, error$140);
+          captureCommitPhaseError(current2, nearestMountedAncestor, error$140);
         }
       else ref.current = null;
   }
@@ -7241,7 +7280,7 @@
           nextEffect = firstChild.return;
         }
   }
-  function commitLayoutEffectOnFiber(finishedRoot, current, finishedWork) {
+  function commitLayoutEffectOnFiber(finishedRoot, current2, finishedWork) {
     var flags = finishedWork.flags;
     switch (finishedWork.tag) {
       case 0:
@@ -7253,7 +7292,7 @@
       case 1:
         recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
         if (flags & 4)
-          if (finishedRoot = finishedWork.stateNode, null === current)
+          if (finishedRoot = finishedWork.stateNode, null === current2)
             try {
               finishedRoot.componentDidMount();
             } catch (error) {
@@ -7262,13 +7301,13 @@
           else {
             var prevProps = resolveClassComponentProps(
               finishedWork.type,
-              current.memoizedProps
+              current2.memoizedProps
             );
-            current = current.memoizedState;
+            current2 = current2.memoizedState;
             try {
               finishedRoot.componentDidUpdate(
                 prevProps,
-                current,
+                current2,
                 finishedRoot.__reactInternalSnapshotBeforeUpdate
               );
             } catch (error$139) {
@@ -7285,29 +7324,29 @@
       case 3:
         recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
         if (flags & 64 && (finishedRoot = finishedWork.updateQueue, null !== finishedRoot)) {
-          current = null;
+          current2 = null;
           if (null !== finishedWork.child)
             switch (finishedWork.child.tag) {
               case 27:
               case 5:
-                current = finishedWork.child.stateNode;
+                current2 = finishedWork.child.stateNode;
                 break;
               case 1:
-                current = finishedWork.child.stateNode;
+                current2 = finishedWork.child.stateNode;
             }
           try {
-            commitCallbacks(finishedRoot, current);
+            commitCallbacks(finishedRoot, current2);
           } catch (error) {
             captureCommitPhaseError(finishedWork, finishedWork.return, error);
           }
         }
         break;
       case 27:
-        null === current && flags & 4 && commitHostSingletonAcquisition(finishedWork);
+        null === current2 && flags & 4 && commitHostSingletonAcquisition(finishedWork);
       case 26:
       case 5:
         recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
-        null === current && flags & 4 && commitHostMount(finishedWork);
+        null === current2 && flags & 4 && commitHostMount(finishedWork);
         flags & 512 && safelyAttachRef(finishedWork, finishedWork.return);
         break;
       case 12:
@@ -7328,11 +7367,11 @@
       case 22:
         flags = null !== finishedWork.memoizedState || offscreenSubtreeIsHidden;
         if (!flags) {
-          current = null !== current && null !== current.memoizedState || offscreenSubtreeWasHidden;
+          current2 = null !== current2 && null !== current2.memoizedState || offscreenSubtreeWasHidden;
           prevProps = offscreenSubtreeIsHidden;
           var prevOffscreenSubtreeWasHidden = offscreenSubtreeWasHidden;
           offscreenSubtreeIsHidden = flags;
-          (offscreenSubtreeWasHidden = current) && !prevOffscreenSubtreeWasHidden ? recursivelyTraverseReappearLayoutEffects(
+          (offscreenSubtreeWasHidden = current2) && !prevOffscreenSubtreeWasHidden ? recursivelyTraverseReappearLayoutEffects(
             finishedRoot,
             finishedWork,
             0 !== (finishedWork.subtreeFlags & 8772)
@@ -7581,7 +7620,7 @@
   }
   var currentHoistableRoot = null;
   function commitMutationEffectsOnFiber(finishedWork, root2) {
-    var current = finishedWork.alternate, flags = finishedWork.flags;
+    var current2 = finishedWork.alternate, flags = finishedWork.flags;
     switch (finishedWork.tag) {
       case 0:
       case 11:
@@ -7594,23 +7633,23 @@
       case 1:
         recursivelyTraverseMutationEffects(root2, finishedWork);
         commitReconciliationEffects(finishedWork);
-        flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
-        flags & 64 && offscreenSubtreeIsHidden && (finishedWork = finishedWork.updateQueue, null !== finishedWork && (flags = finishedWork.callbacks, null !== flags && (current = finishedWork.shared.hiddenCallbacks, finishedWork.shared.hiddenCallbacks = null === current ? flags : current.concat(flags))));
+        flags & 512 && (offscreenSubtreeWasHidden || null === current2 || safelyDetachRef(current2, current2.return));
+        flags & 64 && offscreenSubtreeIsHidden && (finishedWork = finishedWork.updateQueue, null !== finishedWork && (flags = finishedWork.callbacks, null !== flags && (current2 = finishedWork.shared.hiddenCallbacks, finishedWork.shared.hiddenCallbacks = null === current2 ? flags : current2.concat(flags))));
         break;
       case 26:
         var hoistableRoot = currentHoistableRoot;
         recursivelyTraverseMutationEffects(root2, finishedWork);
         commitReconciliationEffects(finishedWork);
-        flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
+        flags & 512 && (offscreenSubtreeWasHidden || null === current2 || safelyDetachRef(current2, current2.return));
         if (flags & 4) {
-          var currentResource = null !== current ? current.memoizedState : null;
+          var currentResource = null !== current2 ? current2.memoizedState : null;
           flags = finishedWork.memoizedState;
-          if (null === current)
+          if (null === current2)
             if (null === flags)
               if (null === finishedWork.stateNode) {
                 a: {
                   flags = finishedWork.type;
-                  current = finishedWork.memoizedProps;
+                  current2 = finishedWork.memoizedProps;
                   hoistableRoot = hoistableRoot.ownerDocument || hoistableRoot;
                   b: switch (flags) {
                     case "title":
@@ -7620,7 +7659,7 @@
                           currentResource,
                           hoistableRoot.querySelector("head > title")
                         );
-                      setInitialProperties(currentResource, flags, current);
+                      setInitialProperties(currentResource, flags, current2);
                       currentResource[internalInstanceKey] = finishedWork;
                       markNodeAsHoistable(currentResource);
                       flags = currentResource;
@@ -7630,16 +7669,16 @@
                         "link",
                         "href",
                         hoistableRoot
-                      ).get(flags + (current.href || ""));
+                      ).get(flags + (current2.href || ""));
                       if (maybeNodes) {
                         for (var i = 0; i < maybeNodes.length; i++)
-                          if (currentResource = maybeNodes[i], currentResource.getAttribute("href") === (null == current.href || "" === current.href ? null : current.href) && currentResource.getAttribute("rel") === (null == current.rel ? null : current.rel) && currentResource.getAttribute("title") === (null == current.title ? null : current.title) && currentResource.getAttribute("crossorigin") === (null == current.crossOrigin ? null : current.crossOrigin)) {
+                          if (currentResource = maybeNodes[i], currentResource.getAttribute("href") === (null == current2.href || "" === current2.href ? null : current2.href) && currentResource.getAttribute("rel") === (null == current2.rel ? null : current2.rel) && currentResource.getAttribute("title") === (null == current2.title ? null : current2.title) && currentResource.getAttribute("crossorigin") === (null == current2.crossOrigin ? null : current2.crossOrigin)) {
                             maybeNodes.splice(i, 1);
                             break b;
                           }
                       }
                       currentResource = hoistableRoot.createElement(flags);
-                      setInitialProperties(currentResource, flags, current);
+                      setInitialProperties(currentResource, flags, current2);
                       hoistableRoot.head.appendChild(currentResource);
                       break;
                     case "meta":
@@ -7647,15 +7686,15 @@
                         "meta",
                         "content",
                         hoistableRoot
-                      ).get(flags + (current.content || ""))) {
+                      ).get(flags + (current2.content || ""))) {
                         for (i = 0; i < maybeNodes.length; i++)
-                          if (currentResource = maybeNodes[i], currentResource.getAttribute("content") === (null == current.content ? null : "" + current.content) && currentResource.getAttribute("name") === (null == current.name ? null : current.name) && currentResource.getAttribute("property") === (null == current.property ? null : current.property) && currentResource.getAttribute("http-equiv") === (null == current.httpEquiv ? null : current.httpEquiv) && currentResource.getAttribute("charset") === (null == current.charSet ? null : current.charSet)) {
+                          if (currentResource = maybeNodes[i], currentResource.getAttribute("content") === (null == current2.content ? null : "" + current2.content) && currentResource.getAttribute("name") === (null == current2.name ? null : current2.name) && currentResource.getAttribute("property") === (null == current2.property ? null : current2.property) && currentResource.getAttribute("http-equiv") === (null == current2.httpEquiv ? null : current2.httpEquiv) && currentResource.getAttribute("charset") === (null == current2.charSet ? null : current2.charSet)) {
                             maybeNodes.splice(i, 1);
                             break b;
                           }
                       }
                       currentResource = hoistableRoot.createElement(flags);
-                      setInitialProperties(currentResource, flags, current);
+                      setInitialProperties(currentResource, flags, current2);
                       hoistableRoot.head.appendChild(currentResource);
                       break;
                     default:
@@ -7679,7 +7718,7 @@
                 finishedWork.memoizedProps
               );
           else
-            currentResource !== flags ? (null === currentResource ? null !== current.stateNode && (current = current.stateNode, current.parentNode.removeChild(current)) : currentResource.count--, null === flags ? mountHoistable(
+            currentResource !== flags ? (null === currentResource ? null !== current2.stateNode && (current2 = current2.stateNode, current2.parentNode.removeChild(current2)) : currentResource.count--, null === flags ? mountHoistable(
               hoistableRoot,
               finishedWork.type,
               finishedWork.stateNode
@@ -7690,24 +7729,24 @@
             )) : null === flags && null !== finishedWork.stateNode && commitHostUpdate(
               finishedWork,
               finishedWork.memoizedProps,
-              current.memoizedProps
+              current2.memoizedProps
             );
         }
         break;
       case 27:
         recursivelyTraverseMutationEffects(root2, finishedWork);
         commitReconciliationEffects(finishedWork);
-        flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
-        null !== current && flags & 4 && commitHostUpdate(
+        flags & 512 && (offscreenSubtreeWasHidden || null === current2 || safelyDetachRef(current2, current2.return));
+        null !== current2 && flags & 4 && commitHostUpdate(
           finishedWork,
           finishedWork.memoizedProps,
-          current.memoizedProps
+          current2.memoizedProps
         );
         break;
       case 5:
         recursivelyTraverseMutationEffects(root2, finishedWork);
         commitReconciliationEffects(finishedWork);
-        flags & 512 && (offscreenSubtreeWasHidden || null === current || safelyDetachRef(current, current.return));
+        flags & 512 && (offscreenSubtreeWasHidden || null === current2 || safelyDetachRef(current2, current2.return));
         if (finishedWork.flags & 32) {
           hoistableRoot = finishedWork.stateNode;
           try {
@@ -7719,7 +7758,7 @@
         flags & 4 && null != finishedWork.stateNode && (hoistableRoot = finishedWork.memoizedProps, commitHostUpdate(
           finishedWork,
           hoistableRoot,
-          null !== current ? current.memoizedProps : hoistableRoot
+          null !== current2 ? current2.memoizedProps : hoistableRoot
         ));
         flags & 1024 && (needsFormReset = true);
         break;
@@ -7730,9 +7769,9 @@
           if (null === finishedWork.stateNode)
             throw Error(formatProdErrorMessage(162));
           flags = finishedWork.memoizedProps;
-          current = finishedWork.stateNode;
+          current2 = finishedWork.stateNode;
           try {
-            current.nodeValue = flags;
+            current2.nodeValue = flags;
           } catch (error) {
             captureCommitPhaseError(finishedWork, finishedWork.return, error);
           }
@@ -7745,7 +7784,7 @@
         recursivelyTraverseMutationEffects(root2, finishedWork);
         currentHoistableRoot = hoistableRoot;
         commitReconciliationEffects(finishedWork);
-        if (flags & 4 && null !== current && current.memoizedState.isDehydrated)
+        if (flags & 4 && null !== current2 && current2.memoizedState.isDehydrated)
           try {
             retryIfBlockedOn(root2.containerInfo);
           } catch (error) {
@@ -7774,12 +7813,12 @@
       case 13:
         recursivelyTraverseMutationEffects(root2, finishedWork);
         commitReconciliationEffects(finishedWork);
-        finishedWork.child.flags & 8192 && null !== finishedWork.memoizedState !== (null !== current && null !== current.memoizedState) && (globalMostRecentFallbackTime = now());
+        finishedWork.child.flags & 8192 && null !== finishedWork.memoizedState !== (null !== current2 && null !== current2.memoizedState) && (globalMostRecentFallbackTime = now());
         flags & 4 && (flags = finishedWork.updateQueue, null !== flags && (finishedWork.updateQueue = null, attachSuspenseRetryListeners(finishedWork, flags)));
         break;
       case 22:
         hoistableRoot = null !== finishedWork.memoizedState;
-        var wasHidden = null !== current && null !== current.memoizedState, prevOffscreenSubtreeIsHidden = offscreenSubtreeIsHidden, prevOffscreenSubtreeWasHidden = offscreenSubtreeWasHidden;
+        var wasHidden = null !== current2 && null !== current2.memoizedState, prevOffscreenSubtreeIsHidden = offscreenSubtreeIsHidden, prevOffscreenSubtreeWasHidden = offscreenSubtreeWasHidden;
         offscreenSubtreeIsHidden = prevOffscreenSubtreeIsHidden || hoistableRoot;
         offscreenSubtreeWasHidden = prevOffscreenSubtreeWasHidden || wasHidden;
         recursivelyTraverseMutationEffects(root2, finishedWork);
@@ -7787,10 +7826,10 @@
         offscreenSubtreeIsHidden = prevOffscreenSubtreeIsHidden;
         commitReconciliationEffects(finishedWork);
         if (flags & 8192)
-          a: for (root2 = finishedWork.stateNode, root2._visibility = hoistableRoot ? root2._visibility & -2 : root2._visibility | 1, hoistableRoot && (null === current || wasHidden || offscreenSubtreeIsHidden || offscreenSubtreeWasHidden || recursivelyTraverseDisappearLayoutEffects(finishedWork)), current = null, root2 = finishedWork; ; ) {
+          a: for (root2 = finishedWork.stateNode, root2._visibility = hoistableRoot ? root2._visibility & -2 : root2._visibility | 1, hoistableRoot && (null === current2 || wasHidden || offscreenSubtreeIsHidden || offscreenSubtreeWasHidden || recursivelyTraverseDisappearLayoutEffects(finishedWork)), current2 = null, root2 = finishedWork; ; ) {
             if (5 === root2.tag || 26 === root2.tag) {
-              if (null === current) {
-                wasHidden = current = root2;
+              if (null === current2) {
+                wasHidden = current2 = root2;
                 try {
                   if (currentResource = wasHidden.stateNode, hoistableRoot)
                     maybeNodes = currentResource.style, "function" === typeof maybeNodes.setProperty ? maybeNodes.setProperty("display", "none", "important") : maybeNodes.display = "none";
@@ -7804,7 +7843,7 @@
                 }
               }
             } else if (6 === root2.tag) {
-              if (null === current) {
+              if (null === current2) {
                 wasHidden = root2;
                 try {
                   wasHidden.stateNode.nodeValue = hoistableRoot ? "" : wasHidden.memoizedProps;
@@ -7813,7 +7852,7 @@
                 }
               }
             } else if (18 === root2.tag) {
-              if (null === current) {
+              if (null === current2) {
                 wasHidden = root2;
                 try {
                   var instance = wasHidden.stateNode;
@@ -7830,14 +7869,14 @@
             if (root2 === finishedWork) break a;
             for (; null === root2.sibling; ) {
               if (null === root2.return || root2.return === finishedWork) break a;
-              current === root2 && (current = null);
+              current2 === root2 && (current2 = null);
               root2 = root2.return;
             }
-            current === root2 && (current = null);
+            current2 === root2 && (current2 = null);
             root2.sibling.return = root2.return;
             root2 = root2.sibling;
           }
-        flags & 4 && (flags = finishedWork.updateQueue, null !== flags && (current = flags.retryQueue, null !== current && (flags.retryQueue = null, attachSuspenseRetryListeners(finishedWork, current))));
+        flags & 4 && (flags = finishedWork.updateQueue, null !== flags && (current2 = flags.retryQueue, null !== current2 && (flags.retryQueue = null, attachSuspenseRetryListeners(finishedWork, current2))));
         break;
       case 19:
         recursivelyTraverseMutationEffects(root2, finishedWork);
@@ -7951,7 +7990,7 @@
   function recursivelyTraverseReappearLayoutEffects(finishedRoot$jscomp$0, parentFiber, includeWorkInProgressEffects) {
     includeWorkInProgressEffects = includeWorkInProgressEffects && 0 !== (parentFiber.subtreeFlags & 8772);
     for (parentFiber = parentFiber.child; null !== parentFiber; ) {
-      var current = parentFiber.alternate, finishedRoot = finishedRoot$jscomp$0, finishedWork = parentFiber, flags = finishedWork.flags;
+      var current2 = parentFiber.alternate, finishedRoot = finishedRoot$jscomp$0, finishedWork = parentFiber, flags = finishedWork.flags;
       switch (finishedWork.tag) {
         case 0:
         case 11:
@@ -7969,25 +8008,25 @@
             finishedWork,
             includeWorkInProgressEffects
           );
-          current = finishedWork;
-          finishedRoot = current.stateNode;
+          current2 = finishedWork;
+          finishedRoot = current2.stateNode;
           if ("function" === typeof finishedRoot.componentDidMount)
             try {
               finishedRoot.componentDidMount();
             } catch (error) {
-              captureCommitPhaseError(current, current.return, error);
+              captureCommitPhaseError(current2, current2.return, error);
             }
-          current = finishedWork;
-          finishedRoot = current.updateQueue;
+          current2 = finishedWork;
+          finishedRoot = current2.updateQueue;
           if (null !== finishedRoot) {
-            var instance = current.stateNode;
+            var instance = current2.stateNode;
             try {
               var hiddenCallbacks = finishedRoot.shared.hiddenCallbacks;
               if (null !== hiddenCallbacks)
                 for (finishedRoot.shared.hiddenCallbacks = null, finishedRoot = 0; finishedRoot < hiddenCallbacks.length; finishedRoot++)
                   callCallback(hiddenCallbacks[finishedRoot], instance);
             } catch (error) {
-              captureCommitPhaseError(current, current.return, error);
+              captureCommitPhaseError(current2, current2.return, error);
             }
           }
           includeWorkInProgressEffects && flags & 64 && commitClassCallbacks(finishedWork);
@@ -8002,7 +8041,7 @@
             finishedWork,
             includeWorkInProgressEffects
           );
-          includeWorkInProgressEffects && null === current && flags & 4 && commitHostMount(finishedWork);
+          includeWorkInProgressEffects && null === current2 && flags & 4 && commitHostMount(finishedWork);
           safelyAttachRef(finishedWork, finishedWork.return);
           break;
         case 12:
@@ -8048,18 +8087,18 @@
       parentFiber = parentFiber.sibling;
     }
   }
-  function commitOffscreenPassiveMountEffects(current, finishedWork) {
+  function commitOffscreenPassiveMountEffects(current2, finishedWork) {
     var previousCache = null;
-    null !== current && null !== current.memoizedState && null !== current.memoizedState.cachePool && (previousCache = current.memoizedState.cachePool.pool);
-    current = null;
-    null !== finishedWork.memoizedState && null !== finishedWork.memoizedState.cachePool && (current = finishedWork.memoizedState.cachePool.pool);
-    current !== previousCache && (null != current && current.refCount++, null != previousCache && releaseCache(previousCache));
+    null !== current2 && null !== current2.memoizedState && null !== current2.memoizedState.cachePool && (previousCache = current2.memoizedState.cachePool.pool);
+    current2 = null;
+    null !== finishedWork.memoizedState && null !== finishedWork.memoizedState.cachePool && (current2 = finishedWork.memoizedState.cachePool.pool);
+    current2 !== previousCache && (null != current2 && current2.refCount++, null != previousCache && releaseCache(previousCache));
   }
-  function commitCachePassiveMountEffect(current, finishedWork) {
-    current = null;
-    null !== finishedWork.alternate && (current = finishedWork.alternate.memoizedState.cache);
+  function commitCachePassiveMountEffect(current2, finishedWork) {
+    current2 = null;
+    null !== finishedWork.alternate && (current2 = finishedWork.alternate.memoizedState.cache);
     finishedWork = finishedWork.memoizedState.cache;
-    finishedWork !== current && (finishedWork.refCount++, null != current && releaseCache(current));
+    finishedWork !== current2 && (finishedWork.refCount++, null != current2 && releaseCache(current2));
   }
   function recursivelyTraversePassiveMountEffects(root2, parentFiber, committedLanes, committedTransitions) {
     if (parentFiber.subtreeFlags & 10256)
@@ -8430,21 +8469,21 @@
         case 23:
         case 22:
           if (null !== fiber.memoizedState && null !== fiber.memoizedState.cachePool) {
-            var cache = fiber.memoizedState.cachePool.pool;
-            null != cache && cache.refCount++;
+            var cache2 = fiber.memoizedState.cachePool.pool;
+            null != cache2 && cache2.refCount++;
           }
           break;
         case 24:
           releaseCache(fiber.memoizedState.cache);
       }
-      cache = fiber.child;
-      if (null !== cache) cache.return = fiber, nextEffect = cache;
+      cache2 = fiber.child;
+      if (null !== cache2) cache2.return = fiber, nextEffect = cache2;
       else
         a: for (fiber = deletedSubtreeRoot; null !== nextEffect; ) {
-          cache = nextEffect;
-          var sibling = cache.sibling, returnFiber = cache.return;
-          detachFiberAfterEffects(cache);
-          if (cache === fiber) {
+          cache2 = nextEffect;
+          var sibling = cache2.sibling, returnFiber = cache2.return;
+          detachFiberAfterEffects(cache2);
+          if (cache2 === fiber) {
             nextEffect = null;
             break a;
           }
@@ -8459,8 +8498,8 @@
   }
   var DefaultAsyncDispatcher = {
     getCacheForType: function(resourceType) {
-      var cache = readContext(CacheContext), cacheForType = cache.data.get(resourceType);
-      void 0 === cacheForType && (cacheForType = resourceType(), cache.data.set(resourceType, cacheForType));
+      var cache2 = readContext(CacheContext), cacheForType = cache2.data.get(resourceType);
+      void 0 === cacheForType && (cacheForType = resourceType(), cache2.data.set(resourceType, cacheForType));
       return cacheForType;
     },
     cacheSignal: function() {
@@ -8975,12 +9014,12 @@
   }
   function replaySuspendedUnitOfWork(unitOfWork) {
     var next = unitOfWork;
-    var current = next.alternate;
+    var current2 = next.alternate;
     switch (next.tag) {
       case 15:
       case 0:
         next = replayFunctionComponent(
-          current,
+          current2,
           next,
           next.pendingProps,
           next.type,
@@ -8990,7 +9029,7 @@
         break;
       case 11:
         next = replayFunctionComponent(
-          current,
+          current2,
           next,
           next.pendingProps,
           next.type.render,
@@ -9001,7 +9040,7 @@
       case 5:
         resetHooksOnUnwind(next);
       default:
-        unwindInterruptedWork(current, next), next = workInProgress = resetWorkInProgress(next, entangledRenderLanes), next = beginWork(current, next, entangledRenderLanes);
+        unwindInterruptedWork(current2, next), next = workInProgress = resetWorkInProgress(next, entangledRenderLanes), next = beginWork(current2, next, entangledRenderLanes);
     }
     unitOfWork.memoizedProps = unitOfWork.pendingProps;
     null === next ? completeUnitOfWork(unitOfWork) : workInProgress = next;
@@ -10089,15 +10128,15 @@
     };
   }
   function accumulateTwoPhaseListeners(targetFiber, reactName) {
-    for (var captureName = reactName + "Capture", listeners = []; null !== targetFiber; ) {
+    for (var captureName = reactName + "Capture", listeners2 = []; null !== targetFiber; ) {
       var _instance2 = targetFiber, stateNode = _instance2.stateNode;
       _instance2 = _instance2.tag;
-      5 !== _instance2 && 26 !== _instance2 && 27 !== _instance2 || null === stateNode || (_instance2 = getListener(targetFiber, captureName), null != _instance2 && listeners.unshift(
+      5 !== _instance2 && 26 !== _instance2 && 27 !== _instance2 || null === stateNode || (_instance2 = getListener(targetFiber, captureName), null != _instance2 && listeners2.unshift(
         createDispatchListener(targetFiber, _instance2, stateNode)
-      ), _instance2 = getListener(targetFiber, reactName), null != _instance2 && listeners.push(
+      ), _instance2 = getListener(targetFiber, reactName), null != _instance2 && listeners2.push(
         createDispatchListener(targetFiber, _instance2, stateNode)
       ));
-      if (3 === targetFiber.tag) return listeners;
+      if (3 === targetFiber.tag) return listeners2;
       targetFiber = targetFiber.return;
     }
     return [];
@@ -10110,18 +10149,18 @@
     return inst ? inst : null;
   }
   function accumulateEnterLeaveListenersForEvent(dispatchQueue, event, target, common, inCapturePhase) {
-    for (var registrationName = event._reactName, listeners = []; null !== target && target !== common; ) {
+    for (var registrationName = event._reactName, listeners2 = []; null !== target && target !== common; ) {
       var _instance3 = target, alternate = _instance3.alternate, stateNode = _instance3.stateNode;
       _instance3 = _instance3.tag;
       if (null !== alternate && alternate === common) break;
-      5 !== _instance3 && 26 !== _instance3 && 27 !== _instance3 || null === stateNode || (alternate = stateNode, inCapturePhase ? (stateNode = getListener(target, registrationName), null != stateNode && listeners.unshift(
+      5 !== _instance3 && 26 !== _instance3 && 27 !== _instance3 || null === stateNode || (alternate = stateNode, inCapturePhase ? (stateNode = getListener(target, registrationName), null != stateNode && listeners2.unshift(
         createDispatchListener(target, stateNode, alternate)
-      )) : inCapturePhase || (stateNode = getListener(target, registrationName), null != stateNode && listeners.push(
+      )) : inCapturePhase || (stateNode = getListener(target, registrationName), null != stateNode && listeners2.push(
         createDispatchListener(target, stateNode, alternate)
       )));
       target = target.return;
     }
-    0 !== listeners.length && dispatchQueue.push({ event, listeners });
+    0 !== listeners2.length && dispatchQueue.push({ event, listeners: listeners2 });
   }
   var NORMALIZE_NEWLINES_REGEX = /\r\n?/g, NORMALIZE_NULL_AND_REPLACEMENT_REGEX = /\u0000|\uFFFD/g;
   function normalizeMarkupForTextOrAttribute(markup) {
@@ -11548,24 +11587,24 @@
   var tagCaches = null;
   function getHydratableHoistableCache(type, keyAttribute, ownerDocument) {
     if (null === tagCaches) {
-      var cache = /* @__PURE__ */ new Map();
+      var cache2 = /* @__PURE__ */ new Map();
       var caches = tagCaches = /* @__PURE__ */ new Map();
-      caches.set(ownerDocument, cache);
+      caches.set(ownerDocument, cache2);
     } else
-      caches = tagCaches, cache = caches.get(ownerDocument), cache || (cache = /* @__PURE__ */ new Map(), caches.set(ownerDocument, cache));
-    if (cache.has(type)) return cache;
-    cache.set(type, null);
+      caches = tagCaches, cache2 = caches.get(ownerDocument), cache2 || (cache2 = /* @__PURE__ */ new Map(), caches.set(ownerDocument, cache2));
+    if (cache2.has(type)) return cache2;
+    cache2.set(type, null);
     ownerDocument = ownerDocument.getElementsByTagName(type);
     for (caches = 0; caches < ownerDocument.length; caches++) {
       var node = ownerDocument[caches];
       if (!(node[internalHoistableMarker] || node[internalInstanceKey] || "link" === type && "stylesheet" === node.getAttribute("rel")) && "http://www.w3.org/2000/svg" !== node.namespaceURI) {
         var nodeKey = node.getAttribute(keyAttribute) || "";
         nodeKey = type + nodeKey;
-        var existing = cache.get(nodeKey);
-        existing ? existing.push(node) : cache.set(nodeKey, [node]);
+        var existing = cache2.get(nodeKey);
+        existing ? existing.push(node) : cache2.set(nodeKey, [node]);
       }
     }
-    return cache;
+    return cache2;
   }
   function mountHoistable(hoistableRoot, type, instance) {
     hoistableRoot = hoistableRoot.ownerDocument || hoistableRoot;
@@ -12295,8 +12334,8 @@
   ReactDOMHydrationRoot.prototype.render = ReactDOMRoot.prototype.render = function(children) {
     var root2 = this._internalRoot;
     if (null === root2) throw Error(formatProdErrorMessage(409));
-    var current = root2.current, lane = requestUpdateLane();
-    updateContainerImpl(current, lane, children, root2, null, null);
+    var current2 = root2.current, lane = requestUpdateLane();
+    updateContainerImpl(current2, lane, children, root2, null, null);
   };
   ReactDOMHydrationRoot.prototype.unmount = ReactDOMRoot.prototype.unmount = function() {
     var root2 = this._internalRoot;
@@ -12430,43 +12469,6 @@
     client.exports = reactDomClient_production;
   }
   var clientExports = client.exports;
-  var jsxRuntime = { exports: {} };
-  var reactJsxRuntime_production = {};
-  /**
-   * @license React
-   * react-jsx-runtime.production.js
-   *
-   * Copyright (c) Meta Platforms, Inc. and affiliates.
-   *
-   * This source code is licensed under the MIT license found in the
-   * LICENSE file in the root directory of this source tree.
-   */
-  var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element"), REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
-  function jsxProd(type, config, maybeKey) {
-    var key = null;
-    void 0 !== maybeKey && (key = "" + maybeKey);
-    void 0 !== config.key && (key = "" + config.key);
-    if ("key" in config) {
-      maybeKey = {};
-      for (var propName in config)
-        "key" !== propName && (maybeKey[propName] = config[propName]);
-    } else maybeKey = config;
-    config = maybeKey.ref;
-    return {
-      $$typeof: REACT_ELEMENT_TYPE,
-      type,
-      key,
-      ref: void 0 !== config ? config : null,
-      props: maybeKey
-    };
-  }
-  reactJsxRuntime_production.Fragment = REACT_FRAGMENT_TYPE;
-  reactJsxRuntime_production.jsx = jsxProd;
-  reactJsxRuntime_production.jsxs = jsxProd;
-  {
-    jsxRuntime.exports = reactJsxRuntime_production;
-  }
-  var jsxRuntimeExports = jsxRuntime.exports;
   /**
    * @license lucide-react v1.34.0 - ISC
    *
@@ -12594,7 +12596,7 @@
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$o = [
+  const __iconNode$z = [
     [
       "path",
       {
@@ -12605,30 +12607,66 @@
     ["line", { x1: "12", x2: "12", y1: "8", y2: "16", key: "10p56q" }],
     ["line", { x1: "8", x2: "16", y1: "12", y2: "12", key: "1jonct" }]
   ];
-  const BadgePlus = createLucideIcon("badge-plus", __iconNode$o);
+  const BadgePlus = createLucideIcon("badge-plus", __iconNode$z);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$n = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
-  const ChevronDown = createLucideIcon("chevron-down", __iconNode$n);
+  const __iconNode$y = [
+    ["path", { d: "M12 7v6", key: "lw1j43" }],
+    [
+      "path",
+      {
+        d: "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20",
+        key: "k3hazp"
+      }
+    ],
+    ["path", { d: "M9 10h6", key: "9gxzsh" }]
+  ];
+  const BookPlus = createLucideIcon("book-plus", __iconNode$y);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$m = [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]];
-  const ChevronLeft = createLucideIcon("chevron-left", __iconNode$m);
+  const __iconNode$x = [
+    ["path", { d: "M10.5 5H19a2 2 0 0 1 2 2v8.5", key: "jqtk4d" }],
+    ["path", { d: "M17 11h-.5", key: "1961ue" }],
+    ["path", { d: "M19 19H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2", key: "1keqsi" }],
+    ["path", { d: "m2 2 20 20", key: "1ooewy" }],
+    ["path", { d: "M7 11h4", key: "1o1z6v" }],
+    ["path", { d: "M7 15h2.5", key: "1ina1g" }]
+  ];
+  const CaptionsOff = createLucideIcon("captions-off", __iconNode$x);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$l = [
+  const __iconNode$w = [
+    ["rect", { width: "18", height: "14", x: "3", y: "5", rx: "2", ry: "2", key: "12ruh7" }],
+    ["path", { d: "M7 15h4M15 15h2M7 11h2M13 11h4", key: "1ueiar" }]
+  ];
+  const Captions = createLucideIcon("captions", __iconNode$w);
+  /**
+   * @license lucide-react v1.34.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   */
+  const __iconNode$v = [["path", { d: "m18 15-6-6-6 6", key: "153udz" }]];
+  const ChevronUp = createLucideIcon("chevron-up", __iconNode$v);
+  /**
+   * @license lucide-react v1.34.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   */
+  const __iconNode$u = [
     [
       "path",
       {
@@ -12638,26 +12676,45 @@
     ],
     ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }]
   ];
-  const CirclePlay = createLucideIcon("circle-play", __iconNode$l);
+  const CirclePlay = createLucideIcon("circle-play", __iconNode$u);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$k = [
+  const __iconNode$t = [
     ["path", { d: "M12 15V3", key: "m9g1x1" }],
     ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
     ["path", { d: "m7 10 5 5 5-5", key: "brsn70" }]
   ];
-  const Download = createLucideIcon("download", __iconNode$k);
+  const Download = createLucideIcon("download", __iconNode$t);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$j = [
+  const __iconNode$s = [
+    [
+      "path",
+      {
+        d: "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",
+        key: "1oefj6"
+      }
+    ],
+    ["path", { d: "M14 2v5a1 1 0 0 0 1 1h5", key: "wfsgrz" }],
+    ["path", { d: "M12 12v6", key: "3ahymv" }],
+    ["path", { d: "m15 15-3-3-3 3", key: "15xj92" }]
+  ];
+  const FileUp = createLucideIcon("file-up", __iconNode$s);
+  /**
+   * @license lucide-react v1.34.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   */
+  const __iconNode$r = [
     ["circle", { cx: "9", cy: "12", r: "1", key: "1vctgf" }],
     ["circle", { cx: "9", cy: "5", r: "1", key: "hp0tcf" }],
     ["circle", { cx: "9", cy: "19", r: "1", key: "fkjjf6" }],
@@ -12665,14 +12722,14 @@
     ["circle", { cx: "15", cy: "5", r: "1", key: "19l28e" }],
     ["circle", { cx: "15", cy: "19", r: "1", key: "f4zoj3" }]
   ];
-  const GripVertical = createLucideIcon("grip-vertical", __iconNode$j);
+  const GripVertical = createLucideIcon("grip-vertical", __iconNode$r);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$i = [
+  const __iconNode$q = [
     ["path", { d: "m5 8 6 6", key: "1wu5hv" }],
     ["path", { d: "m4 14 6-6 2-3", key: "1k1g8d" }],
     ["path", { d: "M2 5h12", key: "or177f" }],
@@ -12680,28 +12737,51 @@
     ["path", { d: "m22 22-5-10-5 10", key: "don7ne" }],
     ["path", { d: "M14 18h6", key: "1m8k6r" }]
   ];
-  const Languages = createLucideIcon("languages", __iconNode$i);
+  const Languages = createLucideIcon("languages", __iconNode$q);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$h = [
+  const __iconNode$p = [
     ["path", { d: "M13 5h8", key: "a7qcls" }],
     ["path", { d: "M13 12h8", key: "h98zly" }],
     ["path", { d: "M13 19h8", key: "c3s6r1" }],
     ["path", { d: "m3 17 2 2 4-4", key: "1jhpwq" }],
     ["path", { d: "m3 7 2 2 4-4", key: "1obspn" }]
   ];
-  const ListChecks = createLucideIcon("list-checks", __iconNode$h);
+  const ListChecks = createLucideIcon("list-checks", __iconNode$p);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$g = [
+  const __iconNode$o = [["path", { d: "M21 12a9 9 0 1 1-6.219-8.56", key: "13zald" }]];
+  const LoaderCircle = createLucideIcon("loader-circle", __iconNode$o);
+  /**
+   * @license lucide-react v1.34.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   */
+  const __iconNode$n = [
+    ["line", { x1: "2", x2: "5", y1: "12", y2: "12", key: "bvdh0s" }],
+    ["line", { x1: "19", x2: "22", y1: "12", y2: "12", key: "1tbv5k" }],
+    ["line", { x1: "12", x2: "12", y1: "2", y2: "5", key: "11lu5j" }],
+    ["line", { x1: "12", x2: "12", y1: "19", y2: "22", key: "x3vr5v" }],
+    ["circle", { cx: "12", cy: "12", r: "7", key: "fim9np" }],
+    ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
+  ];
+  const LocateFixed = createLucideIcon("locate-fixed", __iconNode$n);
+  /**
+   * @license lucide-react v1.34.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   */
+  const __iconNode$m = [
     [
       "path",
       {
@@ -12711,40 +12791,40 @@
     ],
     ["circle", { cx: "12", cy: "10", r: "3", key: "ilqhr7" }]
   ];
-  const MapPin = createLucideIcon("map-pin", __iconNode$g);
+  const MapPin = createLucideIcon("map-pin", __iconNode$m);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$f = [
-    ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
-    ["path", { d: "m21 3-7 7", key: "1l2asr" }],
-    ["path", { d: "m3 21 7-7", key: "tjx5ai" }],
-    ["path", { d: "M9 21H3v-6", key: "wtvkvv" }]
+  const __iconNode$l = [
+    ["path", { d: "M8 3H5a2 2 0 0 0-2 2v3", key: "1dcmit" }],
+    ["path", { d: "M21 8V5a2 2 0 0 0-2-2h-3", key: "1e4gt3" }],
+    ["path", { d: "M3 16v3a2 2 0 0 0 2 2h3", key: "wsl5sc" }],
+    ["path", { d: "M16 21h3a2 2 0 0 0 2-2v-3", key: "18trek" }]
   ];
-  const Maximize2 = createLucideIcon("maximize-2", __iconNode$f);
+  const Maximize = createLucideIcon("maximize", __iconNode$l);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$e = [
-    ["path", { d: "m14 10 7-7", key: "oa77jy" }],
-    ["path", { d: "M20 10h-6V4", key: "mjg0md" }],
-    ["path", { d: "m3 21 7-7", key: "tjx5ai" }],
-    ["path", { d: "M4 14h6v6", key: "rmj7iw" }]
+  const __iconNode$k = [
+    ["path", { d: "M8 3v3a2 2 0 0 1-2 2H3", key: "hohbtr" }],
+    ["path", { d: "M21 8h-3a2 2 0 0 1-2-2V3", key: "5jw1f3" }],
+    ["path", { d: "M3 16h3a2 2 0 0 1 2 2v3", key: "198tvr" }],
+    ["path", { d: "M16 21v-3a2 2 0 0 1 2-2h3", key: "ph8mxp" }]
   ];
-  const Minimize2 = createLucideIcon("minimize-2", __iconNode$e);
+  const Minimize = createLucideIcon("minimize", __iconNode$k);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$d = [
+  const __iconNode$j = [
     [
       "path",
       {
@@ -12757,49 +12837,71 @@
     ["circle", { cx: "6.5", cy: "12.5", r: ".5", fill: "currentColor", key: "qy21gx" }],
     ["circle", { cx: "8.5", cy: "7.5", r: ".5", fill: "currentColor", key: "fotxhn" }]
   ];
-  const Palette = createLucideIcon("palette", __iconNode$d);
+  const Palette = createLucideIcon("palette", __iconNode$j);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$c = [
+  const __iconNode$i = [
+    ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }],
+    ["path", { d: "M3 15h18", key: "5xshup" }]
+  ];
+  const PanelBottom = createLucideIcon("panel-bottom", __iconNode$i);
+  /**
+   * @license lucide-react v1.34.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   */
+  const __iconNode$h = [
+    ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }],
+    ["path", { d: "M15 3v18", key: "14nvp0" }]
+  ];
+  const PanelRight = createLucideIcon("panel-right", __iconNode$h);
+  /**
+   * @license lucide-react v1.34.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   */
+  const __iconNode$g = [
     ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }],
     ["path", { d: "M3 9h18", key: "1pudct" }],
     ["path", { d: "m9 16 3-3 3 3", key: "1idcnm" }]
   ];
-  const PanelTopClose = createLucideIcon("panel-top-close", __iconNode$c);
+  const PanelTopClose = createLucideIcon("panel-top-close", __iconNode$g);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$b = [
+  const __iconNode$f = [
     ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }],
     ["path", { d: "M3 9h18", key: "1pudct" }],
     ["path", { d: "m15 14-3 3-3-3", key: "g215vf" }]
   ];
-  const PanelTopOpen = createLucideIcon("panel-top-open", __iconNode$b);
+  const PanelTopOpen = createLucideIcon("panel-top-open", __iconNode$f);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$a = [
+  const __iconNode$e = [
     ["rect", { x: "14", y: "3", width: "5", height: "18", rx: "1", key: "kaeet6" }],
     ["rect", { x: "5", y: "3", width: "5", height: "18", rx: "1", key: "1wsw3u" }]
   ];
-  const Pause = createLucideIcon("pause", __iconNode$a);
+  const Pause = createLucideIcon("pause", __iconNode$e);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$9 = [
+  const __iconNode$d = [
     [
       "path",
       {
@@ -12808,14 +12910,14 @@
       }
     ]
   ];
-  const Play = createLucideIcon("play", __iconNode$9);
+  const Play = createLucideIcon("play", __iconNode$d);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$8 = [
+  const __iconNode$c = [
     [
       "path",
       { d: "M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z", key: "goz73y" }
@@ -12825,36 +12927,52 @@
     ["path", { d: "M10.5 16.5 13 14", key: "10btkg" }],
     ["path", { d: "m18 3-4 4h6l-4 4", key: "16psg9" }]
   ];
-  const PlugZap = createLucideIcon("plug-zap", __iconNode$8);
+  const PlugZap = createLucideIcon("plug-zap", __iconNode$c);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$7 = [
-    ["path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", key: "1357e3" }],
-    ["path", { d: "M3 3v5h5", key: "1xhq8a" }]
+  const __iconNode$b = [
+    ["path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", key: "v9h5vc" }],
+    ["path", { d: "M21 3v5h-5", key: "1q7to0" }],
+    ["path", { d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", key: "3uifl3" }],
+    ["path", { d: "M8 16H3v5", key: "1cv678" }]
   ];
-  const RotateCcw = createLucideIcon("rotate-ccw", __iconNode$7);
+  const RefreshCw = createLucideIcon("refresh-cw", __iconNode$b);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$6 = [
-    ["path", { d: "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8", key: "1p45f6" }],
-    ["path", { d: "M21 3v5h-5", key: "1q7to0" }]
+  const __iconNode$a = [
+    ["path", { d: "m17 2 4 4-4 4", key: "nntrym" }],
+    ["path", { d: "M3 11v-1a4 4 0 0 1 4-4h14", key: "84bu3i" }],
+    ["path", { d: "m7 22-4-4 4-4", key: "1wqhfi" }],
+    ["path", { d: "M21 13v1a4 4 0 0 1-4 4H3", key: "1rx37r" }],
+    ["path", { d: "M11 10h1v4", key: "70cz1p" }]
   ];
-  const RotateCw = createLucideIcon("rotate-cw", __iconNode$6);
+  const Repeat1 = createLucideIcon("repeat-1", __iconNode$a);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$5 = [
+  const __iconNode$9 = [
+    ["path", { d: "m21 21-4.34-4.34", key: "14j7rj" }],
+    ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }]
+  ];
+  const Search = createLucideIcon("search", __iconNode$9);
+  /**
+   * @license lucide-react v1.34.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   */
+  const __iconNode$8 = [
     [
       "path",
       {
@@ -12864,14 +12982,48 @@
     ],
     ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
   ];
-  const Settings$2 = createLucideIcon("settings", __iconNode$5);
+  const Settings$2 = createLucideIcon("settings", __iconNode$8);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$4 = [
+  const __iconNode$7 = [
+    [
+      "path",
+      {
+        d: "M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z",
+        key: "15892j"
+      }
+    ],
+    ["path", { d: "M3 20V4", key: "1ptbpl" }]
+  ];
+  const SkipBack = createLucideIcon("skip-back", __iconNode$7);
+  /**
+   * @license lucide-react v1.34.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   */
+  const __iconNode$6 = [
+    ["path", { d: "M21 4v16", key: "7j8fe9" }],
+    [
+      "path",
+      {
+        d: "M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z",
+        key: "zs4d6"
+      }
+    ]
+  ];
+  const SkipForward = createLucideIcon("skip-forward", __iconNode$6);
+  /**
+   * @license lucide-react v1.34.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   */
+  const __iconNode$5 = [
     ["path", { d: "M10 5H3", key: "1qgfaw" }],
     ["path", { d: "M12 19H3", key: "yhmn1j" }],
     ["path", { d: "M14 3v4", key: "1sua03" }],
@@ -12882,14 +13034,14 @@
     ["path", { d: "M8 10v4", key: "tgpxqk" }],
     ["path", { d: "M8 12H3", key: "a7s4jb" }]
   ];
-  const SlidersHorizontal = createLucideIcon("sliders-horizontal", __iconNode$4);
+  const SlidersHorizontal = createLucideIcon("sliders-horizontal", __iconNode$5);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
    */
-  const __iconNode$3 = [
+  const __iconNode$4 = [
     [
       "path",
       {
@@ -12901,7 +13053,17 @@
     ["path", { d: "M22 4h-4", key: "gwowj6" }],
     ["circle", { cx: "4", cy: "20", r: "2", key: "6kqj1y" }]
   ];
-  const Sparkles = createLucideIcon("sparkles", __iconNode$3);
+  const Sparkles = createLucideIcon("sparkles", __iconNode$4);
+  /**
+   * @license lucide-react v1.34.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   */
+  const __iconNode$3 = [
+    ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }]
+  ];
+  const Square = createLucideIcon("square", __iconNode$3);
   /**
    * @license lucide-react v1.34.0 - ISC
    *
@@ -12937,72 +13099,1107 @@
     ["path", { d: "m6 6 12 12", key: "d8bk6v" }]
   ];
   const X = createLucideIcon("x", __iconNode);
-  function useVideoSync(subs, adapter) {
-    const [activeIndex, setActiveIndex] = reactExports.useState(-1);
-    const activeIndexRef = reactExports.useRef(-1);
-    reactExports.useEffect(() => {
-      if (subs.length === 0) return;
-      let syncReq;
-      let lastTime = -1;
-      const syncSubs = () => {
-        const rawTime = adapter.getCurrentTime();
-        if (rawTime === lastTime) {
-          syncReq = requestAnimationFrame(syncSubs);
-          return;
-        }
-        lastTime = rawTime;
-        const currentTime = rawTime + 0.05;
-        const currentIdx = activeIndexRef.current;
-        const tolerance = 0.2;
-        if (currentIdx >= 0 && currentIdx < subs.length) {
-          if (currentIdx + 1 < subs.length) {
-            const nextSub = subs[currentIdx + 1];
-            if (currentTime >= nextSub.start && currentTime <= nextSub.end + tolerance) {
-              activeIndexRef.current = currentIdx + 1;
-              setActiveIndex(currentIdx + 1);
-              syncReq = requestAnimationFrame(syncSubs);
-              return;
-            }
-          }
-          const sub2 = subs[currentIdx];
-          if (currentTime >= sub2.start && currentTime <= sub2.end + tolerance) {
-            syncReq = requestAnimationFrame(syncSubs);
-            return;
-          }
-        }
-        let left = 0;
-        let right = subs.length - 1;
-        let foundIdx = -1;
-        while (left <= right) {
-          const mid = Math.floor((left + right) / 2);
-          if (subs[mid].start <= currentTime) {
-            foundIdx = mid;
-            left = mid + 1;
-          } else {
-            right = mid - 1;
-          }
-        }
-        if (foundIdx !== -1) {
-          const sub2 = subs[foundIdx];
-          if (currentTime > sub2.end + tolerance) {
-            foundIdx = -1;
-          }
-        }
-        if (foundIdx !== currentIdx) {
-          activeIndexRef.current = foundIdx;
-          setActiveIndex(foundIdx);
-        }
-        syncReq = requestAnimationFrame(syncSubs);
-      };
-      syncReq = requestAnimationFrame(syncSubs);
-      return () => cancelAnimationFrame(syncReq);
-    }, [subs, adapter]);
-    return activeIndex;
-  }
   var _GM_deleteValue = /* @__PURE__ */ (() => typeof GM_deleteValue != "undefined" ? GM_deleteValue : void 0)();
   var _GM_getValue = /* @__PURE__ */ (() => typeof GM_getValue != "undefined" ? GM_getValue : void 0)();
   var _GM_setValue = /* @__PURE__ */ (() => typeof GM_setValue != "undefined" ? GM_setValue : void 0)();
   var _GM_xmlhttpRequest = /* @__PURE__ */ (() => typeof GM_xmlhttpRequest != "undefined" ? GM_xmlhttpRequest : void 0)();
+  const DEFAULTS = {
+    theme_color: "#000000",
+    done_color: "#e8f5e9",
+    error_color: "#ffebee",
+    api_timeout: "60",
+    api_url: "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+    api_model: "qwen3.5-flash",
+    api_ctxSize: "2",
+    api_prompt: "请结合上下文，准确翻译并解释【目标字幕】这句话的含义。尽量简明扼要，帮助理解整个句子的语境。",
+    web_translation_enabled: "true",
+    web_translation_url_mode: "supported",
+    web_translation_current_host: "",
+    web_translation_url_patterns: "",
+    web_target_language: "简体中文",
+    web_translation_prompt: "你是专业学术翻译。请将输入内容准确翻译成简体中文。保留变量名、引用标记和段落语气；所有数学公式必须使用 LaTeX，行内公式用 $...$ 包裹，行间公式或独立成行的公式用 $$...$$ 包裹；如果输入包含表格或表格状数据，必须输出 GitHub Flavored Markdown 表格；只输出译文，不要解释，不要添加标题。",
+    api_key: "",
+    sidebar_width: "380",
+    sidebar_height: "310",
+    layout_position: "right",
+    panel_collapsed: "false",
+    mobile_fullscreen_mode: "video",
+    lan_sync_url: "",
+    lan_action: "daily",
+    universal_bubble_side: "",
+    universal_bubble_top_ratio: "",
+    universal_bubble_left: "",
+    universal_bubble_top: "",
+    auto_update_check: "true",
+    update_last_checked_at: "",
+    update_ignored_version: ""
+  };
+  const layoutKeys = ["sidebar_width", "sidebar_height", "layout_position", "panel_collapsed"];
+  function read(key) {
+    const name = "linkual_" + key;
+    try {
+      if (typeof _GM_getValue !== "undefined") {
+        const val = _GM_getValue(name);
+        if (val != null) return String(val);
+        if (key === "api_key" || key === "api_url" || key === "lan_sync_url") return null;
+      }
+      return localStorage.getItem(name);
+    } catch {
+      return null;
+    }
+  }
+  function write(key, value) {
+    const name = "linkual_" + key;
+    try {
+      if (typeof _GM_setValue !== "undefined") {
+        _GM_setValue(name, value);
+        localStorage.removeItem(name);
+      } else {
+        localStorage.setItem(name, value);
+      }
+    } catch {
+    }
+  }
+  const ConfigService = {
+    get(key) {
+      return read(key) ?? DEFAULTS[key];
+    },
+    set(key, value) {
+      write(key, value);
+    },
+    layout(key, platform) {
+      return read(key + "_" + platform) || this.get(key);
+    },
+    setLayout(key, platform, value) {
+      write(key + "_" + platform, value);
+    },
+    reset() {
+      const keys = Object.keys(DEFAULTS);
+      for (const platform of ["YouTube", "YouTube Shorts (Manual CC)", "Universal"]) {
+        keys.push(...layoutKeys.map((key) => key + "_" + platform));
+      }
+      for (const key of keys) {
+        try {
+          localStorage.removeItem("linkual_" + key);
+        } catch {
+        }
+        try {
+          _GM_deleteValue == null ? void 0 : _GM_deleteValue("linkual_" + key);
+        } catch {
+        }
+      }
+    }
+  };
+  const MAX_PARAGRAPHS = 600;
+  const MIN_PARAGRAPH_LENGTH = 18;
+  const HOST_CLASS = "linkual-article-translation-host";
+  const EXCLUDED_SELECTOR = [
+    "nav",
+    "header",
+    "footer",
+    "aside",
+    "figure",
+    "table",
+    "pre",
+    "code",
+    "script",
+    "style",
+    "noscript",
+    ".ltx_bibliography",
+    ".ltx_biblist",
+    ".ltx_figure",
+    ".ltx_table",
+    ".ltx_caption",
+    ".ltx_equation",
+    ".ltx_title",
+    ".ltx_authors",
+    ".ltx_author_notes",
+    ".ltx_contact",
+    ".ltx_note",
+    ".ltx_page_header",
+    ".ltx_page_navbar"
+  ].join(",");
+  const BLOCKING_DESCENDANT_SELECTOR = [
+    "img",
+    "video",
+    "iframe",
+    "canvas",
+    "textarea",
+    "input",
+    "select",
+    "button",
+    "pre",
+    ".CodeMirror",
+    ".monaco-editor"
+  ].join(",");
+  const normalizeText$1 = (value) => value.replace(/\s+/g, " ").trim();
+  const normalizeMarkdownText = (value) => value.replace(/\r\n?/g, "\n").split("\n").map((line) => normalizeText$1(line)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  const TRANSLATABLE_TABLE_SELECTOR = "table, .ltx_table";
+  const OPENREVIEW_VALUE_SELECTOR = ".note-content-value, .markdown-rendered";
+  const TABLE_EXCLUDED_ANCESTOR_SELECTOR = [
+    "[data-linkual-article-host]",
+    "nav",
+    "header",
+    "footer",
+    "aside",
+    "pre",
+    "code",
+    "script",
+    "style",
+    "noscript",
+    ".ltx_bibliography",
+    ".ltx_biblist",
+    ".ltx_figure",
+    ".ltx_caption",
+    ".ltx_equation",
+    ".ltx_title",
+    ".ltx_authors",
+    ".ltx_author_notes",
+    ".ltx_contact",
+    ".ltx_note",
+    ".ltx_page_header",
+    ".ltx_page_navbar"
+  ].join(",");
+  const ARXIV_HOSTNAMES = /* @__PURE__ */ new Set(["arxiv.org", "www.arxiv.org"]);
+  const AR5IV_HOSTNAMES = /* @__PURE__ */ new Set(["ar5iv.labs.arxiv.org", "www.ar5iv.labs.arxiv.org", "ar5iv.org", "www.ar5iv.org"]);
+  const OPENREVIEW_HOSTNAMES = /* @__PURE__ */ new Set(["openreview.net", "www.openreview.net"]);
+  const OPENREVIEW_EXCLUDED_FIELDS = /* @__PURE__ */ new Set([
+    "title",
+    "authors",
+    "authoremails",
+    "authorids",
+    "pdf",
+    "html",
+    "paperhash",
+    "ee",
+    "year",
+    "venue",
+    "venueid",
+    "submissionnumber",
+    "externalids"
+  ]);
+  function isOpenReviewHost() {
+    return OPENREVIEW_HOSTNAMES.has(window.location.hostname);
+  }
+  function isOpenReviewForumPage() {
+    const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
+    return isOpenReviewHost() && (pathname === "/forum" || pathname.startsWith("/forum/"));
+  }
+  function isKnownArticleTranslationSupportedPage() {
+    return isArxivLikeHtmlPage() || isOpenReviewForumPage();
+  }
+  function isArticleTranslationSupportedPage() {
+    return isKnownArticleTranslationSupportedPage();
+  }
+  function isArticleTranslationFeatureEnabled() {
+    return String(ConfigService.get("web_translation_enabled")) !== "false";
+  }
+  function getArticleTranslationUrlMode() {
+    const mode = String(ConfigService.get("web_translation_url_mode") || "").trim();
+    return mode === "current-host" || mode === "custom" ? mode : "supported";
+  }
+  function getCurrentArticleTranslationUrlPattern() {
+    return `*://${window.location.hostname}/*`;
+  }
+  function getCurrentArticleTranslationHost() {
+    return window.location.hostname;
+  }
+  function normalizeArticleTranslationUrlPatterns(value) {
+    return value.split(/\r?\n|,/).map((pattern) => pattern.trim()).filter(Boolean).join("\n");
+  }
+  function isArticleTranslationAllowedByUrl(url = window.location.href) {
+    if (!isArticleTranslationFeatureEnabled()) return false;
+    const mode = getArticleTranslationUrlMode();
+    if (mode === "supported") return isKnownArticleTranslationSupportedPage();
+    if (mode === "current-host") return isSavedCurrentHostUrl(url);
+    return getCustomUrlPatterns().some((pattern) => matchArticleTranslationUrlPattern(url, pattern));
+  }
+  function isArticleTranslationEnabledForPage() {
+    return isArticleTranslationAllowedByUrl() && canDetectArticleDocument();
+  }
+  function escapeMarkdownTableCell(value) {
+    return normalizeText$1(value).replace(/\|/g, "\\|");
+  }
+  function getNormalizedPathname() {
+    return window.location.pathname.replace(/\/+$/, "") || "/";
+  }
+  function isArxivHost() {
+    return ARXIV_HOSTNAMES.has(window.location.hostname);
+  }
+  function isAr5ivHost() {
+    return AR5IV_HOSTNAMES.has(window.location.hostname);
+  }
+  function isArxivPaperId(value) {
+    const trimmed = value.trim().replace(/^\/+|\/+$/g, "");
+    return /^(\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?\/\d{7})(v\d+)?$/i.test(trimmed);
+  }
+  function hasLatexmlDocumentSignal() {
+    const root2 = document.querySelector(".ltx_document, article.ltx_document, .ltx_page_content .ltx_document");
+    if (!root2) return false;
+    return Boolean(root2.querySelector(".ltx_para, p.ltx_p, .ltx_section, .ltx_abstract, .ltx_theorem, .ltx_proof"));
+  }
+  function hasArxivHtmlAssetSignal() {
+    const ar5ivSiteName = document.querySelector('meta[property="og:site_name"][content="ar5iv"]');
+    if (ar5ivSiteName) return true;
+    return Array.from(document.querySelectorAll('link[rel~="stylesheet"][href], link[rel="canonical"][href]')).some((link) => /(?:arxiv-html-papers|ar5iv|\/html\/\d{4}\.\d{4,5})/i.test(link.href));
+  }
+  function isArxivLikeHtmlPath() {
+    const pathname = getNormalizedPathname();
+    const [, firstSegment = "", paperId = ""] = pathname.match(/^\/([^/]+)\/(.+)$/) || [];
+    if (isArxivHost()) return firstSegment === "html" && isArxivPaperId(paperId);
+    if (isAr5ivHost()) return (firstSegment === "html" || firstSegment === "abs") && isArxivPaperId(paperId);
+    return false;
+  }
+  function isArxivLikeHtmlPage() {
+    if (!isArxivHost() && !isAr5ivHost()) return false;
+    return isArxivLikeHtmlPath() || hasLatexmlDocumentSignal() && hasArxivHtmlAssetSignal();
+  }
+  function isLatexmlArticleDocument() {
+    return hasLatexmlDocumentSignal();
+  }
+  function isOpenReviewArticleDocument() {
+    return isOpenReviewForumPage() || Boolean(document.querySelector(".forum-container .note-content-value, .forum-container .markdown-rendered"));
+  }
+  function canDetectArticleDocument() {
+    return isKnownArticleTranslationSupportedPage() || Boolean(getArticleRoot());
+  }
+  function isSavedCurrentHostUrl(url) {
+    const savedHost = String(ConfigService.get("web_translation_current_host") || "").trim() || window.location.hostname;
+    if (!savedHost) return false;
+    try {
+      const parsed = new URL(url, window.location.href);
+      return parsed.hostname === savedHost;
+    } catch {
+      return false;
+    }
+  }
+  function getCustomUrlPatterns() {
+    return normalizeArticleTranslationUrlPatterns(String(ConfigService.get("web_translation_url_patterns") || "")).split("\n").filter(Boolean);
+  }
+  function escapeRegExp(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+  function normalizeGlobUrlPattern(pattern) {
+    const trimmed = pattern.trim();
+    if (!trimmed || trimmed === "*") return trimmed;
+    if (!trimmed.includes("://")) {
+      return trimmed.includes("/") ? `*://${trimmed}` : `*://${trimmed}/*`;
+    }
+    const withoutProtocol = trimmed.replace(/^[a-z][a-z0-9+.-]*:\/\/|^\*:\/\/?/i, "");
+    return withoutProtocol.includes("/") ? trimmed : `${trimmed}/*`;
+  }
+  function matchArticleTranslationUrlPattern(url, rawPattern) {
+    const pattern = rawPattern.trim();
+    if (!pattern) return false;
+    if (pattern.startsWith("/") && pattern.endsWith("/") && pattern.length > 1) {
+      try {
+        return new RegExp(pattern.slice(1, -1)).test(url);
+      } catch {
+        return false;
+      }
+    }
+    const normalizedPattern = normalizeGlobUrlPattern(pattern);
+    const regex = new RegExp(`^${escapeRegExp(normalizedPattern).replace(/\\\*/g, ".*")}$`, "i");
+    return regex.test(url);
+  }
+  function tableElementToMarkdown(table) {
+    const rows = Array.from(table.rows).map((row) => Array.from(row.cells).map((cell) => escapeMarkdownTableCell(cell.innerText || cell.textContent || ""))).filter((row) => row.some(Boolean));
+    if (rows.length === 0) return "";
+    const columnCount = Math.max(...rows.map((row) => row.length));
+    const header = rows[0] || [];
+    const separator = Array.from({ length: columnCount }, () => "---");
+    const body = rows.slice(1);
+    const normalizeRow = (row) => Array.from({ length: columnCount }, (_, index2) => row[index2] || "");
+    const formatRow = (row) => `| ${normalizeRow(row).join(" | ")} |`;
+    return [formatRow(header), formatRow(separator), ...body.map(formatRow)].join("\n");
+  }
+  function getTableCaption(element, table) {
+    const caption = table.caption || element.querySelector(".ltx_caption");
+    return caption ? normalizeMarkdownText(caption.innerText || caption.textContent || "") : "";
+  }
+  function ltxTableToMarkdown(element) {
+    const table = element.matches("table") ? element : element.querySelector("table");
+    if (table instanceof HTMLTableElement) {
+      return [getTableCaption(element, table), tableElementToMarkdown(table)].filter(Boolean).join("\n\n");
+    }
+    return "";
+  }
+  function isTranslatableTableElement(element) {
+    return element.matches(TRANSLATABLE_TABLE_SELECTOR);
+  }
+  function getOpenReviewValueElement(element) {
+    const value = element.closest(OPENREVIEW_VALUE_SELECTOR);
+    return value instanceof HTMLElement ? value : null;
+  }
+  function elementToTranslatableText(element) {
+    if (isTranslatableTableElement(element)) {
+      return ltxTableToMarkdown(element) || normalizeMarkdownText(element.innerText || element.textContent || "");
+    }
+    const clone = element.cloneNode(true);
+    clone.querySelectorAll("table").forEach((table) => {
+      const markdown = tableElementToMarkdown(table);
+      if (!markdown) return;
+      const replacement = document.createElement("span");
+      replacement.textContent = `
+${markdown}
+`;
+      table.replaceWith(replacement);
+    });
+    return normalizeMarkdownText(clone.innerText || clone.textContent || "");
+  }
+  function hashText(value) {
+    let hash = 0;
+    for (let index2 = 0; index2 < value.length; index2 += 1) {
+      hash = (hash << 5) - hash + value.charCodeAt(index2) | 0;
+    }
+    return Math.abs(hash).toString(36);
+  }
+  function isExcluded(element) {
+    if (isTranslatableTableElement(element)) {
+      const tableWrapper = element.closest(".ltx_table");
+      if (element.matches("table") && tableWrapper && tableWrapper !== element) return true;
+      return Boolean(element.closest(TABLE_EXCLUDED_ANCESTOR_SELECTOR));
+    }
+    return Boolean(element.closest(EXCLUDED_SELECTOR)) || Boolean(element.closest("[data-linkual-article-host]"));
+  }
+  function getCandidateSelector() {
+    if (isOpenReviewArticleDocument()) {
+      return [
+        ".note-content .note-content-value > p",
+        ".note-content .note-content-value > ul > li",
+        ".note-content .note-content-value > ol > li",
+        ".note-content .note-content-value blockquote",
+        ".note-content .note-content-value table",
+        ".note-content .note-content-value",
+        ".note-content-value > p",
+        ".note-content-value > ul > li",
+        ".note-content-value > ol > li",
+        ".note-content-value blockquote",
+        ".note-content-value table",
+        ".note-content-value",
+        ".markdown-rendered > p",
+        ".markdown-rendered > ul > li",
+        ".markdown-rendered > ol > li",
+        ".markdown-rendered blockquote",
+        ".markdown-rendered table",
+        ".markdown-rendered"
+      ].join(",");
+    }
+    return [
+      ".ltx_document .ltx_abstract .ltx_para",
+      ".ltx_document .ltx_abstract p",
+      ".ltx_document .ltx_para",
+      ".ltx_document p.ltx_p",
+      ".ltx_document p",
+      ".ltx_document blockquote.ltx_quote",
+      ".ltx_document li.ltx_item",
+      ".ltx_document .ltx_item .ltx_para",
+      ".ltx_document .ltx_theorem",
+      ".ltx_document .ltx_theorem .ltx_para",
+      ".ltx_document .ltx_proof",
+      ".ltx_document .ltx_proof .ltx_para",
+      ".ltx_document .ltx_quote",
+      ".ltx_document .ltx_quote .ltx_para",
+      ".ltx_document .ltx_table",
+      ".ltx_document table"
+    ].join(",");
+  }
+  function getArticleRoot() {
+    const openReviewRoot = document.querySelector(".forum-container");
+    if (isOpenReviewArticleDocument() && openReviewRoot) {
+      return openReviewRoot;
+    }
+    return document.querySelector(".ltx_document") || openReviewRoot;
+  }
+  function getOpenReviewFieldName(element) {
+    var _a, _b;
+    const fieldAnchor = getOpenReviewValueElement(element) || element;
+    let sibling = fieldAnchor.previousSibling;
+    while (sibling) {
+      if (sibling instanceof HTMLElement && sibling.classList.contains("note-content-field")) {
+        return normalizeText$1(sibling.textContent || "").replace(/:$/, "").trim();
+      }
+      sibling = sibling.previousSibling;
+    }
+    const field = ((_a = fieldAnchor.parentElement) == null ? void 0 : _a.querySelector(".note-content-field")) || ((_b = fieldAnchor.closest(".note-content")) == null ? void 0 : _b.querySelector(".note-content-field"));
+    return field ? normalizeText$1(field.textContent || "").replace(/:$/, "").trim() : "";
+  }
+  function normalizeOpenReviewFieldName(fieldName) {
+    return fieldName.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  }
+  function isOpenReviewFieldExcluded(element) {
+    if (!isOpenReviewArticleDocument()) return false;
+    const fieldName = getOpenReviewFieldName(element);
+    if (!fieldName) return false;
+    return OPENREVIEW_EXCLUDED_FIELDS.has(normalizeOpenReviewFieldName(fieldName));
+  }
+  function getOrCreateHost(element) {
+    const next = element.nextElementSibling;
+    if (next instanceof HTMLDivElement && next.dataset.linkualArticleHost === "true") {
+      return next;
+    }
+    const host = document.createElement("div");
+    host.className = HOST_CLASS;
+    host.dataset.linkualArticleHost = "true";
+    element.insertAdjacentElement("afterend", host);
+    return host;
+  }
+  function canonicalizeCandidateElement(element) {
+    if (isLatexmlArticleDocument()) {
+      const tableWrapper = element.closest(".ltx_table");
+      if (tableWrapper instanceof HTMLElement) return tableWrapper;
+      const paragraphWrapper = element.closest(".ltx_para");
+      if (paragraphWrapper instanceof HTMLElement) return paragraphWrapper;
+    }
+    return element;
+  }
+  function hasNestedTextCandidate(element, candidates2) {
+    return candidates2.some((candidate) => candidate !== element && element.contains(candidate) && !isTranslatableTableElement(candidate));
+  }
+  function shouldSkipNestedCandidate(element, candidates2) {
+    if (isOpenReviewArticleDocument() && isTranslatableTableElement(element)) {
+      const value = getOpenReviewValueElement(element);
+      if (value && value !== element && candidates2.includes(value) && !hasNestedTextCandidate(value, candidates2)) {
+        return true;
+      }
+    }
+    return !isTranslatableTableElement(element) && hasNestedTextCandidate(element, candidates2);
+  }
+  function collectCandidateElements(root2) {
+    const elements = Array.from(root2.querySelectorAll(getCandidateSelector())).map(canonicalizeCandidateElement);
+    const uniqueElements = Array.from(new Set(elements));
+    return uniqueElements.filter((element) => !shouldSkipNestedCandidate(element, uniqueElements));
+  }
+  function collectArticleParagraphs() {
+    if (!isArticleTranslationEnabledForPage()) return [];
+    const root2 = getArticleRoot();
+    if (!root2) return [];
+    const candidates2 = collectCandidateElements(root2).filter((element) => !isExcluded(element) && !isOpenReviewFieldExcluded(element)).map((element) => ({ element, text: elementToTranslatableText(element) })).filter(({ element, text: text2 }) => text2.length >= MIN_PARAGRAPH_LENGTH && (isTranslatableTableElement(element) || !element.querySelector(BLOCKING_DESCENDANT_SELECTOR)));
+    const seen = /* @__PURE__ */ new Set();
+    return candidates2.slice(0, MAX_PARAGRAPHS).filter(({ element }) => {
+      if (seen.has(element)) return false;
+      seen.add(element);
+      return true;
+    }).map(({ element, text: text2 }, index2) => ({
+      id: `article-${index2}-${hashText(text2)}`,
+      element,
+      text: text2,
+      host: getOrCreateHost(element)
+    }));
+  }
+  function removeArticleTranslationHosts(keep = /* @__PURE__ */ new Set()) {
+    document.querySelectorAll(`[data-linkual-article-host="true"]`).forEach((host) => {
+      if (!keep.has(host)) host.remove();
+    });
+  }
+  const STORAGE_KEY = "linkual_article_translation_cache";
+  const CACHE_VERSION = 1;
+  const CACHE_UPDATED_EVENT = "linkual_article_cache_updated";
+  function getCanonicalUrl(url) {
+    try {
+      const parsed = new URL(url);
+      parsed.hash = "";
+      return parsed.toString();
+    } catch {
+      return url.split("#")[0] || url;
+    }
+  }
+  function getArticleTranslationCacheKey(url, targetLanguage) {
+    return `${getCanonicalUrl(url)}
+${targetLanguage.trim() || "简体中文"}`;
+  }
+  function parseStore(value) {
+    const parsed = typeof value === "string" ? (() => {
+      try {
+        return JSON.parse(value);
+      } catch {
+        return null;
+      }
+    })() : value;
+    if (!parsed || typeof parsed !== "object") return { version: CACHE_VERSION, pages: {} };
+    const candidate = parsed;
+    if (!candidate.pages || typeof candidate.pages !== "object") return { version: CACHE_VERSION, pages: {} };
+    return { version: CACHE_VERSION, pages: candidate.pages };
+  }
+  function readStore() {
+    try {
+      if (typeof _GM_getValue !== "undefined") {
+        const gmValue = _GM_getValue(STORAGE_KEY);
+        if (gmValue !== void 0 && gmValue !== null) return parseStore(gmValue);
+      }
+    } catch {
+    }
+    return parseStore(localStorage.getItem(STORAGE_KEY));
+  }
+  function writeStore(store) {
+    const serialized = JSON.stringify(store);
+    try {
+      if (typeof _GM_setValue !== "undefined") _GM_setValue(STORAGE_KEY, store);
+    } catch {
+    }
+    localStorage.setItem(STORAGE_KEY, serialized);
+    window.dispatchEvent(new Event(CACHE_UPDATED_EVENT));
+  }
+  function getArticleTranslationCache(url, targetLanguage) {
+    return readStore().pages[getArticleTranslationCacheKey(url, targetLanguage)] || null;
+  }
+  function saveArticleTranslation(url, targetLanguage, paragraphId, entry) {
+    const store = readStore();
+    const key = getArticleTranslationCacheKey(url, targetLanguage);
+    const current2 = store.pages[key] || {
+      url: getCanonicalUrl(url),
+      targetLanguage: targetLanguage.trim() || "简体中文",
+      updatedAt: Date.now(),
+      entries: {}
+    };
+    current2.entries[paragraphId] = entry;
+    current2.updatedAt = Date.now();
+    store.pages[key] = current2;
+    writeStore(store);
+  }
+  function listArticleTranslationCaches() {
+    return Object.entries(readStore().pages).map(([key, page2]) => ({ key, ...page2, entryCount: Object.keys(page2.entries || {}).length })).sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+  function clearArticleTranslationCaches() {
+    const empty = { version: CACHE_VERSION, pages: {} };
+    try {
+      if (typeof _GM_setValue !== "undefined") _GM_setValue(STORAGE_KEY, empty);
+      if (typeof _GM_deleteValue !== "undefined") _GM_deleteValue(`${STORAGE_KEY}_legacy`);
+    } catch {
+    }
+    localStorage.removeItem(STORAGE_KEY);
+    window.dispatchEvent(new Event(CACHE_UPDATED_EVENT));
+  }
+  function deleteArticleTranslationCache(key) {
+    const store = readStore();
+    delete store.pages[key];
+    writeStore(store);
+  }
+  const LINKUAL_CURRENT_VERSION = "0.1.0";
+  const LINKUAL_UPDATE_URL = "https://raw.githubusercontent.com/gsjz/notebook/main/linkualog/browser-plugin/user/linkualog.user.js";
+  const LINKUAL_DOWNLOAD_URL = LINKUAL_UPDATE_URL;
+  const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1e3;
+  const REQUEST_TIMEOUT_MS = 12e3;
+  function requestText(url) {
+    const requestUrl = `${url}?_=${Date.now()}`;
+    if (typeof _GM_xmlhttpRequest !== "undefined") {
+      return new Promise((resolve, reject) => {
+        _GM_xmlhttpRequest({
+          method: "GET",
+          url: requestUrl,
+          timeout: REQUEST_TIMEOUT_MS,
+          headers: {
+            Accept: "text/plain,*/*",
+            "Cache-Control": "no-cache"
+          },
+          onload: (response) => {
+            if (response.status < 200 || response.status >= 300) {
+              reject(new Error(`HTTP ${response.status}`));
+              return;
+            }
+            resolve(String(response.responseText || ""));
+          },
+          onerror: () => reject(new Error("更新检查请求失败")),
+          ontimeout: () => reject(new Error("更新检查请求超时")),
+          onabort: () => reject(new Error("更新检查请求已取消"))
+        });
+      });
+    }
+    return fetch(requestUrl, { cache: "no-store" }).then(async (response) => {
+      const text2 = await response.text();
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return text2;
+    });
+  }
+  function readUserscriptVersion(source) {
+    var _a, _b;
+    return ((_b = (_a = source.match(/^\s*\/\/\s*@version\s+(.+?)\s*$/m)) == null ? void 0 : _a[1]) == null ? void 0 : _b.trim()) || "";
+  }
+  function normalizeVersion(value) {
+    return value.trim().replace(/^v/i, "");
+  }
+  function compareVersions(left, right) {
+    const leftParts = normalizeVersion(left).split(/[.-]/);
+    const rightParts = normalizeVersion(right).split(/[.-]/);
+    const length = Math.max(leftParts.length, rightParts.length);
+    for (let index2 = 0; index2 < length; index2 += 1) {
+      const leftPart = leftParts[index2] || "0";
+      const rightPart = rightParts[index2] || "0";
+      const leftNumber = Number(leftPart);
+      const rightNumber = Number(rightPart);
+      if (Number.isFinite(leftNumber) && Number.isFinite(rightNumber)) {
+        if (leftNumber !== rightNumber) return leftNumber > rightNumber ? 1 : -1;
+        continue;
+      }
+      const stringCompare = leftPart.localeCompare(rightPart);
+      if (stringCompare !== 0) return stringCompare > 0 ? 1 : -1;
+    }
+    return 0;
+  }
+  function getLastCheckedAt() {
+    const parsed = Number.parseInt(ConfigService.get("update_last_checked_at"), 10);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  function markCheckedNow() {
+    ConfigService.set("update_last_checked_at", String(Date.now()));
+  }
+  function isAutoUpdateCheckEnabled() {
+    return ConfigService.get("auto_update_check") !== "false";
+  }
+  function shouldCheckForUpdates(force = false) {
+    if (!force && !isAutoUpdateCheckEnabled()) return false;
+    if (force) return true;
+    return Date.now() - getLastCheckedAt() >= CHECK_INTERVAL_MS;
+  }
+  async function checkForUpdates(options = {}) {
+    if (!shouldCheckForUpdates(Boolean(options.force))) return null;
+    markCheckedNow();
+    const source = await requestText(LINKUAL_UPDATE_URL);
+    const latestVersion = readUserscriptVersion(source);
+    if (!latestVersion || compareVersions(latestVersion, LINKUAL_CURRENT_VERSION) <= 0) return null;
+    if (ConfigService.get("update_ignored_version") === latestVersion) return null;
+    return {
+      currentVersion: LINKUAL_CURRENT_VERSION,
+      latestVersion,
+      downloadUrl: LINKUAL_DOWNLOAD_URL
+    };
+  }
+  function ignoreUpdateVersion(version2) {
+    ConfigService.set("update_ignored_version", version2);
+  }
+  const API_BASE_PATH = "/v1";
+  const API_CHAT_COMPLETIONS_PATH = "/chat/completions";
+  const LAN_SYNC_BASE_PATH = "/linkualog";
+  const LAN_SYNC_API_PATH = `${LAN_SYNC_BASE_PATH}/api/vocabulary/add`;
+  const normalizeUrlPrefix = (prefix2) => prefix2.trim().replace(/\/+$/, "");
+  const stripUrlProtocol = (value) => value.replace(/^https?:\/\//i, "");
+  const getUrlProtocol = (url, fallback = "http") => {
+    const match = url.trim().match(/^(https?):\/\//i);
+    if (!match) return fallback;
+    return match[1].toLowerCase() === "https" ? "https" : "http";
+  };
+  const buildUrlWithPath = (prefix2, protocol, path2) => {
+    const normalizedPrefix = normalizeUrlPrefix(stripUrlProtocol(prefix2));
+    return normalizedPrefix ? `${protocol}://${normalizedPrefix}${path2}` : "";
+  };
+  const getUrlPrefixForPath = (url, path2) => {
+    const trimmedUrl = normalizeUrlPrefix(url);
+    const protocolMatch = trimmedUrl.match(/^https?:\/\//i);
+    return protocolMatch && trimmedUrl.toLowerCase().endsWith(path2.toLowerCase()) ? normalizeUrlPrefix(trimmedUrl.slice(protocolMatch[0].length, -path2.length)) : "";
+  };
+  const getApiEndpointPath = (url) => {
+    const normalizedUrl = normalizeUrlPrefix(url);
+    if (/\/chat\/completions$/i.test(normalizedUrl)) return API_CHAT_COMPLETIONS_PATH;
+    if (/\/v1$/i.test(normalizedUrl)) return API_BASE_PATH;
+    return API_BASE_PATH;
+  };
+  const getApiPrefix = (url) => {
+    const normalizedUrl = normalizeUrlPrefix(url);
+    const protocolMatch = normalizedUrl.match(/^https?:\/\//i);
+    if (!protocolMatch) return "";
+    const withoutProtocol = normalizedUrl.slice(protocolMatch[0].length);
+    if (/\/chat\/completions$/i.test(withoutProtocol)) {
+      return normalizeUrlPrefix(withoutProtocol.replace(/\/chat\/completions$/i, ""));
+    }
+    if (/\/v1$/i.test(withoutProtocol)) {
+      return normalizeUrlPrefix(withoutProtocol.replace(/\/v1$/i, ""));
+    }
+    return "";
+  };
+  const buildApiUrl = (prefix2, protocol, endpointPath) => {
+    let normalizedPrefix = normalizeUrlPrefix(stripUrlProtocol(prefix2)).replace(/\/chat\/completions$/i, "");
+    if (endpointPath === API_BASE_PATH) {
+      normalizedPrefix = normalizedPrefix.replace(/\/v1$/i, "");
+    }
+    return buildUrlWithPath(normalizedPrefix, protocol, endpointPath);
+  };
+  const buildLanSyncUrl = (prefix2, protocol) => buildUrlWithPath(stripUrlProtocol(prefix2.trim()).split("/")[0], getUrlProtocol(prefix2, protocol), LAN_SYNC_API_PATH);
+  const getLanPrefix = (url) => getUrlPrefixForPath(url, LAN_SYNC_API_PATH);
+  const Settings$1 = ({ platform, onClose }) => {
+    const [activeTab, setActiveTab] = reactExports.useState("api");
+    const [translationCaches, setTranslationCaches] = reactExports.useState(listArticleTranslationCaches);
+    const [defaultLanProtocol, setDefaultLanProtocol] = reactExports.useState("https");
+    const [cfg, setCfg] = reactExports.useState({
+      color: ConfigService.get("theme_color"),
+      doneColor: ConfigService.get("done_color"),
+      errorColor: ConfigService.get("error_color"),
+      url: ConfigService.get("api_url"),
+      key: ConfigService.get("api_key"),
+      model: ConfigService.get("api_model"),
+      prompt: ConfigService.get("api_prompt"),
+      webTranslationEnabled: ConfigService.get("web_translation_enabled"),
+      webTranslationUrlMode: ConfigService.get("web_translation_url_mode"),
+      webTranslationCurrentHost: ConfigService.get("web_translation_current_host"),
+      webTranslationUrlPatterns: ConfigService.get("web_translation_url_patterns"),
+      webTargetLanguage: ConfigService.get("web_target_language"),
+      webTranslationPrompt: ConfigService.get("web_translation_prompt"),
+      timeout: ConfigService.get("api_timeout"),
+      ctxSize: ConfigService.get("api_ctxSize"),
+      lanUrl: ConfigService.get("lan_sync_url"),
+      lanAction: ConfigService.get("lan_action"),
+      mobileFullscreenMode: ConfigService.get("mobile_fullscreen_mode") === "off" ? "off" : "video",
+      autoUpdateCheck: ConfigService.get("auto_update_check"),
+      layout: ConfigService.layout("layout_position", platform),
+      sidebarWidth: ConfigService.layout("sidebar_width", platform),
+      sidebarHeight: ConfigService.layout("sidebar_height", platform)
+    });
+    const handleChange = (e) => {
+      const { name, value } = e.target;
+      setCfg((prev) => ({ ...prev, [name]: value }));
+    };
+    const handleCheckboxChange = (e) => {
+      const { name, checked } = e.target;
+      setCfg((prev) => ({ ...prev, [name]: checked ? "true" : "false" }));
+    };
+    const handleWebTranslationModeChange = (e) => {
+      const mode = e.target.value;
+      setCfg((prev) => ({
+        ...prev,
+        webTranslationUrlMode: mode,
+        webTranslationCurrentHost: mode === "current-host" ? getCurrentArticleTranslationHost() : prev.webTranslationCurrentHost
+      }));
+    };
+    const handleUseCurrentPagePattern = () => {
+      const pattern = getCurrentArticleTranslationUrlPattern();
+      setCfg((prev) => {
+        const patterns = normalizeArticleTranslationUrlPatterns(prev.webTranslationUrlPatterns);
+        const list = patterns ? patterns.split("\n") : [];
+        return {
+          ...prev,
+          webTranslationUrlMode: "custom",
+          webTranslationUrlPatterns: list.includes(pattern) ? patterns : normalizeArticleTranslationUrlPatterns([...list, pattern].join("\n"))
+        };
+      });
+    };
+    const handleApiPrefixChange = (e) => {
+      setCfg((prev) => ({ ...prev, url: buildApiUrl(e.target.value, getUrlProtocol(prev.url, "https"), getApiEndpointPath(prev.url)) }));
+    };
+    const handleApiProtocolChange = (e) => {
+      const protocol = e.target.value;
+      setCfg((prev) => {
+        const prefix2 = getApiPrefix(prev.url);
+        return prefix2 ? { ...prev, url: buildApiUrl(prefix2, protocol, getApiEndpointPath(prev.url)) } : prev;
+      });
+    };
+    const handleApiEndpointPathChange = (e) => {
+      const endpointPath = e.target.value;
+      setCfg((prev) => {
+        const prefix2 = getApiPrefix(prev.url);
+        return prefix2 ? { ...prev, url: buildApiUrl(prefix2, getUrlProtocol(prev.url, "https"), endpointPath) } : prev;
+      });
+    };
+    const handleLanPrefixChange = (e) => {
+      const prefix2 = e.target.value;
+      setDefaultLanProtocol(getUrlProtocol(prefix2, lanProtocol));
+      setCfg((prev) => ({ ...prev, lanUrl: buildLanSyncUrl(prefix2, lanProtocol) }));
+    };
+    const handleLanProtocolChange = (e) => {
+      const protocol = e.target.value;
+      setDefaultLanProtocol(protocol);
+      setCfg((prev) => {
+        const prefix2 = getLanPrefix(prev.lanUrl);
+        return prefix2 ? { ...prev, lanUrl: buildLanSyncUrl(prefix2, protocol) } : prev;
+      });
+    };
+    const handleSave = () => {
+      ConfigService.set("theme_color", cfg.color);
+      ConfigService.set("done_color", cfg.doneColor);
+      ConfigService.set("error_color", cfg.errorColor);
+      ConfigService.set("api_url", cfg.url);
+      ConfigService.set("api_key", cfg.key);
+      ConfigService.set("api_model", cfg.model);
+      ConfigService.set("api_prompt", cfg.prompt);
+      ConfigService.set("web_translation_enabled", cfg.webTranslationEnabled);
+      ConfigService.set("web_translation_url_mode", cfg.webTranslationUrlMode);
+      ConfigService.set("web_translation_current_host", cfg.webTranslationUrlMode === "current-host" ? getCurrentArticleTranslationHost() : cfg.webTranslationCurrentHost || getCurrentArticleTranslationHost());
+      ConfigService.set("web_translation_url_patterns", normalizeArticleTranslationUrlPatterns(cfg.webTranslationUrlPatterns));
+      ConfigService.set("web_target_language", cfg.webTargetLanguage);
+      ConfigService.set("web_translation_prompt", cfg.webTranslationPrompt);
+      ConfigService.set("api_timeout", cfg.timeout);
+      ConfigService.set("api_ctxSize", cfg.ctxSize);
+      ConfigService.set("lan_sync_url", cfg.lanUrl.trim());
+      ConfigService.set("lan_action", cfg.lanAction);
+      ConfigService.set("mobile_fullscreen_mode", cfg.mobileFullscreenMode);
+      ConfigService.set("auto_update_check", cfg.autoUpdateCheck);
+      ConfigService.setLayout("layout_position", platform, cfg.layout);
+      ConfigService.setLayout("sidebar_width", platform, cfg.sidebarWidth);
+      ConfigService.setLayout("sidebar_height", platform, cfg.sidebarHeight);
+      ConfigService.set("layout_position", cfg.layout);
+      ConfigService.set("sidebar_width", cfg.sidebarWidth);
+      ConfigService.set("sidebar_height", cfg.sidebarHeight);
+      onClose();
+      window.dispatchEvent(new Event("linkual_settings_updated"));
+    };
+    const handleReset = () => {
+      if (window.confirm("清空所有自定义设置恢复默认？")) {
+        ConfigService.reset();
+        onClose();
+        window.dispatchEvent(new Event("linkual_settings_updated"));
+      }
+    };
+    const handleBackdropMouseDown = (e) => {
+      if (e.target === e.currentTarget) onClose();
+    };
+    React$2.useEffect(() => {
+      const refreshCaches = () => setTranslationCaches(listArticleTranslationCaches());
+      window.addEventListener(CACHE_UPDATED_EVENT, refreshCaches);
+      return () => window.removeEventListener(CACHE_UPDATED_EVENT, refreshCaches);
+    }, []);
+    const apiPrefix = getApiPrefix(cfg.url);
+    const apiProtocol = getUrlProtocol(cfg.url, "https");
+    const apiEndpointPath = getApiEndpointPath(cfg.url);
+    const lanPrefix = getLanPrefix(cfg.lanUrl);
+    const lanProtocol = lanPrefix ? getUrlProtocol(cfg.lanUrl) : defaultLanProtocol;
+    const currentHost = getCurrentArticleTranslationHost();
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "modal", onMouseDown: handleBackdropMouseDown, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "modal-box", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "modal-header", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "全局设置" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "close-btn", onClick: onClose, title: "关闭", "aria-label": "关闭", children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18, strokeWidth: 2.3 }) })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tabs", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `tab ${activeTab === "api" ? "active" : ""}`, onClick: () => setActiveTab("api"), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(PlugZap, { size: 15, strokeWidth: 2.2 }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "API 设置" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `tab ${activeTab === "params" ? "active" : ""}`, onClick: () => setActiveTab("params"), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(SlidersHorizontal, { size: 15, strokeWidth: 2.2 }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "参数调整" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `tab ${activeTab === "translate" ? "active" : ""}`, onClick: () => setActiveTab("translate"), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Languages, { size: 15, strokeWidth: 2.2 }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "网页翻译" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `tab ${activeTab === "ui" ? "active" : ""}`, onClick: () => setActiveTab("ui"), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Palette, { size: 15, strokeWidth: 2.2 }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "界面设置" })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tab-content", children: [
+        activeTab === "api" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tab-pane fade-in", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "API URL（快捷）" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "url-prefix-row", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("select", { className: "url-protocol-select", value: apiProtocol, onChange: handleApiProtocolChange, "aria-label": "API 协议", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "http", children: "http" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "https", children: "https" })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("input", { value: apiPrefix, onChange: handleApiPrefixChange, placeholder: "dashscope.aliyuncs.com/compatible-mode/v1" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("select", { className: "url-path-select", value: apiEndpointPath, onChange: handleApiEndpointPathChange, "aria-label": "API 端点", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: API_BASE_PATH, children: "/v1" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: API_CHAT_COMPLETIONS_PATH, children: "/chat/completions" })
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "setting-help", children: "快捷模式支持 /v1 或 /chat/completions；如需 /v1/chat/completions，可让前缀以 /v1 结尾。" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "API URL（完整）" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { name: "url", value: cfg.url, onChange: handleChange, placeholder: "https://..." })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "API Key" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { name: "key", type: "password", value: cfg.key, onChange: handleChange, placeholder: "sk-..." })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "对话模型 (Model)" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { name: "model", value: cfg.model, onChange: handleChange, placeholder: "如：gpt-3.5-turbo" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "后端服务前缀（快捷）" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "url-prefix-row", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("select", { className: "url-protocol-select", value: lanProtocol, onChange: handleLanProtocolChange, "aria-label": "后端服务协议", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "http", children: "http" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "https", children: "https" })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("input", { value: lanPrefix, onChange: handleLanPrefixChange, placeholder: "example.com" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "url-fixed-suffix", children: LAN_SYNC_BASE_PATH })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "setting-help", children: "填写 Notebook 站点域名和可选端口。独立部署或自定义路径请直接填写下方完整地址。" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "后端生词添加 API 地址（完整）" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { name: "lanUrl", value: cfg.lanUrl, onChange: handleChange, placeholder: `https://example.com${LAN_SYNC_API_PATH}` })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "默认生词本目录 (Category)" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { name: "lanAction", value: cfg.lanAction, onChange: handleChange, placeholder: "例如: Video_Sync" })
+          ] })
+        ] }),
+        activeTab === "params" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tab-pane fade-in", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "上下文携带数量 (上下各取 N 条)" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "number", name: "ctxSize", value: cfg.ctxSize, onChange: handleChange, min: "0", max: "10" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "API 超时时间 (秒)" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "number", name: "timeout", value: cfg.timeout, onChange: handleChange, min: "5", max: "300" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "提示词 (Prompt)" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { name: "prompt", value: cfg.prompt, onChange: handleChange, placeholder: "请输入系统提示词..." })
+          ] })
+        ] }),
+        activeTab === "translate" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tab-pane fade-in", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-row setting-row-toggle", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "启用网页翻译" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "setting-help", children: "关闭后不会扫描正文、显示翻译按钮或插入段落译文。" })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "input",
+              {
+                type: "checkbox",
+                name: "webTranslationEnabled",
+                checked: cfg.webTranslationEnabled !== "false",
+                onChange: handleCheckboxChange
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "启用范围" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "select",
+              {
+                name: "webTranslationUrlMode",
+                value: cfg.webTranslationUrlMode,
+                onChange: handleWebTranslationModeChange,
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "supported", children: "默认论文页（arXiv HTML / ar5iv / OpenReview）" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("option", { value: "current-host", children: [
+                    "仅当前站点（",
+                    currentHost,
+                    "）"
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "custom", children: "自定义 URL 规则" })
+                ]
+              }
+            ),
+            cfg.webTranslationUrlMode === "current-host" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-help", children: [
+              "保存后只在 ",
+              currentHost,
+              " 这个 host 上开启。"
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-cache-manager-heading", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "自定义 URL 规则" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "linkual-cache-clear-btn", onClick: handleUseCurrentPagePattern, children: "添加当前站点" })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "textarea",
+              {
+                name: "webTranslationUrlPatterns",
+                value: cfg.webTranslationUrlPatterns,
+                onChange: handleChange,
+                placeholder: "每行一个规则，例如：\n*://arxiv.org/html/*\n*://ar5iv.labs.arxiv.org/*\nhttps://example.com/papers/*\n/\\/paper\\//"
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "setting-help", children: "只有选择“自定义 URL 规则”时生效；支持 * 通配符和 /正则/。匹配后仍需页面有可识别的正文区域。" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "网页翻译目标语言" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { name: "webTargetLanguage", value: cfg.webTargetLanguage, onChange: handleChange, placeholder: "例如：简体中文" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "网页翻译提示词" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { name: "webTranslationPrompt", value: cfg.webTranslationPrompt, onChange: handleChange, placeholder: "留空则使用默认学术翻译提示词" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "setting-help", children: "网页翻译会按段请求模型；提示词应要求模型只输出译文，行内公式写成 $...$，行间公式写成 $$...$$，表格输出为 GitHub Flavored Markdown 表格。" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col linkual-translation-cache-manager", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-cache-manager-heading", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "网页翻译缓存" }),
+              translationCaches.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  className: "linkual-cache-clear-btn",
+                  onClick: () => {
+                    if (window.confirm("清空所有网页翻译缓存？")) clearArticleTranslationCaches();
+                  },
+                  children: "清空全部"
+                }
+              )
+            ] }),
+            translationCaches.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "setting-help", children: "暂无缓存。翻译成功的段落会自动保存，刷新页面后继续使用。" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "linkual-cache-list", children: translationCaches.map((cache2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-cache-item", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-cache-item-main", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: cache2.url }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+                  cache2.targetLanguage,
+                  " · ",
+                  cache2.entryCount,
+                  " 段 · ",
+                  new Date(cache2.updatedAt).toLocaleString()
+                ] })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: () => deleteArticleTranslationCache(cache2.key), children: "删除" })
+            ] }, cache2.key)) })
+          ] })
+        ] }),
+        activeTab === "ui" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tab-pane fade-in", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-row", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "主题颜色" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "color", name: "color", value: cfg.color, onChange: handleChange })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-row", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "解析成功背景色" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "color", name: "doneColor", value: cfg.doneColor, onChange: handleChange })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-row", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "解析失败背景色" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "color", name: "errorColor", value: cfg.errorColor, onChange: handleChange })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "YouTube 网页全屏按钮" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("select", { name: "mobileFullscreenMode", value: cfg.mobileFullscreenMode, onChange: handleChange, style: { width: "100%", padding: "10px", borderRadius: "6px", border: "1px solid #ddd" }, children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "off", children: "关闭" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "video", children: "在字幕面板中显示" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-row setting-row-toggle", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "自动检查插件更新" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "setting-help", children: "每天自动检查一次；发现新版本时在页面右上角弹出提示。" })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "input",
+              {
+                type: "checkbox",
+                name: "autoUpdateCheck",
+                checked: cfg.autoUpdateCheck !== "false",
+                onChange: handleCheckboxChange
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-version-info", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "当前插件版本" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("code", { children: LINKUAL_CURRENT_VERSION })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "setting-col", style: { marginTop: "15px" }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { style: { fontSize: "12px", color: "#1976d2", padding: "4px 8px", background: "#e3f2fd", borderRadius: "4px" }, children: [
+            platform.split(" (")[0],
+            " · 窄屏自动切到底部"
+          ] }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "字幕面板位置" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("select", { name: "layout", value: cfg.layout, onChange: handleChange, style: { width: "100%", padding: "10px", borderRadius: "6px", border: "1px solid #ddd" }, children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "right", children: "靠右对齐 (左右分屏)" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "bottom", children: "靠下对齐 (上下分屏)" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", style: { opacity: cfg.layout === "right" ? 1 : 0.5 }, children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "侧边栏宽度 (px) - 仅靠右对齐时生效" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "number", name: "sidebarWidth", value: cfg.sidebarWidth, onChange: handleChange, min: "280", max: "1000", disabled: cfg.layout !== "right" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", style: { opacity: cfg.layout === "bottom" ? 1 : 0.5 }, children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "底部栏高度 (px) - 仅靠下对齐时生效" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "number", name: "sidebarHeight", value: cfg.sidebarHeight, onChange: handleChange, min: "164", max: "800", disabled: cfg.layout !== "bottom" })
+          ] })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "modal-footer", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "btn reset-btn", onClick: handleReset, children: "恢复默认" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "btn save-btn", style: { background: cfg.color, color: "#fff" }, onClick: handleSave, children: "保存设置" })
+      ] })
+    ] }) });
+  };
   function normalizeLlmApiUrl(apiUrl) {
     const trimmedUrl = apiUrl.trim().replace(/\/+$/, "");
     if (/\/chat\/completions$/i.test(trimmedUrl)) return trimmedUrl;
@@ -13184,77 +14381,76 @@
     execute();
     return { abort: () => abort("ABORTED") };
   }
-  const DEFAULTS = {
-    theme_color: "#000000",
-    done_color: "#e8f5e9",
-    error_color: "#ffebee",
-    api_timeout: "60",
-    api_url: "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
-    api_model: "qwen3.5-flash",
-    api_ctxSize: "2",
-    api_prompt: "请结合上下文，准确翻译并解释【目标字幕】这句话的含义。尽量简明扼要，帮助理解整个句子的语境。",
-    web_translation_enabled: "true",
-    web_translation_url_mode: "supported",
-    web_translation_current_host: "",
-    web_translation_url_patterns: "",
-    web_target_language: "简体中文",
-    web_translation_prompt: "你是专业学术翻译。请将输入内容准确翻译成简体中文。保留变量名、引用标记和段落语气；所有数学公式必须使用 LaTeX，行内公式用 $...$ 包裹，行间公式或独立成行的公式用 $$...$$ 包裹；如果输入包含表格或表格状数据，必须输出 GitHub Flavored Markdown 表格；只输出译文，不要解释，不要添加标题。",
-    api_key: "",
-    sidebar_width: "500",
-    sidebar_height: "350",
-    layout_position: "right",
-    mobile_fullscreen_mode: "video",
-    lan_sync_url: "",
-    lan_action: "daily",
-    universal_bubble_side: "",
-    universal_bubble_top_ratio: "",
-    universal_bubble_left: "",
-    universal_bubble_top: "",
-    auto_update_check: "true",
-    update_last_checked_at: "",
-    update_ignored_version: ""
+  const formatHttpError = (status, responseText) => {
+    const detail = (responseText || "").trim();
+    return detail ? `HTTP ${status}: ${detail}` : `HTTP ${status}`;
   };
-  const ConfigService = {
-    get(key) {
-      try {
-        if (typeof _GM_getValue !== "undefined") {
-          const gmVal = _GM_getValue(`linkual_${key}`);
-          if (gmVal !== void 0 && gmVal !== null) {
-            return gmVal;
-          }
-        }
-      } catch (e) {
-      }
-      const val = localStorage.getItem(`linkual_${key}`);
-      if (val !== null) {
-        if (typeof DEFAULTS[key] === "boolean") {
-          return val === "true";
-        }
-        return val;
-      }
-      return DEFAULTS[key];
-    },
-    set(key, value) {
-      try {
-        if (typeof _GM_setValue !== "undefined") {
-          _GM_setValue(`linkual_${key}`, value);
-        }
-      } catch (e) {
-      }
-      localStorage.setItem(`linkual_${key}`, String(value));
-    },
-    reset() {
-      Object.keys(DEFAULTS).forEach((key) => {
-        localStorage.removeItem(`linkual_${key}`);
-        try {
-          if (typeof _GM_deleteValue !== "undefined") {
-            _GM_deleteValue(`linkual_${key}`);
-          }
-        } catch (e) {
-        }
+  async function requestJson({
+    url,
+    method = "GET",
+    headers = {},
+    body,
+    timeoutMs = 15e3
+  }) {
+    if (typeof _GM_xmlhttpRequest !== "undefined") {
+      return new Promise((resolve, reject) => {
+        _GM_xmlhttpRequest({
+          method,
+          url,
+          headers,
+          data: body,
+          timeout: timeoutMs,
+          onload: (res) => {
+            if (res.status < 200 || res.status >= 300) {
+              reject(new Error(formatHttpError(res.status, res.responseText)));
+              return;
+            }
+            const text2 = String(res.responseText || "").trim();
+            if (!text2) {
+              resolve({});
+              return;
+            }
+            try {
+              resolve(JSON.parse(text2));
+            } catch (err) {
+              const message = err instanceof Error ? err.message : String(err);
+              reject(new Error(`响应 JSON 解析失败: ${message}`));
+            }
+          },
+          onerror: () => reject(new Error(`GM_xmlhttpRequest 网络请求被拦截或断开: ${url}`)),
+          ontimeout: () => reject(new Error(`请求超时 (${Math.ceil(timeoutMs / 1e3)}s)`)),
+          onabort: () => reject(new Error("请求已取消"))
+        });
       });
     }
-  };
+    const abortController = new AbortController();
+    const timeoutId = setTimeout(() => abortController.abort(), timeoutMs);
+    try {
+      console.warn("[Linkual] GM_xmlhttpRequest 不可用，正在使用 fetch 发送请求:", url);
+      const response = await fetch(url, {
+        method,
+        headers,
+        body,
+        signal: abortController.signal
+      });
+      const text2 = await response.text();
+      if (!response.ok) {
+        throw new Error(formatHttpError(response.status, text2));
+      }
+      if (!text2.trim()) {
+        return {};
+      }
+      return JSON.parse(text2);
+    } catch (err) {
+      if ((err == null ? void 0 : err.name) === "AbortError") {
+        throw new Error(`fetch 请求超时 (${Math.ceil(timeoutMs / 1e3)}s): ${url}`);
+      }
+      const message = err instanceof Error ? err.message : String(err);
+      throw new Error(`fetch 请求失败: ${message}`);
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
   const QUEUE_STORAGE_KEY = "linkual_vocab_queue";
   const QUEUE_COUNT_EVENT = "linkual_vocab_queue_count";
   const QUEUE_TOGGLE_EVENT = "linkual_vocab_queue_toggle";
@@ -13333,28 +14529,27 @@
       updatedAt: Number.isFinite(updatedAt) ? updatedAt : 0
     };
   };
-  const readStoredQueueSnapshot = () => {
-    const snapshots = [];
-    try {
-      if (typeof _GM_getValue !== "undefined") {
-        const snapshot = parseQueueSnapshot(_GM_getValue(QUEUE_STORAGE_KEY));
-        if (snapshot) snapshots.push(snapshot);
-      }
-    } catch (e) {
+  function readStoredQueueSnapshot() {
+    if (typeof _GM_getValue !== "undefined") {
+      const snapshot = parseQueueSnapshot(_GM_getValue(QUEUE_STORAGE_KEY));
+      if (snapshot) return snapshot;
     }
+    let raw;
     try {
-      const snapshot = parseQueueSnapshot(localStorage.getItem(QUEUE_STORAGE_KEY));
-      if (snapshot) snapshots.push(snapshot);
-    } catch (e) {
+      raw = localStorage.getItem(QUEUE_STORAGE_KEY);
+    } catch {
     }
-    if (snapshots.length === 0) return { tasks: [], updatedAt: 0 };
-    return snapshots.reduce((latest, snapshot) => {
-      if (snapshot.updatedAt > latest.updatedAt) return snapshot;
-      if (snapshot.updatedAt === latest.updatedAt && snapshot.tasks.length > latest.tasks.length) return snapshot;
-      return latest;
-    });
+    const legacy = parseQueueSnapshot(raw);
+    if (legacy) return legacy;
+    return { tasks: [], updatedAt: 0 };
+  }
+  const readStoredQueue = () => {
+    try {
+      return readStoredQueueSnapshot().tasks;
+    } catch {
+      return [];
+    }
   };
-  const readStoredQueue = () => readStoredQueueSnapshot().tasks;
   const getNextUpdatedAt = (baseUpdatedAt = 0) => {
     const next = Math.max(Date.now(), lastQueueUpdatedAt + 1, baseUpdatedAt + 1);
     lastQueueUpdatedAt = next;
@@ -13369,21 +14564,14 @@
       tasks: tasks.map(sanitizeTask)
     };
     const serialized = JSON.stringify(envelope);
-    let wrote = false;
-    try {
-      if (typeof _GM_setValue !== "undefined") {
-        _GM_setValue(QUEUE_STORAGE_KEY, serialized);
-        wrote = true;
+    if (typeof _GM_setValue !== "undefined") {
+      _GM_setValue(QUEUE_STORAGE_KEY, serialized);
+      try {
+        localStorage.removeItem(QUEUE_STORAGE_KEY);
+      } catch {
       }
-    } catch (e) {
-    }
-    try {
+    } else {
       localStorage.setItem(QUEUE_STORAGE_KEY, serialized);
-      wrote = true;
-    } catch (e) {
-    }
-    if (!wrote) {
-      throw new Error("队列写入失败");
     }
     return envelope;
   };
@@ -13391,7 +14579,7 @@
     const envelope = writeStoredQueue([]);
     emitQueueCount(envelope.tasks);
     window.dispatchEvent(new CustomEvent(QUEUE_CHANGED_EVENT, {
-      detail: { tasks: envelope.tasks, updatedAt: envelope.updatedAt }
+      detail: { updatedAt: envelope.updatedAt }
     }));
   };
   const emitQueueCount = (tasks) => {
@@ -13402,7 +14590,7 @@
   const emitQueueChanged = (tasks, updatedAt) => {
     emitQueueCount(tasks);
     window.dispatchEvent(new CustomEvent(QUEUE_CHANGED_EVENT, {
-      detail: { tasks, updatedAt }
+      detail: { updatedAt }
     }));
   };
   const createVocabTask = (input) => {
@@ -13428,11 +14616,1613 @@
   };
   const enqueueVocabTask = (input) => {
     const task = createVocabTask(input);
-    const current = readStoredQueue();
-    const nextTasks = [task, ...current];
+    const current2 = readStoredQueue();
+    const nextTasks = [task, ...current2];
     const envelope = writeStoredQueue(nextTasks);
     emitQueueChanged(envelope.tasks, envelope.updatedAt);
     return task;
+  };
+  const VOCAB_LLM_SYSTEM_PROMPT = `你是一个专业的英文翻译和词典 API 引擎。
+请根据目标词或短语及其上下文，生成适合写入生词本的 JSON。
+
+要求：
+1. 不要输出 pronunciation、音标或任何发音字段。
+2. definitions 只给目标词在当前上下文中最贴切的 1-3 条中文释义，格式为“词性. 中文释义”，释义必须以中文为主，不能是纯英文。
+3. examples 必须包含且只包含一个例句对象；text 必须与用户提供的上下文完全一致。
+4. examples[0].explanation 必须是自然、完整的中文解释，既翻译上下文，也点明目标词在此处的具体含义。
+5. examples[0].focusWords 只放真正需要聚焦的词或最小必要词组，优先使用上下文中出现的原始形态。
+6. 只输出合法 JSON，不要输出 markdown、代码块、注释或额外说明。
+
+JSON 格式：
+{
+  "definitions": ["vt. 放弃，抛弃（在此语境下）"],
+  "examples": [
+    {
+      "text": "原始上下文句子",
+      "explanation": "自然中文解释。",
+      "focusWords": ["目标词"]
+    }
+  ]
+}`;
+  const parseLlmJson = (rawText) => {
+    var _a;
+    const trimmed = rawText.trim();
+    const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+    const candidate = fenced ? fenced[1] : ((_a = trimmed.match(/\{[\s\S]*\}/)) == null ? void 0 : _a[0]) || trimmed;
+    return JSON.parse(candidate);
+  };
+  const LlmResultPreview = ({ result }) => {
+    var _a;
+    if (!hasUsableLlmResult(result)) return null;
+    const explanation = getLlmExplanation(result);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { background: "#f4f4f5", padding: "8px", borderRadius: "6px", fontSize: "12px", marginBottom: "10px" }, children: [
+      ((_a = result == null ? void 0 : result.definitions) == null ? void 0 : _a.length) ? /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { style: { margin: "4px 0", paddingLeft: "16px", color: "#444" }, children: result.definitions.map((d, i) => /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: d }, i)) }) : null,
+      explanation ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { color: "#1976d2", fontStyle: "italic" }, children: [
+        "解析: ",
+        explanation
+      ] }) : null
+    ] });
+  };
+  const VocabQueue = () => {
+    const [isOpen, setIsOpen] = reactExports.useState(false);
+    const [isBulkSending, setIsBulkSending] = reactExports.useState(false);
+    const [tasks, setTasks] = reactExports.useState(readStoredQueue);
+    const updateStoredTasks = (updater) => {
+      setTasks((prev) => {
+        const storedTasks = readStoredQueue();
+        const baseTasks = JSON.stringify(prev) === JSON.stringify(storedTasks) ? prev : storedTasks;
+        const nextTasks = updater(baseTasks);
+        const envelope = writeStoredQueue(nextTasks);
+        emitQueueCount(envelope.tasks);
+        return envelope.tasks;
+      });
+    };
+    reactExports.useEffect(() => {
+      const syncQueue = () => {
+        const storedTasks = readStoredQueue();
+        setTasks((prev) => JSON.stringify(prev) === JSON.stringify(storedTasks) ? prev : storedTasks);
+        emitQueueCount(storedTasks);
+      };
+      const syncAcrossTabs = (e) => {
+        if (e.key === QUEUE_STORAGE_KEY) syncQueue();
+      };
+      const toggleQueue = () => {
+        syncQueue();
+        setIsOpen((prev) => !prev);
+      };
+      const reportCount = () => emitQueueCount(readStoredQueue());
+      const enqueueFromEvent = (event) => {
+        const detail = event.detail || {};
+        try {
+          enqueueVocabTask(detail);
+        } catch (err) {
+          console.error("[Linkual] 加入制卡队列失败:", err);
+        }
+      };
+      window.addEventListener("storage", syncAcrossTabs);
+      window.addEventListener("focus", syncQueue);
+      window.addEventListener(QUEUE_TOGGLE_EVENT, toggleQueue);
+      window.addEventListener(QUEUE_REQUEST_COUNT_EVENT, reportCount);
+      window.addEventListener(QUEUE_CHANGED_EVENT, syncQueue);
+      window.addEventListener("linkual-add-vocab", enqueueFromEvent);
+      reportCount();
+      return () => {
+        window.removeEventListener("storage", syncAcrossTabs);
+        window.removeEventListener("focus", syncQueue);
+        window.removeEventListener(QUEUE_TOGGLE_EVENT, toggleQueue);
+        window.removeEventListener(QUEUE_REQUEST_COUNT_EVENT, reportCount);
+        window.removeEventListener(QUEUE_CHANGED_EVENT, syncQueue);
+        window.removeEventListener("linkual-add-vocab", enqueueFromEvent);
+      };
+    }, []);
+    const handleFetchLlm = (taskId) => {
+      const task = tasks.find((t) => t.id === taskId);
+      if (!task) return;
+      const apiKey = ConfigService.get("api_key");
+      const apiUrl = ConfigService.get("api_url");
+      const apiModel = ConfigService.get("api_model");
+      if (!apiKey) {
+        alert("请先在设置中配置 API Key");
+        return;
+      }
+      updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: "fetching_llm", error: null, rawJson: "" } : t));
+      let generatedJsonStr = "";
+      fetchLlmStream({
+        apiUrl,
+        apiKey,
+        apiModel,
+        systemPrompt: VOCAB_LLM_SYSTEM_PROMPT,
+        userPrompt: `目标词或短语：${task.word}
+上下文：${task.context}`,
+        timeoutSec: 30,
+        onData: (chunk) => {
+          generatedJsonStr += chunk;
+          updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, rawJson: generatedJsonStr } : t));
+        },
+        onError: (err) => {
+          updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: "failed", error: err } : t));
+        },
+        onDone: () => {
+          let parsed = {};
+          try {
+            parsed = sanitizeLlmResult(parseLlmJson(generatedJsonStr));
+          } catch (e) {
+            const message = e instanceof Error ? e.message : String(e);
+            updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: "failed", error: `LLM 返回 JSON 解析失败: ${message}`, rawJson: generatedJsonStr } : t));
+            return;
+          }
+          if (!hasUsableLlmResult(parsed)) {
+            updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: "failed", error: "LLM 未返回可用释义 JSON", rawJson: generatedJsonStr } : t));
+            return;
+          }
+          updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: "idle", llmResult: parsed, rawJson: generatedJsonStr } : t));
+        }
+      });
+    };
+    const sendTaskToServer = (sendingTask) => {
+      var _a;
+      const serverUrl = ConfigService.get("lan_sync_url").trim();
+      if (!/^https?:\/\/[^/\s]+/i.test(serverUrl)) {
+        return Promise.reject(new Error("请先在 API 设置中填写完整的后端生词添加地址"));
+      }
+      const payload = {
+        word: sendingTask.word,
+        context: sendingTask.context,
+        source: sendingTask.source,
+        source_url: sendingTask.source_url || ((_a = sendingTask.youtube) == null ? void 0 : _a.url) || "",
+        youtube: sendingTask.youtube,
+        date: sendingTask.date,
+        llm_result: sanitizeLlmResult(sendingTask.llmResult),
+        fetch_llm: false,
+        category: sendingTask.category
+      };
+      return requestJson({
+        url: serverUrl,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        timeoutMs: 15e3
+      });
+    };
+    const handleSend = (taskId, deleteOnSuccess) => {
+      const sendingTask = tasks.find((t) => t.id === taskId);
+      if (!sendingTask || !canSendTask(sendingTask)) return;
+      updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: "sending", error: null } : t));
+      sendTaskToServer(sendingTask).then(() => {
+        if (deleteOnSuccess) {
+          updateStoredTasks((prev) => prev.filter((t) => t.id !== taskId));
+        } else {
+          updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: "success" } : t));
+        }
+      }).catch((err) => {
+        const message = err instanceof Error ? err.message : "请求异常";
+        updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: "failed", error: message } : t));
+      });
+    };
+    const handleSendAllAndDelete = async () => {
+      const tasksToSend = readStoredQueue().filter(canSendTask);
+      if (tasksToSend.length === 0 || isBulkSending) return;
+      const sendingTaskIds = new Set(tasksToSend.map((task) => task.id));
+      setIsBulkSending(true);
+      updateStoredTasks((prev) => prev.map((t) => sendingTaskIds.has(t.id) ? { ...t, status: "sending", error: null } : t));
+      try {
+        for (const task of tasksToSend) {
+          try {
+            await sendTaskToServer(task);
+            updateStoredTasks((prev) => prev.filter((t) => t.id !== task.id));
+          } catch (err) {
+            const message = err instanceof Error ? err.message : "请求异常";
+            updateStoredTasks((prev) => prev.map((t) => t.id === task.id ? { ...t, status: "failed", error: message } : t));
+          }
+        }
+      } finally {
+        setIsBulkSending(false);
+      }
+    };
+    const handleDeleteTask = (taskId) => {
+      updateStoredTasks((prev) => prev.filter((t) => t.id !== taskId));
+    };
+    const handleClearAll = () => {
+      if (window.confirm("确定清空当前队列中所有的缓存词卡吗？")) {
+        setTasks([]);
+        clearStoredQueue();
+      }
+    };
+    tasks.filter((t) => t.status !== "success").length;
+    const sendableCount = tasks.filter(canSendTask).length;
+    const bulkSendDisabled = isBulkSending || sendableCount === 0;
+    if (!isOpen) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "linkual-vocab-queue-panel-wrap", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-vocab-queue-panel", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { padding: "12px", borderBottom: "1px solid #e4e4e7", background: "#fafafa", display: "flex", flexDirection: "column", gap: "8px" }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { style: { fontSize: "14px", color: "#333" }, children: "制卡队列" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => setIsOpen(false),
+              style: { border: "none", background: "#eee", color: "#333", cursor: "pointer", borderRadius: "4px", width: "28px", height: "28px", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0 },
+              "aria-label": "关闭队列",
+              title: "关闭队列",
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 15, strokeWidth: 2.3 })
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "8px", flexWrap: "wrap" }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              onClick: handleSendAllAndDelete,
+              disabled: bulkSendDisabled,
+              style: { border: "none", background: bulkSendDisabled ? "#a7f3d0" : "#10b981", color: "#fff", cursor: bulkSendDisabled ? "not-allowed" : "pointer", fontSize: "12px", fontWeight: "bold", borderRadius: "4px", padding: "5px 9px" },
+              children: isBulkSending ? "批量发送中..." : "一键发送并删除"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: handleClearAll, style: { border: "none", background: "none", color: "#f44336", cursor: "pointer", fontSize: "12px", fontWeight: "bold" }, children: "清空全部队列" })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { flex: 1, overflowY: "auto", padding: "12px", display: "flex", flexDirection: "column", gap: "12px", background: "#f9f9f9" }, children: [
+        tasks.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { textAlign: "center", color: "#999", marginTop: "40px", fontSize: "13px" }, children: "暂无待处理单词" }),
+        tasks.map((t) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { padding: "12px", border: "1px solid #eaeaea", borderRadius: "8px", background: "#fff", boxShadow: "0 2px 5px rgba(0,0,0,0.02)" }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }, children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { style: { fontSize: "16px", color: "#333" }, children: t.word }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { style: { fontSize: "11px", padding: "2px 6px", borderRadius: "10px", background: t.status === "success" ? "#e8f5e9" : t.status === "failed" ? "#ffebee" : "#e3f2fd", color: t.status === "success" ? "#4caf50" : t.status === "failed" ? "#f44336" : "#1976d2" }, children: [
+              t.status === "idle" && (hasUsableLlmResult(t.llmResult) ? "释义已就绪" : "等待操作"),
+              t.status === "fetching_llm" && "正在解析...",
+              t.status === "sending" && "发送中...",
+              t.status === "success" && "发送成功",
+              t.status === "failed" && "操作失败"
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: "12px", color: "#666", marginBottom: "8px", paddingBottom: "8px", borderBottom: "1px dashed #eee" }, children: t.context }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: "11px", color: "#e53935", marginBottom: "8px", display: "flex", justifyContent: "space-between" }, children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: "4px" }, children: [
+              t.youtube && /* @__PURE__ */ jsxRuntimeExports.jsx(CirclePlay, { size: 12, strokeWidth: 2.2 }),
+              t.youtube ? `YouTube 捕获: ${t.youtube.timestamp}s` : "本地字幕记录"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "#888", fontStyle: "italic", maxWidth: "150px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: t.source })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(LlmResultPreview, { result: t.llmResult }),
+          t.error && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { color: "#f44336", fontSize: "11px", marginBottom: "8px" }, children: t.error }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "12px" }, children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "button",
+              {
+                onClick: () => handleFetchLlm(t.id),
+                disabled: t.status === "fetching_llm" || t.status === "sending",
+                style: { flex: "1 1 auto", padding: "6px 10px", background: "#f4f4f5", color: "#333", border: "1px solid #ccc", borderRadius: "4px", cursor: "pointer", fontSize: "12px", fontWeight: "bold" },
+                children: "请求释义"
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "button",
+              {
+                onClick: () => handleSend(t.id, true),
+                disabled: !canSendTask(t),
+                style: { flex: "1 1 auto", padding: "6px 10px", background: canSendTask(t) ? "#10b981" : "#a7f3d0", color: "#fff", border: "none", borderRadius: "4px", cursor: canSendTask(t) ? "pointer" : "not-allowed", fontSize: "12px", fontWeight: "bold" },
+                children: "发送并删除"
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "button",
+              {
+                onClick: () => handleSend(t.id, false),
+                disabled: !canSendTask(t),
+                style: { flex: "1 1 auto", padding: "6px 10px", background: canSendTask(t) ? "#3b82f6" : "#bfdbfe", color: "#fff", border: "none", borderRadius: "4px", cursor: canSendTask(t) ? "pointer" : "not-allowed", fontSize: "12px", fontWeight: "bold" },
+                children: "发送并保留"
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => handleDeleteTask(t.id), style: { padding: "6px 12px", background: "transparent", color: "#f44336", border: "1px solid #f44336", borderRadius: "4px", cursor: "pointer", fontSize: "12px" }, children: "丢弃" })
+          ] })
+        ] }, t.id))
+      ] })
+    ] }) });
+  };
+  const SENTENCE_PATTERN$1 = /[^.!?。！？]+[.!?。！？]+["'”’）)]*|[^.!?。！？]+$/g;
+  function normalizeSentence(value) {
+    return value.replace(/\s+/g, " ").trim();
+  }
+  function splitSentences(value) {
+    return Array.from(value.matchAll(SENTENCE_PATTERN$1)).map((match) => normalizeSentence(match[0] || "")).filter(Boolean);
+  }
+  function alignSentencePairs(source, translation) {
+    const sourceSentences = splitSentences(source);
+    const translatedSentences = splitSentences(translation);
+    if (sourceSentences.length === 0 || translatedSentences.length === 0) return [];
+    return translatedSentences.map((translatedSentence, translationIndex) => {
+      const sourceIndex = sourceSentences.length === translatedSentences.length ? translationIndex : Math.min(
+        sourceSentences.length - 1,
+        Math.floor(translationIndex * sourceSentences.length / translatedSentences.length)
+      );
+      return {
+        sourceIndex,
+        translationIndex,
+        source: sourceSentences[sourceIndex] || sourceSentences[sourceSentences.length - 1] || "",
+        translation: translatedSentence
+      };
+    });
+  }
+  function createTextModel(root2) {
+    const walker = document.createTreeWalker(root2, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    let text2 = "";
+    const points = [];
+    while (node) {
+      const textNode = node;
+      const parent = textNode.parentElement;
+      if (parent && !parent.closest("[data-linkual-article-host], script, style, noscript")) {
+        const value = textNode.nodeValue || "";
+        for (let index2 = 0; index2 < value.length; index2 += 1) {
+          const character = value[index2] || "";
+          if (/\s/.test(character)) {
+            if (text2.endsWith(" ")) continue;
+            text2 += " ";
+            points.push({ node: textNode, offset: index2 });
+          } else {
+            text2 += character;
+            points.push({ node: textNode, offset: index2 });
+          }
+        }
+      }
+      node = walker.nextNode();
+    }
+    return { text: text2.trim(), points };
+  }
+  function findSentenceRange(root2, sentence) {
+    const model = createTextModel(root2);
+    const target = normalizeSentence(sentence);
+    if (!target) return null;
+    const start = model.text.indexOf(target);
+    if (start < 0) return null;
+    const end = start + target.length - 1;
+    const startPoint = model.points[start];
+    const endPoint = model.points[end];
+    if (!startPoint || !endPoint) return null;
+    const range = document.createRange();
+    range.setStart(startPoint.node, startPoint.offset);
+    range.setEnd(endPoint.node, endPoint.offset + 1);
+    return range;
+  }
+  function getSentenceIndexAtPoint(root2, event, source) {
+    var _a, _b;
+    const getCaretRange = document;
+    const range = (_a = getCaretRange.caretRangeFromPoint) == null ? void 0 : _a.call(getCaretRange, event.clientX, event.clientY);
+    const position = range || ((_b = getCaretRange.caretPositionFromPoint) == null ? void 0 : _b.call(getCaretRange, event.clientX, event.clientY));
+    if (!position) return -1;
+    const caret = "startContainer" in position ? position : (() => {
+      const next = document.createRange();
+      next.setStart(position.offsetNode, position.offset);
+      next.collapse(true);
+      return next;
+    })();
+    if (!root2.contains(caret.startContainer)) return -1;
+    const before = document.createRange();
+    before.selectNodeContents(root2);
+    before.setEnd(caret.startContainer, caret.startOffset);
+    const offset = normalizeSentence(before.toString()).length;
+    const sentences = splitSentences(source);
+    let cursor = 0;
+    for (let index2 = 0; index2 < sentences.length; index2 += 1) {
+      const sentence = sentences[index2] || "";
+      if (offset <= cursor + sentence.length) return index2;
+      cursor += sentence.length + 1;
+    }
+    return sentences.length - 1;
+  }
+  const LINKUAL_NAVIGATION_EVENT$1 = "linkual_navigation";
+  const INITIAL_TRANSLATION_CONCURRENCY = 4;
+  const MIN_TRANSLATION_CONCURRENCY = 1;
+  const MAX_TRANSLATION_CONCURRENCY = 8;
+  const HEALTHY_RESPONSES_TO_SCALE = 3;
+  const RATE_LIMIT_ERROR_PATTERN = /(?:429|rate\s*limit|too\s*many\s*requests|限流|请求过多)/i;
+  const WEB_MATH_FORMAT_INSTRUCTION = "所有数学公式必须使用 LaTeX；行内公式用 $...$ 包裹，行间公式或独立成行的公式用 $$...$$ 包裹。";
+  const WEB_MARKDOWN_TABLE_FORMAT_INSTRUCTION = "如果输入包含表格或表格状数据，必须输出 GitHub Flavored Markdown 表格；表格单元格中的公式同样遵守 $...$ 和 $$...$$ 规则。";
+  const ArticleTranslationContext = reactExports.createContext(null);
+  function getWebTranslationSystemPrompt(targetLanguage, promptTemplate) {
+    const basePrompt = promptTemplate || `你是专业学术翻译。请将输入内容准确翻译成${targetLanguage}。保留变量名、引用标记和段落语气；只输出译文，不要解释，不要添加标题。`;
+    return [WEB_MATH_FORMAT_INSTRUCTION, WEB_MARKDOWN_TABLE_FORMAT_INSTRUCTION].reduce((prompt, instruction) => prompt.includes(instruction) ? prompt : `${prompt}
+${instruction}`, basePrompt);
+  }
+  const ArticleTranslationProvider = ({ enabled, children }) => {
+    const [paragraphs, setParagraphs] = reactExports.useState([]);
+    const [pageUrl, setPageUrl] = reactExports.useState(window.location.href);
+    const [translations, setTranslations] = reactExports.useState({});
+    const [isTranslatingAll, setIsTranslatingAll] = reactExports.useState(false);
+    const [translationConcurrency, setTranslationConcurrency] = reactExports.useState(INITIAL_TRANSLATION_CONCURRENCY);
+    const abortsRef = reactExports.useRef(/* @__PURE__ */ new Map());
+    const allRunIdRef = reactExports.useRef(0);
+    const concurrencyRef = reactExports.useRef(INITIAL_TRANSLATION_CONCURRENCY);
+    const healthyResponsesRef = reactExports.useRef(0);
+    const translationsRef = reactExports.useRef(translations);
+    reactExports.useEffect(() => {
+      translationsRef.current = translations;
+    }, [translations]);
+    const getTargetLanguage = () => ConfigService.get("web_target_language").trim() || "简体中文";
+    const cacheScopeRef = reactExports.useRef(`${window.location.href}
+${ConfigService.get("web_target_language").trim() || "简体中文"}`);
+    const hydrateCache = reactExports.useCallback((nextParagraphs, nextUrl) => {
+      const cache2 = getArticleTranslationCache(nextUrl, getTargetLanguage());
+      if (!cache2) return {};
+      return nextParagraphs.reduce((result, paragraph) => {
+        const entry = cache2.entries[paragraph.id];
+        if (entry && entry.sourceText === paragraph.text && entry.text) {
+          result[paragraph.id] = { status: "done", text: entry.text, sentences: entry.sentences };
+        }
+        return result;
+      }, {});
+    }, []);
+    const syncParagraphs = reactExports.useCallback(() => {
+      if (!enabled) return;
+      const nextParagraphs = collectArticleParagraphs();
+      const nextUrl = window.location.href;
+      const nextCacheScope = `${nextUrl}
+${getTargetLanguage()}`;
+      const nextHosts = new Set(nextParagraphs.map((paragraph) => paragraph.host));
+      removeArticleTranslationHosts(nextHosts);
+      setParagraphs((previous) => {
+        const unchanged = previous.length === nextParagraphs.length && previous.every((paragraph, index2) => {
+          var _a, _b;
+          return paragraph.element === ((_a = nextParagraphs[index2]) == null ? void 0 : _a.element) && paragraph.text === ((_b = nextParagraphs[index2]) == null ? void 0 : _b.text);
+        });
+        return unchanged ? previous : nextParagraphs;
+      });
+      setTranslations((previous) => {
+        const cached = hydrateCache(nextParagraphs, nextUrl);
+        if (cacheScopeRef.current !== nextCacheScope) {
+          cacheScopeRef.current = nextCacheScope;
+          return cached;
+        }
+        return Object.keys(cached).length > 0 ? { ...previous, ...cached } : previous;
+      });
+      setPageUrl((previous) => {
+        if (previous === nextUrl) return previous;
+        allRunIdRef.current += 1;
+        abortsRef.current.forEach((abort) => abort());
+        abortsRef.current.clear();
+        setTranslations(hydrateCache(nextParagraphs, nextUrl));
+        setIsTranslatingAll(false);
+        return nextUrl;
+      });
+    }, [enabled, hydrateCache]);
+    reactExports.useEffect(() => {
+      if (!enabled) {
+        allRunIdRef.current += 1;
+        abortsRef.current.forEach((abort) => abort());
+        abortsRef.current.clear();
+        setParagraphs([]);
+        setTranslations({});
+        setIsTranslatingAll(false);
+        removeArticleTranslationHosts();
+        return void 0;
+      }
+      syncParagraphs();
+      const interval = window.setInterval(syncParagraphs, 1200);
+      window.addEventListener(LINKUAL_NAVIGATION_EVENT$1, syncParagraphs);
+      window.addEventListener("popstate", syncParagraphs);
+      window.addEventListener("hashchange", syncParagraphs);
+      window.addEventListener("linkual_settings_updated", syncParagraphs);
+      const refreshCurrentCache = () => {
+        const currentParagraphs = collectArticleParagraphs();
+        setTranslations(hydrateCache(currentParagraphs, window.location.href));
+      };
+      window.addEventListener(CACHE_UPDATED_EVENT, refreshCurrentCache);
+      return () => {
+        window.clearInterval(interval);
+        window.removeEventListener(LINKUAL_NAVIGATION_EVENT$1, syncParagraphs);
+        window.removeEventListener("popstate", syncParagraphs);
+        window.removeEventListener("hashchange", syncParagraphs);
+        window.removeEventListener("linkual_settings_updated", syncParagraphs);
+        window.removeEventListener(CACHE_UPDATED_EVENT, refreshCurrentCache);
+        abortsRef.current.forEach((abort) => abort());
+        abortsRef.current.clear();
+        removeArticleTranslationHosts();
+      };
+    }, [enabled, syncParagraphs]);
+    const translateParagraphRequest = reactExports.useCallback((paragraph) => {
+      var _a;
+      const apiKey = ConfigService.get("api_key").trim();
+      const apiUrl = ConfigService.get("api_url").trim();
+      const apiModel = ConfigService.get("api_model").trim();
+      const timeout = parseInt(ConfigService.get("api_timeout"), 10) || 60;
+      const targetLanguage = getTargetLanguage();
+      const promptTemplate = ConfigService.get("web_translation_prompt").trim();
+      if (!apiKey) {
+        setTranslations((previous) => ({
+          ...previous,
+          [paragraph.id]: { status: "error", text: "", error: "请先在设置中填入 API Key" }
+        }));
+        return Promise.resolve({ success: false, aborted: false, error: "请先在设置中填入 API Key", elapsedMs: 0 });
+      }
+      (_a = abortsRef.current.get(paragraph.id)) == null ? void 0 : _a();
+      setTranslations((previous) => ({
+        ...previous,
+        [paragraph.id]: { status: "loading", text: "" }
+      }));
+      return new Promise((resolve) => {
+        let content = "";
+        let settled = false;
+        const startedAt = Date.now();
+        const finish = (success, error) => {
+          if (settled) return;
+          settled = true;
+          abortsRef.current.delete(paragraph.id);
+          if (success) {
+            setTranslations((previous) => ({
+              ...previous,
+              [paragraph.id]: {
+                status: "done",
+                text: content.trim(),
+                sentences: alignSentencePairs(paragraph.text, content.trim())
+              }
+            }));
+            saveArticleTranslation(window.location.href, targetLanguage, paragraph.id, {
+              sourceText: paragraph.text,
+              text: content.trim(),
+              sentences: alignSentencePairs(paragraph.text, content.trim())
+            });
+          } else if (error === "ABORTED") {
+            setTranslations((previous) => ({
+              ...previous,
+              [paragraph.id]: { status: "idle", text: "" }
+            }));
+          } else {
+            setTranslations((previous) => ({
+              ...previous,
+              [paragraph.id]: { status: "error", text: content, error: error || "翻译失败，请重试" }
+            }));
+          }
+          resolve({
+            success,
+            error,
+            aborted: error === "ABORTED",
+            elapsedMs: Date.now() - startedAt
+          });
+        };
+        const request = fetchLlmStream({
+          apiUrl,
+          apiKey,
+          apiModel,
+          stream: false,
+          timeoutSec: timeout,
+          systemPrompt: getWebTranslationSystemPrompt(targetLanguage, promptTemplate),
+          userPrompt: `请将下面这一个网页论文段落或表格翻译成${targetLanguage}：
+
+${paragraph.text}`,
+          onData: (chunk) => {
+            content += chunk;
+            setTranslations((previous) => ({
+              ...previous,
+              [paragraph.id]: { status: "loading", text: content }
+            }));
+          },
+          onError: (error) => finish(false, error),
+          onDone: () => finish(true)
+        });
+        abortsRef.current.set(paragraph.id, request.abort);
+      });
+    }, []);
+    const translateParagraph = reactExports.useCallback(async (paragraph) => (await translateParagraphRequest(paragraph)).success, [translateParagraphRequest]);
+    const adaptTranslationConcurrency = reactExports.useCallback((result, timeoutSec) => {
+      if (result.aborted) return;
+      const slowResponseLimit = Math.max(5e3, timeoutSec * 1e3 * 0.65);
+      const shouldReduce = !result.success || result.elapsedMs >= slowResponseLimit;
+      if (shouldReduce) {
+        healthyResponsesRef.current = 0;
+        const isRateLimited = RATE_LIMIT_ERROR_PATTERN.test(result.error || "");
+        const nextConcurrency2 = isRateLimited ? Math.max(MIN_TRANSLATION_CONCURRENCY, Math.floor(concurrencyRef.current / 2)) : Math.max(MIN_TRANSLATION_CONCURRENCY, concurrencyRef.current - 1);
+        concurrencyRef.current = nextConcurrency2;
+        setTranslationConcurrency(nextConcurrency2);
+        return;
+      }
+      healthyResponsesRef.current += 1;
+      if (healthyResponsesRef.current < HEALTHY_RESPONSES_TO_SCALE) return;
+      healthyResponsesRef.current = 0;
+      const nextConcurrency = Math.min(
+        MAX_TRANSLATION_CONCURRENCY,
+        concurrencyRef.current + 1
+      );
+      concurrencyRef.current = nextConcurrency;
+      setTranslationConcurrency(nextConcurrency);
+    }, []);
+    const translateAll = reactExports.useCallback(async () => {
+      if (isTranslatingAll || paragraphs.length === 0) return;
+      const runId = allRunIdRef.current + 1;
+      allRunIdRef.current = runId;
+      setIsTranslatingAll(true);
+      healthyResponsesRef.current = 0;
+      const timeout = parseInt(ConfigService.get("api_timeout"), 10) || 60;
+      const queue = paragraphs.filter((paragraph) => {
+        var _a;
+        return ((_a = translationsRef.current[paragraph.id]) == null ? void 0 : _a.status) !== "done";
+      });
+      await new Promise((resolve) => {
+        let cursor = 0;
+        let activeCount = 0;
+        let settled = false;
+        const finish = () => {
+          if (settled || activeCount > 0 || cursor < queue.length && allRunIdRef.current === runId) return;
+          settled = true;
+          if (allRunIdRef.current === runId) setIsTranslatingAll(false);
+          resolve();
+        };
+        const pump = () => {
+          if (allRunIdRef.current !== runId) {
+            finish();
+            return;
+          }
+          while (activeCount < concurrencyRef.current && cursor < queue.length) {
+            const paragraph = queue[cursor];
+            cursor += 1;
+            activeCount += 1;
+            void translateParagraphRequest(paragraph).then((result) => {
+              adaptTranslationConcurrency(result, timeout);
+            }).finally(() => {
+              activeCount -= 1;
+              pump();
+              finish();
+            });
+          }
+          finish();
+        };
+        pump();
+      });
+    }, [adaptTranslationConcurrency, isTranslatingAll, paragraphs, translateParagraphRequest]);
+    const stopTranslation = reactExports.useCallback(() => {
+      allRunIdRef.current += 1;
+      abortsRef.current.forEach((abort) => abort());
+      abortsRef.current.clear();
+      setIsTranslatingAll(false);
+    }, []);
+    reactExports.useEffect(() => () => {
+      allRunIdRef.current += 1;
+      abortsRef.current.forEach((abort) => abort());
+    }, [pageUrl]);
+    const doneCount = reactExports.useMemo(() => paragraphs.reduce((count, paragraph) => {
+      var _a;
+      return ((_a = translations[paragraph.id]) == null ? void 0 : _a.status) === "done" ? count + 1 : count;
+    }, 0), [paragraphs, translations]);
+    const value = reactExports.useMemo(() => ({
+      paragraphs,
+      translations,
+      isPageSupported: paragraphs.length > 0,
+      doneCount,
+      isTranslatingAll,
+      translationConcurrency,
+      translateParagraph,
+      translateAll,
+      stopTranslation,
+      rescan: syncParagraphs
+    }), [doneCount, isTranslatingAll, paragraphs, stopTranslation, syncParagraphs, translateAll, translateParagraph, translationConcurrency, translations]);
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(ArticleTranslationContext.Provider, { value, children });
+  };
+  function useArticleTranslation() {
+    const context = reactExports.useContext(ArticleTranslationContext);
+    if (!context) {
+      throw new Error("useArticleTranslation must be used inside ArticleTranslationProvider");
+    }
+    return context;
+  }
+  const DESKTOP_WIDGET_HEIGHT = 58;
+  const MOBILE_WIDGET_HEIGHT = 132;
+  const COLLAPSED_WIDGET_HEIGHT = 28;
+  const WIDGET_VIEWPORT_MARGIN = 8;
+  const MAX_WORD_SELECTION_LENGTH = 180;
+  const MAX_CONTEXT_SELECTION_LENGTH = 4e3;
+  const CONTEXT_SENTENCE_RADIUS = 2;
+  const SENTENCE_PATTERN = /[^.!?。！？]+[.!?。！？]+["'”’）)]*|[^.!?。！？]+$/g;
+  const LINKUAL_NAVIGATION_EVENT = "linkual_navigation";
+  const FLOATING_BUTTON_MARGIN = 10;
+  const BUBBLE_MARGIN = 12;
+  const BUBBLE_EDGE_OFFSET = 0;
+  const DEFAULT_BUBBLE_TOP_RATIO = 1;
+  const DEFAULT_BUBBLE_WIDTH = 180;
+  const DEFAULT_BUBBLE_HEIGHT = 44;
+  const LEGACY_BUBBLE_STORAGE_KEYS = ["universal_bubble_left", "universal_bubble_top"];
+  const getDefaultExpandedHeight = () => window.matchMedia("(max-width: 720px)").matches ? MOBILE_WIDGET_HEIGHT : DESKTOP_WIDGET_HEIGHT;
+  const getVisualViewportHeight = () => {
+    var _a;
+    const viewportHeight = ((_a = window.visualViewport) == null ? void 0 : _a.height) || window.innerHeight || document.documentElement.clientHeight;
+    const rawHeight = Number(viewportHeight);
+    return Number.isFinite(rawHeight) && rawHeight > 0 ? rawHeight : getDefaultExpandedHeight();
+  };
+  const syncVisualViewportHeightProperty = () => {
+    const viewportHeight = `${getVisualViewportHeight()}px`;
+    document.documentElement.style.setProperty("--linkual-visual-viewport-height", viewportHeight);
+    const root2 = document.getElementById("linkual-root");
+    if (!root2) return;
+    root2.style.setProperty("--linkual-visual-viewport-height", viewportHeight);
+  };
+  const getMaxWidgetHeight = () => Math.max(
+    COLLAPSED_WIDGET_HEIGHT,
+    Math.floor(getVisualViewportHeight() - WIDGET_VIEWPORT_MARGIN)
+  );
+  const clampNumber = (value, min, max) => Math.max(min, Math.min(value, max));
+  const getViewportWidth = () => Math.max(
+    DEFAULT_BUBBLE_WIDTH,
+    window.innerWidth || document.documentElement.clientWidth || DEFAULT_BUBBLE_WIDTH
+  );
+  const getRightScrollbarInset = () => {
+    const viewportWidth = getViewportWidth();
+    const contentWidth = document.documentElement.clientWidth || viewportWidth;
+    return Math.max(BUBBLE_EDGE_OFFSET, Math.ceil(viewportWidth - contentWidth));
+  };
+  const normalizeBubbleSide = (value) => String(value || "").trim() === "left" ? "left" : "right";
+  const normalizeBubbleTopRatio = (value, fallback = DEFAULT_BUBBLE_TOP_RATIO) => {
+    const parsed = Number.parseFloat(String(value ?? ""));
+    if (!Number.isFinite(parsed)) return fallback;
+    return clampNumber(parsed, 0, 1);
+  };
+  const getBubbleViewportBounds = (size) => {
+    const viewportWidth = getViewportWidth();
+    const viewportHeight = Math.max(DEFAULT_BUBBLE_HEIGHT, getVisualViewportHeight());
+    const rightInset = getRightScrollbarInset();
+    const maxLeft = Math.max(BUBBLE_EDGE_OFFSET, viewportWidth - size.width - rightInset);
+    const minTop = BUBBLE_MARGIN;
+    const maxTop = Math.max(minTop, viewportHeight - size.height - BUBBLE_MARGIN);
+    return { viewportWidth, viewportHeight, maxLeft, minTop, maxTop };
+  };
+  const getBubbleTopRatioFromTop = (top, size) => {
+    const bounds = getBubbleViewportBounds(size);
+    if (bounds.maxTop <= bounds.minTop) return 0;
+    const clampedTop = clampNumber(top, bounds.minTop, bounds.maxTop);
+    return clampNumber((clampedTop - bounds.minTop) / (bounds.maxTop - bounds.minTop), 0, 1);
+  };
+  const getBubblePositionFromDock = (side, topRatio, size) => {
+    const bounds = getBubbleViewportBounds(size);
+    const normalizedRatio = normalizeBubbleTopRatio(topRatio);
+    return {
+      left: side === "left" ? BUBBLE_EDGE_OFFSET : bounds.maxLeft,
+      top: bounds.minTop + (bounds.maxTop - bounds.minTop) * normalizedRatio,
+      side,
+      topRatio: normalizedRatio
+    };
+  };
+  const getBubblePositionFromPoint = (left, top, size, preferredSide) => {
+    const bounds = getBubbleViewportBounds(size);
+    const clampedLeft = clampNumber(left, BUBBLE_EDGE_OFFSET, bounds.maxLeft);
+    const clampedTop = clampNumber(top, bounds.minTop, bounds.maxTop);
+    const side = preferredSide || (clampedLeft + size.width / 2 < bounds.viewportWidth / 2 ? "left" : "right");
+    return {
+      left: clampedLeft,
+      top: clampedTop,
+      side,
+      topRatio: getBubbleTopRatioFromTop(clampedTop, size)
+    };
+  };
+  const readBubblePosition = (size) => {
+    const storedSide = String(ConfigService.get("universal_bubble_side") || "").trim();
+    const storedRatio = ConfigService.get("universal_bubble_top_ratio");
+    if (storedSide || storedRatio) {
+      return getBubblePositionFromDock(
+        normalizeBubbleSide(storedSide),
+        normalizeBubbleTopRatio(storedRatio),
+        size
+      );
+    }
+    const legacyLeft = Number.parseFloat(ConfigService.get(LEGACY_BUBBLE_STORAGE_KEYS[0]));
+    const legacyTop = Number.parseFloat(ConfigService.get(LEGACY_BUBBLE_STORAGE_KEYS[1]));
+    if (Number.isFinite(legacyLeft) && Number.isFinite(legacyTop)) {
+      const legacyPosition = getBubblePositionFromPoint(legacyLeft, legacyTop, size);
+      return getBubblePositionFromDock(legacyPosition.side, legacyPosition.topRatio, size);
+    }
+    return getBubblePositionFromDock("right", DEFAULT_BUBBLE_TOP_RATIO, size);
+  };
+  const saveBubblePosition = (position) => {
+    try {
+      ConfigService.set("universal_bubble_side", position.side);
+      ConfigService.set("universal_bubble_top_ratio", position.topRatio.toFixed(4));
+      ConfigService.set("universal_bubble_left", String(Math.round(position.left)));
+      ConfigService.set("universal_bubble_top", String(Math.round(position.top)));
+    } catch (err) {
+      console.warn("[Linkual] 气泡位置保存失败", err);
+    }
+  };
+  const ActionIcon = ({ name }) => {
+    const icons = {
+      add: BadgePlus,
+      queue: ListChecks,
+      settings: Settings$2,
+      expand: PanelTopOpen,
+      collapse: PanelTopClose,
+      translate: Languages,
+      clear: X,
+      word: Type,
+      context: TextAlignStart
+    };
+    const Icon2 = icons[name];
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Icon2, { className: "linkual-universal-button-icon", "aria-hidden": "true", strokeWidth: 2.2 });
+  };
+  const normalizeText = (value) => value.replace(/\s+/g, " ").trim();
+  const getSourceTitle = () => {
+    const title = normalizeText(document.title.replace(/^\(\d+\)\s+/, ""));
+    return title || window.location.hostname || window.location.href;
+  };
+  const getPageUrl = () => window.location.href;
+  const getElementFromNode = (node) => {
+    if (!node) return null;
+    if (node instanceof Element) return node;
+    return node.parentElement;
+  };
+  const isInsideLinkualRoot = (node) => {
+    const element = getElementFromNode(node);
+    return Boolean(element == null ? void 0 : element.closest("#linkual-root"));
+  };
+  const isInsideEditableElement = (node) => {
+    const element = getElementFromNode(node);
+    if (!element) return false;
+    return Boolean(element.closest("input, textarea, select, [contenteditable]"));
+  };
+  const getSelectionScope = (range) => {
+    let element = getElementFromNode(range.commonAncestorContainer);
+    let fallback = null;
+    while (element && element !== document.body && element instanceof HTMLElement) {
+      if (element.id === "linkual-root") return null;
+      const tagName = element.tagName.toLowerCase();
+      const textLength = normalizeText(element.textContent || "").length;
+      if (["article", "main", "section"].includes(tagName) || element.getAttribute("role") === "main") {
+        return element;
+      }
+      if (["p", "li", "blockquote", "td", "th"].includes(tagName)) {
+        fallback = element;
+      } else if (tagName === "div" && textLength > 220 && textLength < 8e3) {
+        return element;
+      }
+      element = element.parentElement;
+    }
+    return fallback || document.body;
+  };
+  const getRangeText = (scope, range, side) => {
+    const scopedRange = document.createRange();
+    scopedRange.selectNodeContents(scope);
+    try {
+      if (side === "before") {
+        scopedRange.setEnd(range.startContainer, range.startOffset);
+      } else {
+        scopedRange.setStart(range.endContainer, range.endOffset);
+      }
+      return scopedRange.toString();
+    } catch (err) {
+      return "";
+    } finally {
+      scopedRange.detach();
+    }
+  };
+  const extractSentenceContext = (beforeText, selectedText, afterText) => {
+    const normalizedBefore = normalizeText(beforeText);
+    const normalizedSelected = normalizeText(selectedText);
+    const normalizedAfter = normalizeText(afterText);
+    const fullText = normalizeText([normalizedBefore, normalizedSelected, normalizedAfter].filter(Boolean).join(" "));
+    if (!fullText) return normalizedSelected;
+    const targetStart = normalizedBefore.length + (normalizedBefore ? 1 : 0);
+    const targetEnd = targetStart + normalizedSelected.length;
+    const sentences = Array.from(fullText.matchAll(SENTENCE_PATTERN)).map((match) => ({
+      text: normalizeText(match[0] || ""),
+      start: match.index ?? 0,
+      end: (match.index ?? 0) + (match[0] || "").length
+    })).filter((sentence) => sentence.text);
+    if (sentences.length === 0) {
+      const sliceStart = Math.max(0, targetStart - 360);
+      const sliceEnd = Math.min(fullText.length, targetEnd + 360);
+      return normalizeText(fullText.slice(sliceStart, sliceEnd));
+    }
+    const targetSentenceIndex = sentences.findIndex((sentence) => sentence.start <= targetEnd && sentence.end >= targetStart);
+    if (targetSentenceIndex < 0) {
+      return normalizeText(fullText.slice(Math.max(0, targetStart - 360), Math.min(fullText.length, targetEnd + 360)));
+    }
+    const startIndex = Math.max(0, targetSentenceIndex - CONTEXT_SENTENCE_RADIUS);
+    const endIndex = Math.min(sentences.length, targetSentenceIndex + CONTEXT_SENTENCE_RADIUS + 1);
+    return normalizeText(sentences.slice(startIndex, endIndex).map((sentence) => sentence.text).join(" "));
+  };
+  const getVisibleRangeRect = (range) => {
+    const rects = Array.from(range.getClientRects()).filter((rect2) => rect2.width > 0 && rect2.height > 0);
+    if (rects.length > 0) return rects[0];
+    const rect = range.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 ? rect : null;
+  };
+  const getFloatingButtonPosition = (rect) => {
+    var _a, _b, _c, _d;
+    const viewportWidth = ((_a = window.visualViewport) == null ? void 0 : _a.width) ?? window.innerWidth;
+    const viewportHeight = ((_b = window.visualViewport) == null ? void 0 : _b.height) ?? window.innerHeight;
+    const viewportLeft = ((_c = window.visualViewport) == null ? void 0 : _c.offsetLeft) ?? 0;
+    const viewportTop = ((_d = window.visualViewport) == null ? void 0 : _d.offsetTop) ?? 0;
+    const left = Math.min(
+      viewportLeft + viewportWidth - 44,
+      Math.max(viewportLeft + 44, rect.left + rect.width / 2)
+    );
+    let top = rect.top - 38;
+    if (top < viewportTop + FLOATING_BUTTON_MARGIN) {
+      top = rect.bottom + 8;
+    }
+    return {
+      left,
+      top: Math.min(
+        viewportTop + viewportHeight - 38,
+        Math.max(viewportTop + FLOATING_BUTTON_MARGIN, top)
+      )
+    };
+  };
+  const captureSelection = (mode) => {
+    const selection = window.getSelection();
+    const selectedText = normalizeText((selection == null ? void 0 : selection.toString()) || "");
+    if (!selection || selection.rangeCount === 0 || selection.isCollapsed || !selectedText) {
+      return null;
+    }
+    const maxSelectionLength = mode === "word" ? MAX_WORD_SELECTION_LENGTH : MAX_CONTEXT_SELECTION_LENGTH;
+    if (selectedText.length > maxSelectionLength) {
+      return null;
+    }
+    if (isInsideLinkualRoot(selection.anchorNode) || isInsideLinkualRoot(selection.focusNode) || isInsideEditableElement(selection.anchorNode) || isInsideEditableElement(selection.focusNode)) {
+      return null;
+    }
+    const range = selection.getRangeAt(0);
+    const scope = getSelectionScope(range);
+    if (!scope) return null;
+    const rect = getVisibleRangeRect(range);
+    if (!rect) return null;
+    const beforeText = getRangeText(scope, range, "before");
+    const afterText = getRangeText(scope, range, "after");
+    const position = getFloatingButtonPosition(rect);
+    return {
+      text: selectedText,
+      context: mode === "word" ? extractSentenceContext(beforeText, selectedText, afterText) : selectedText,
+      source: getSourceTitle(),
+      url: getPageUrl(),
+      top: position.top,
+      left: position.left
+    };
+  };
+  const UniversalVocabWidget = ({ onOpenSettings, video, openRequest }) => {
+    const [isExpanded, setIsExpanded] = reactExports.useState(false);
+    const [selection, setSelection] = reactExports.useState(null);
+    const [word, setWord] = reactExports.useState("");
+    const [context, setContext] = reactExports.useState("");
+    const [source, setSource] = reactExports.useState("");
+    const [sourceUrl, setSourceUrl] = reactExports.useState(getPageUrl);
+    const [selectionMode, setSelectionMode] = reactExports.useState("word");
+    const [themeColor, setThemeColor] = reactExports.useState(ConfigService.get("theme_color") || "#000000");
+    const [status, setStatus] = reactExports.useState("idle");
+    const [message, setMessage] = reactExports.useState("");
+    const [reservedHeight, setReservedHeight] = reactExports.useState(getDefaultExpandedHeight);
+    const [queueCount, setQueueCount] = reactExports.useState(0);
+    const [bubblePosition, setBubblePosition] = reactExports.useState(() => readBubblePosition({ width: DEFAULT_BUBBLE_WIDTH, height: DEFAULT_BUBBLE_HEIGHT }));
+    const [expandedAnchor, setExpandedAnchor] = reactExports.useState(null);
+    const widgetRef = reactExports.useRef(null);
+    const bubbleRef = reactExports.useRef(null);
+    const bubbleSizeRef = reactExports.useRef({ width: DEFAULT_BUBBLE_WIDTH, height: DEFAULT_BUBBLE_HEIGHT });
+    const bubblePositionRef = reactExports.useRef(bubblePosition);
+    const bubbleDragRef = reactExports.useRef(null);
+    const bubbleMovedRef = reactExports.useRef(false);
+    const expandedDragRef = reactExports.useRef(null);
+    const selectionTimerRef = reactExports.useRef(null);
+    const articleTranslation = useArticleTranslation();
+    const hasPayload = Boolean(word.trim());
+    const canSend = hasPayload;
+    const statusText = reactExports.useMemo(() => {
+      if (status === "success") return message || "已加入队列";
+      if (status === "error") return message || "加入失败";
+      if (status === "filled") return "已填入";
+      return "";
+    }, [message, status]);
+    const measureWidgetHeight = reactExports.useCallback(() => {
+      const baseHeight = getDefaultExpandedHeight();
+      const measuredHeight = widgetRef.current ? Math.ceil(widgetRef.current.scrollHeight) : 0;
+      const nextHeight = Math.min(getMaxWidgetHeight(), Math.max(baseHeight, measuredHeight));
+      setReservedHeight((currentHeight) => Math.abs(currentHeight - nextHeight) > 1 ? nextHeight : currentHeight);
+    }, []);
+    reactExports.useEffect(() => {
+      var _a;
+      const updateReservedHeight = () => {
+        syncVisualViewportHeightProperty();
+        setReservedHeight(Math.min(getDefaultExpandedHeight(), getMaxWidgetHeight()));
+        window.requestAnimationFrame(measureWidgetHeight);
+      };
+      updateReservedHeight();
+      const desktopQuery = window.matchMedia("(max-width: 720px)");
+      desktopQuery.addEventListener("change", updateReservedHeight);
+      (_a = window.visualViewport) == null ? void 0 : _a.addEventListener("resize", updateReservedHeight);
+      return () => {
+        var _a2;
+        desktopQuery.removeEventListener("change", updateReservedHeight);
+        (_a2 = window.visualViewport) == null ? void 0 : _a2.removeEventListener("resize", updateReservedHeight);
+      };
+    }, [measureWidgetHeight]);
+    reactExports.useEffect(() => {
+      if (!isExpanded) return void 0;
+      const frameId = window.requestAnimationFrame(measureWidgetHeight);
+      return () => window.cancelAnimationFrame(frameId);
+    });
+    reactExports.useEffect(() => {
+      const handleConfigUpdate = () => {
+        setThemeColor(ConfigService.get("theme_color") || "#000000");
+      };
+      window.addEventListener("linkual_settings_updated", handleConfigUpdate);
+      return () => window.removeEventListener("linkual_settings_updated", handleConfigUpdate);
+    }, []);
+    reactExports.useEffect(() => {
+      const updateQueueCount = (event) => {
+        const detail = event.detail;
+        const nextCount = Number((detail == null ? void 0 : detail.pendingCount) || 0);
+        setQueueCount(Number.isFinite(nextCount) ? nextCount : 0);
+      };
+      window.addEventListener(QUEUE_COUNT_EVENT, updateQueueCount);
+      window.dispatchEvent(new Event(QUEUE_REQUEST_COUNT_EVENT));
+      return () => window.removeEventListener(QUEUE_COUNT_EVENT, updateQueueCount);
+    }, []);
+    reactExports.useEffect(() => {
+      const handleNavigationRefresh = () => {
+        setSelection(null);
+        setSourceUrl(getPageUrl());
+        window.requestAnimationFrame(() => {
+          if (isExpanded) measureWidgetHeight();
+          syncVisualViewportHeightProperty();
+        });
+      };
+      window.addEventListener(LINKUAL_NAVIGATION_EVENT, handleNavigationRefresh);
+      window.addEventListener("pageshow", handleNavigationRefresh);
+      return () => {
+        window.removeEventListener(LINKUAL_NAVIGATION_EVENT, handleNavigationRefresh);
+        window.removeEventListener("pageshow", handleNavigationRefresh);
+      };
+    }, [isExpanded, measureWidgetHeight]);
+    const refreshSelection = reactExports.useCallback(() => {
+      if (!isExpanded) return;
+      setSelection(captureSelection(selectionMode));
+    }, [isExpanded, selectionMode]);
+    const scheduleSelectionRefresh = reactExports.useCallback((delay = 80) => {
+      if (!isExpanded) return;
+      if (selectionTimerRef.current !== null) {
+        window.clearTimeout(selectionTimerRef.current);
+      }
+      selectionTimerRef.current = window.setTimeout(() => {
+        selectionTimerRef.current = null;
+        refreshSelection();
+      }, delay);
+    }, [isExpanded, refreshSelection]);
+    reactExports.useEffect(() => {
+      if (!isExpanded) return void 0;
+      const handleSelectionChange = () => scheduleSelectionRefresh(90);
+      const handlePointerUp = () => scheduleSelectionRefresh(20);
+      const handleKeyUp = () => scheduleSelectionRefresh(20);
+      document.addEventListener("selectionchange", handleSelectionChange);
+      window.addEventListener("pointerup", handlePointerUp, true);
+      window.addEventListener("keyup", handleKeyUp, true);
+      return () => {
+        document.removeEventListener("selectionchange", handleSelectionChange);
+        window.removeEventListener("pointerup", handlePointerUp, true);
+        window.removeEventListener("keyup", handleKeyUp, true);
+        if (selectionTimerRef.current !== null) {
+          window.clearTimeout(selectionTimerRef.current);
+          selectionTimerRef.current = null;
+        }
+      };
+    }, [isExpanded, scheduleSelectionRefresh]);
+    const handleAddSelection = () => {
+      var _a;
+      if (!selection) return;
+      if (selectionMode === "word") {
+        setWord(selection.text);
+        setContext(selection.context);
+        setSelectionMode("context");
+      } else {
+        setContext(selection.text);
+      }
+      setSource(selection.source);
+      setSourceUrl(selection.url);
+      setStatus("filled");
+      setMessage("");
+      setSelection(null);
+      (_a = window.getSelection()) == null ? void 0 : _a.removeAllRanges();
+    };
+    const handleClear = () => {
+      setWord("");
+      setContext("");
+      setSource("");
+      setSourceUrl(getPageUrl());
+      setStatus("idle");
+      setMessage("");
+      setSelection(null);
+      setSelectionMode("word");
+    };
+    const handleAddToQueue = () => {
+      var _a;
+      const finalWord = word.trim();
+      const finalContext = context.trim();
+      if (!finalWord) {
+        setStatus("error");
+        setMessage("词块不能为空");
+        return;
+      }
+      try {
+        enqueueVocabTask({
+          word: finalWord,
+          context: finalContext,
+          source: source || getSourceTitle(),
+          source_url: sourceUrl || getPageUrl()
+        });
+      } catch (err) {
+        setStatus("error");
+        setMessage(err instanceof Error ? err.message : "加入失败");
+        return;
+      }
+      setStatus("success");
+      setMessage("已加入队列");
+      setSelectionMode("word");
+      setSelection(null);
+      (_a = window.getSelection()) == null ? void 0 : _a.removeAllRanges();
+    };
+    const handleModeChange = (mode) => {
+      setSelectionMode(mode);
+      setMessage("");
+      window.setTimeout(() => setSelection(captureSelection(mode)), 0);
+    };
+    const handleContextWheel = (event) => {
+      const input = event.currentTarget;
+      const maxScroll = input.scrollWidth - input.clientWidth;
+      if (maxScroll <= 0) return;
+      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      if (!delta) return;
+      const nextScroll = Math.max(0, Math.min(maxScroll, input.scrollLeft + delta));
+      if (nextScroll !== input.scrollLeft) {
+        event.preventDefault();
+        input.scrollLeft = nextScroll;
+      }
+    };
+    const handleQueueToggle = () => {
+      window.dispatchEvent(new Event(QUEUE_TOGGLE_EVENT));
+      window.dispatchEvent(new Event(QUEUE_REQUEST_COUNT_EVENT));
+    };
+    const handleBubblePointerDown = (event) => {
+      var _a, _b, _c;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      const rect = (_a = bubbleRef.current) == null ? void 0 : _a.getBoundingClientRect();
+      if (!rect) return;
+      bubbleSizeRef.current = { width: rect.width, height: rect.height };
+      bubbleMovedRef.current = false;
+      bubbleDragRef.current = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        left: rect.left,
+        top: rect.top
+      };
+      (_c = (_b = event.currentTarget).setPointerCapture) == null ? void 0 : _c.call(_b, event.pointerId);
+    };
+    const handleBubblePointerMove = (event) => {
+      const drag = bubbleDragRef.current;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      const deltaX = event.clientX - drag.startX;
+      const deltaY = event.clientY - drag.startY;
+      if (Math.abs(deltaX) > 3 || Math.abs(deltaY) > 3) bubbleMovedRef.current = true;
+      const nextPosition = getBubblePositionFromPoint(drag.left + deltaX, drag.top + deltaY, bubbleSizeRef.current);
+      bubblePositionRef.current = nextPosition;
+      setBubblePosition(nextPosition);
+    };
+    const handleBubblePointerUp = (event) => {
+      const drag = bubbleDragRef.current;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      const currentPosition = bubblePositionRef.current || getBubblePositionFromPoint(drag.left, drag.top, bubbleSizeRef.current);
+      const nextPosition = getBubblePositionFromDock(currentPosition.side, currentPosition.topRatio, bubbleSizeRef.current);
+      bubbleDragRef.current = null;
+      if (bubbleMovedRef.current) {
+        bubblePositionRef.current = nextPosition;
+        setBubblePosition(nextPosition);
+        saveBubblePosition(nextPosition);
+      }
+    };
+    reactExports.useEffect(() => {
+      var _a;
+      const refreshBubbleSize = () => {
+        var _a2;
+        const rect = (_a2 = bubbleRef.current) == null ? void 0 : _a2.getBoundingClientRect();
+        if (rect) bubbleSizeRef.current = { width: rect.width, height: rect.height };
+      };
+      const clampCurrentPosition = () => setBubblePosition((current2) => {
+        refreshBubbleSize();
+        const nextPosition = getBubblePositionFromDock(current2.side, current2.topRatio, bubbleSizeRef.current);
+        bubblePositionRef.current = nextPosition;
+        return nextPosition;
+      });
+      clampCurrentPosition();
+      window.addEventListener("resize", clampCurrentPosition);
+      (_a = window.visualViewport) == null ? void 0 : _a.addEventListener("resize", clampCurrentPosition);
+      return () => {
+        var _a2;
+        window.removeEventListener("resize", clampCurrentPosition);
+        (_a2 = window.visualViewport) == null ? void 0 : _a2.removeEventListener("resize", clampCurrentPosition);
+      };
+    }, []);
+    reactExports.useEffect(() => {
+      const syncStoredBubblePosition = () => {
+        var _a;
+        if (isExpanded || bubbleDragRef.current || expandedDragRef.current) return;
+        const rect = (_a = bubbleRef.current) == null ? void 0 : _a.getBoundingClientRect();
+        if (rect) bubbleSizeRef.current = { width: rect.width, height: rect.height };
+        const nextPosition = readBubblePosition(bubbleSizeRef.current);
+        bubblePositionRef.current = nextPosition;
+        setBubblePosition(nextPosition);
+      };
+      const handleVisibilityChange = () => {
+        if (document.visibilityState === "visible") syncStoredBubblePosition();
+      };
+      const handleStorage = (event) => {
+        if (!event.key || !event.key.startsWith("linkual_universal_bubble_")) return;
+        syncStoredBubblePosition();
+      };
+      window.addEventListener("focus", syncStoredBubblePosition);
+      window.addEventListener("pageshow", syncStoredBubblePosition);
+      window.addEventListener("storage", handleStorage);
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+      return () => {
+        window.removeEventListener("focus", syncStoredBubblePosition);
+        window.removeEventListener("pageshow", syncStoredBubblePosition);
+        window.removeEventListener("storage", handleStorage);
+        document.removeEventListener("visibilitychange", handleVisibilityChange);
+      };
+    }, [isExpanded]);
+    const handleBubbleButtonPointerDown = (event) => {
+      event.stopPropagation();
+    };
+    const handleBubbleClick = (event) => {
+      if (bubbleMovedRef.current) {
+        event.preventDefault();
+        event.stopPropagation();
+        bubbleMovedRef.current = false;
+      }
+    };
+    const getBubbleSize = reactExports.useCallback(() => {
+      var _a;
+      const rect = (_a = bubbleRef.current) == null ? void 0 : _a.getBoundingClientRect();
+      if (rect) {
+        bubbleSizeRef.current = { width: rect.width, height: rect.height };
+        return bubbleSizeRef.current;
+      }
+      return bubbleSizeRef.current;
+    }, []);
+    const getBubbleAnchor = reactExports.useCallback(() => {
+      var _a;
+      const rect = (_a = bubbleRef.current) == null ? void 0 : _a.getBoundingClientRect();
+      const current2 = bubblePositionRef.current;
+      const side = (current2 == null ? void 0 : current2.side) || "right";
+      if (rect) {
+        bubbleSizeRef.current = { width: rect.width, height: rect.height };
+        return {
+          side,
+          edge: side === "right" ? Math.max(getRightScrollbarInset(), getViewportWidth() - rect.right) : Math.max(0, rect.left),
+          top: rect.top
+        };
+      }
+      if (current2) {
+        const size = getBubbleSize();
+        return {
+          side: current2.side,
+          edge: current2.side === "right" ? Math.max(getRightScrollbarInset(), getViewportWidth() - current2.left - size.width) : Math.max(0, current2.left),
+          top: current2.top
+        };
+      }
+      return {
+        side: "right",
+        edge: BUBBLE_EDGE_OFFSET,
+        top: getBubblePositionFromDock("right", DEFAULT_BUBBLE_TOP_RATIO, {
+          width: DEFAULT_BUBBLE_WIDTH,
+          height: DEFAULT_BUBBLE_HEIGHT
+        }).top
+      };
+    }, [getBubbleSize]);
+    const clampExpandedAnchor = reactExports.useCallback((anchor) => {
+      var _a, _b;
+      const minEdge = anchor.side === "right" ? getRightScrollbarInset() : BUBBLE_EDGE_OFFSET;
+      const maxEdge = Math.max(minEdge, getViewportWidth() - (((_a = widgetRef.current) == null ? void 0 : _a.offsetWidth) || DEFAULT_BUBBLE_WIDTH));
+      const maxTop = Math.max(BUBBLE_MARGIN, getVisualViewportHeight() - (((_b = widgetRef.current) == null ? void 0 : _b.offsetHeight) || reservedHeight) - BUBBLE_MARGIN);
+      return {
+        side: anchor.side,
+        edge: clampNumber(anchor.edge, minEdge, maxEdge),
+        top: clampNumber(anchor.top, BUBBLE_MARGIN, maxTop)
+      };
+    }, [reservedHeight]);
+    const getExpandedWindowStyle = reactExports.useCallback((anchor) => {
+      if (!anchor) return {};
+      const baseStyle = {
+        top: anchor.top,
+        bottom: "auto"
+      };
+      return anchor.side === "left" ? {
+        ...baseStyle,
+        left: anchor.edge,
+        right: "auto"
+      } : {
+        ...baseStyle,
+        right: anchor.edge,
+        left: "auto"
+      };
+    }, []);
+    const persistBubblePosition = reactExports.useCallback((position) => {
+      const nextPosition = getBubblePositionFromDock(position.side, position.topRatio, getBubbleSize());
+      setBubblePosition(nextPosition);
+      bubblePositionRef.current = nextPosition;
+      saveBubblePosition(nextPosition);
+    }, [getBubbleSize]);
+    const persistBubblePositionFromAnchor = reactExports.useCallback((anchor) => {
+      const size = getBubbleSize();
+      const left = anchor.side === "right" ? getViewportWidth() - anchor.edge - size.width : anchor.edge;
+      persistBubblePosition(getBubblePositionFromPoint(left, anchor.top, size, anchor.side));
+    }, [getBubbleSize, persistBubblePosition]);
+    const handleExpandedPointerDown = (event) => {
+      var _a, _b;
+      const target = event.target;
+      if (target instanceof Element && target.closest('button, input, textarea, select, [contenteditable="true"]')) return;
+      const anchor = expandedAnchor || getBubbleAnchor();
+      expandedDragRef.current = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        side: anchor.side,
+        edge: anchor.edge,
+        top: anchor.top
+      };
+      (_b = (_a = event.currentTarget).setPointerCapture) == null ? void 0 : _b.call(_a, event.pointerId);
+    };
+    const handleExpandedPointerMove = (event) => {
+      const drag = expandedDragRef.current;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      const deltaX = event.clientX - drag.startX;
+      setExpandedAnchor(clampExpandedAnchor({
+        side: drag.side,
+        edge: drag.side === "right" ? drag.edge - deltaX : drag.edge + deltaX,
+        top: drag.top + event.clientY - drag.startY
+      }));
+    };
+    const handleExpandedPointerUp = (event) => {
+      const drag = expandedDragRef.current;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      expandedDragRef.current = null;
+      const deltaX = event.clientX - drag.startX;
+      const anchor = clampExpandedAnchor({
+        side: drag.side,
+        edge: drag.side === "right" ? drag.edge - deltaX : drag.edge + deltaX,
+        top: drag.top + event.clientY - drag.startY
+      });
+      setExpandedAnchor(anchor);
+      persistBubblePositionFromAnchor(anchor);
+    };
+    const handleCollapseWindow = () => {
+      setSelection(null);
+      setIsExpanded(false);
+      if (expandedAnchor) persistBubblePositionFromAnchor(expandedAnchor);
+    };
+    const handleBubbleExpand = () => {
+      setExpandedAnchor(clampExpandedAnchor(getBubbleAnchor()));
+      syncVisualViewportHeightProperty();
+      setIsExpanded(true);
+    };
+    reactExports.useEffect(() => {
+      if (!isExpanded) return void 0;
+      const clampExpandedAnchorToViewport = () => setExpandedAnchor((current2) => {
+        if (!current2) return current2;
+        return clampExpandedAnchor(current2);
+      });
+      const frameId = window.requestAnimationFrame(clampExpandedAnchorToViewport);
+      window.addEventListener("resize", clampExpandedAnchorToViewport);
+      return () => {
+        window.cancelAnimationFrame(frameId);
+        window.removeEventListener("resize", clampExpandedAnchorToViewport);
+      };
+    }, [clampExpandedAnchor, isExpanded, reservedHeight]);
+    reactExports.useEffect(() => {
+      if (!openRequest) return;
+      setExpandedAnchor({ side: "right", edge: 8, top: Math.min(96, getVisualViewportHeight() / 4) });
+      setIsExpanded(true);
+    }, [openRequest]);
+    if (!isExpanded) {
+      if (video) return null;
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "div",
+        {
+          ref: bubbleRef,
+          className: `linkual-universal-expand-bar is-side-${bubblePosition.side}`,
+          onPointerDown: handleBubblePointerDown,
+          onPointerMove: handleBubblePointerMove,
+          onPointerUp: handleBubblePointerUp,
+          onPointerCancel: handleBubblePointerUp,
+          onClick: handleBubbleClick,
+          style: {
+            "--linkual-theme": themeColor,
+            left: bubblePosition.left,
+            top: bubblePosition.top,
+            right: "auto",
+            bottom: "auto"
+          },
+          title: "Linkual",
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(GripVertical, { className: "linkual-universal-bubble-grip", size: 15, strokeWidth: 2.1, "aria-hidden": "true" }),
+            articleTranslation.isPageSupported && /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "button",
+              {
+                type: "button",
+                className: "linkual-universal-bubble-translate",
+                onPointerDown: handleBubbleButtonPointerDown,
+                onClick: () => void articleTranslation.translateAll(),
+                disabled: articleTranslation.isTranslatingAll,
+                "aria-label": "翻译页面",
+                title: "翻译页面",
+                children: /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "translate" })
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "button",
+              {
+                type: "button",
+                className: "linkual-universal-icon-btn linkual-universal-window-toggle",
+                onPointerDown: handleBubbleButtonPointerDown,
+                onClick: handleBubbleExpand,
+                title: "展开 Linkual 工具栏",
+                "aria-label": "展开 Linkual 工具栏",
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "expand" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "linkual-universal-button-text", children: "展开" })
+                ]
+              }
+            )
+          ]
+        }
+      );
+    }
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "div",
+      {
+        ref: widgetRef,
+        className: "linkual-universal-widget linkual-universal-floating-window",
+        onPointerDown: handleExpandedPointerDown,
+        onPointerMove: handleExpandedPointerMove,
+        onPointerUp: handleExpandedPointerUp,
+        onPointerCancel: handleExpandedPointerUp,
+        style: {
+          "--linkual-theme": themeColor,
+          "--linkual-universal-widget-height": `${reservedHeight}px`,
+          ...getExpandedWindowStyle(expandedAnchor)
+        },
+        children: [
+          selection && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              type: "button",
+              className: "linkual-universal-floating-add",
+              onMouseDown: (event) => event.preventDefault(),
+              onPointerDown: (event) => event.preventDefault(),
+              onClick: handleAddSelection,
+              style: {
+                top: selection.top,
+                left: selection.left,
+                "--linkual-theme": themeColor
+              },
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "add" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "填入" })
+              ]
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-universal-top", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "linkual-universal-selection", children: selection ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "linkual-universal-selection-label", children: "已选" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "linkual-universal-selection-text", children: selection.text }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "button",
+                {
+                  type: "button",
+                  className: "linkual-universal-add-btn",
+                  onMouseDown: (event) => event.preventDefault(),
+                  onPointerDown: (event) => event.preventDefault(),
+                  onClick: handleAddSelection,
+                  children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "add" }),
+                    "填入"
+                  ]
+                }
+              )
+            ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "linkual-universal-muted", children: "未选中文本" }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-universal-actions", children: [
+              statusText && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `linkual-universal-status status-${status}`, children: statusText }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "button",
+                {
+                  type: "button",
+                  className: "linkual-universal-icon-btn linkual-universal-window-toggle",
+                  onPointerDown: (event) => event.stopPropagation(),
+                  onClick: handleCollapseWindow,
+                  title: "收起 Linkual 工具栏",
+                  "aria-label": "收起 Linkual 工具栏",
+                  children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "collapse" }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "linkual-universal-button-text", children: "收起" })
+                  ]
+                }
+              )
+            ] })
+          ] }),
+          articleTranslation.isPageSupported && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-universal-translation-row", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-universal-translation-summary", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "网页翻译" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+                articleTranslation.doneCount,
+                "/",
+                articleTranslation.paragraphs.length,
+                " 段 · 并发 ",
+                articleTranslation.translationConcurrency
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-universal-translation-actions", children: [
+              articleTranslation.isTranslatingAll ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "primary", onClick: articleTranslation.stopTranslation, children: "停止翻译" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "primary", onClick: () => void articleTranslation.translateAll(), children: "翻译页面" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: articleTranslation.rescan, children: "重新扫描" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-universal-form", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "linkual-universal-field field-word", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  className: `linkual-universal-mode-tab ${selectionMode === "word" ? "active" : ""}`,
+                  onMouseDown: (event) => event.preventDefault(),
+                  onClick: () => handleModeChange("word"),
+                  title: "词块",
+                  "aria-label": "词块",
+                  "aria-pressed": selectionMode === "word",
+                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "word" })
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "input",
+                {
+                  value: word,
+                  onChange: (event) => {
+                    setWord(event.target.value);
+                    setStatus(event.target.value.trim() ? "filled" : "idle");
+                    setMessage("");
+                  },
+                  placeholder: "word or phrase"
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "linkual-universal-field field-context", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  className: `linkual-universal-mode-tab ${selectionMode === "context" ? "active" : ""}`,
+                  onMouseDown: (event) => event.preventDefault(),
+                  onClick: () => handleModeChange("context"),
+                  title: "上下文",
+                  "aria-label": "上下文",
+                  "aria-pressed": selectionMode === "context",
+                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "context" })
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "input",
+                {
+                  value: context,
+                  onChange: (event) => {
+                    setContext(event.target.value);
+                    if (word.trim()) setStatus("filled");
+                    setMessage("");
+                  },
+                  onWheel: handleContextWheel,
+                  placeholder: "context"
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "linkual-universal-clear", onClick: handleClear, disabled: !hasPayload && !context, children: /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "clear" }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "linkual-universal-send", onClick: handleAddToQueue, disabled: !canSend, title: "加入队列", "aria-label": "加入队列", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "add" }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-universal-inline-actions", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "linkual-universal-icon-btn linkual-universal-queue-btn", onClick: handleQueueToggle, title: "制卡队列", "aria-label": `制卡队列${queueCount > 0 ? ` ${queueCount}` : ""}`, children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "queue" }),
+                queueCount > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "linkual-universal-queue-count", children: queueCount })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "linkual-universal-icon-btn", onClick: onOpenSettings, title: "设置", "aria-label": "设置", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "settings" }) })
+            ] })
+          ] })
+        ]
+      }
+    );
   };
   class ParseError extends Error {
     // The underlying error message without any context added.
@@ -13641,7 +16431,7 @@
     var optionValue = options[prop];
     target[prop] = optionValue !== void 0 ? schema.processor ? schema.processor(optionValue) : optionValue : getDefaultValue(schema);
   }
-  let Settings$1 = class Settings {
+  class Settings {
     constructor(options) {
       if (options === void 0) {
         options = {};
@@ -13735,7 +16525,7 @@
       var trust = typeof this.trust === "function" ? this.trust(context) : this.trust;
       return Boolean(trust);
     }
-  };
+  }
   class Style {
     constructor(id, size, cramped) {
       this.id = void 0;
@@ -19064,46 +21854,46 @@
     }
   }
   Options.BASESIZE = 6;
-  var optionsFromSettings = function optionsFromSettings2(settings) {
+  var optionsFromSettings = function optionsFromSettings2(settings2) {
     return new Options({
-      style: settings.displayMode ? Style$1.DISPLAY : Style$1.TEXT,
-      maxSize: settings.maxSize,
-      minRuleThickness: settings.minRuleThickness
+      style: settings2.displayMode ? Style$1.DISPLAY : Style$1.TEXT,
+      maxSize: settings2.maxSize,
+      minRuleThickness: settings2.minRuleThickness
     });
   };
-  var displayWrap = function displayWrap2(node, settings) {
-    if (settings.displayMode) {
+  var displayWrap = function displayWrap2(node, settings2) {
+    if (settings2.displayMode) {
       var classes = ["katex-display"];
-      if (settings.leqno) {
+      if (settings2.leqno) {
         classes.push("leqno");
       }
-      if (settings.fleqn) {
+      if (settings2.fleqn) {
         classes.push("fleqn");
       }
       node = makeSpan(classes, [node]);
     }
     return node;
   };
-  var buildTree = function buildTree2(tree, expression, settings) {
-    var options = optionsFromSettings(settings);
+  var buildTree = function buildTree2(tree, expression, settings2) {
+    var options = optionsFromSettings(settings2);
     var katexNode;
-    if (settings.output === "mathml") {
-      return buildMathML(tree, expression, options, settings.displayMode, true);
-    } else if (settings.output === "html") {
+    if (settings2.output === "mathml") {
+      return buildMathML(tree, expression, options, settings2.displayMode, true);
+    } else if (settings2.output === "html") {
       var htmlNode = buildHTML(tree, options);
       katexNode = makeSpan(["katex"], [htmlNode]);
     } else {
-      var mathMLNode = buildMathML(tree, expression, options, settings.displayMode, false);
+      var mathMLNode = buildMathML(tree, expression, options, settings2.displayMode, false);
       var _htmlNode = buildHTML(tree, options);
       katexNode = makeSpan(["katex"], [mathMLNode, _htmlNode]);
     }
-    return displayWrap(katexNode, settings);
+    return displayWrap(katexNode, settings2);
   };
-  var buildHTMLTree = function buildHTMLTree2(tree, expression, settings) {
-    var options = optionsFromSettings(settings);
+  var buildHTMLTree = function buildHTMLTree2(tree, expression, settings2) {
+    var options = optionsFromSettings(settings2);
     var htmlNode = buildHTML(tree, options);
     var katexNode = makeSpan(["katex"], [htmlNode]);
-    return displayWrap(katexNode, settings);
+    return displayWrap(katexNode, settings2);
   };
   var stretchyCodePoint = {
     widehat: "^",
@@ -20631,8 +23421,8 @@
       stack.push(makeGlyphSpan(bottom, font, mode));
       stack.push(lap);
       if (middle === null) {
-        var innerHeight = realHeightTotal - topHeightTotal - bottomHeightTotal + 2 * lapInEms;
-        stack.push(makeInner(repeat, innerHeight, options));
+        var innerHeight2 = realHeightTotal - topHeightTotal - bottomHeightTotal + 2 * lapInEms;
+        stack.push(makeInner(repeat, innerHeight2, options));
       } else {
         var _innerHeight = (realHeightTotal - topHeightTotal - bottomHeightTotal - middleHeightTotal) / 2 + 2 * lapInEms;
         stack.push(makeInner(repeat, _innerHeight, options));
@@ -21033,7 +23823,7 @@
     htmlBuilder: (group, options) => {
       assertParsed(group);
       var inner2 = buildExpression$1(group.body, options, true, ["mopen", "mclose"]);
-      var innerHeight = 0;
+      var innerHeight2 = 0;
       var innerDepth = 0;
       var hadMiddle = false;
       for (var i = 0; i < inner2.length; i++) {
@@ -21041,17 +23831,17 @@
         if (isMiddleDelimNode(node)) {
           hadMiddle = true;
         } else {
-          innerHeight = Math.max(inner2[i].height, innerHeight);
+          innerHeight2 = Math.max(inner2[i].height, innerHeight2);
           innerDepth = Math.max(inner2[i].depth, innerDepth);
         }
       }
-      innerHeight *= options.sizeMultiplier;
+      innerHeight2 *= options.sizeMultiplier;
       innerDepth *= options.sizeMultiplier;
       var leftDelim;
       if (group.left === ".") {
         leftDelim = makeNullDelimiter(options, ["mopen"]);
       } else {
-        leftDelim = makeLeftRightDelim(group.left, innerHeight, innerDepth, options, group.mode, ["mopen"]);
+        leftDelim = makeLeftRightDelim(group.left, innerHeight2, innerDepth, options, group.mode, ["mopen"]);
       }
       inner2.unshift(leftDelim);
       if (hadMiddle) {
@@ -21059,7 +23849,7 @@
           var middleDelim = inner2[_i];
           if (isMiddleDelimNode(middleDelim)) {
             var isMiddle = middleDelim.isMiddle;
-            inner2[_i] = makeLeftRightDelim(isMiddle.delim, innerHeight, innerDepth, isMiddle.options, group.mode, []);
+            inner2[_i] = makeLeftRightDelim(isMiddle.delim, innerHeight2, innerDepth, isMiddle.options, group.mode, []);
           }
         }
       }
@@ -21068,7 +23858,7 @@
         rightDelim = makeNullDelimiter(options, ["mclose"]);
       } else {
         var colorOptions = group.rightColor ? options.withColor(group.rightColor) : options;
-        rightDelim = makeLeftRightDelim(group.right, innerHeight, innerDepth, colorOptions, group.mode, ["mclose"]);
+        rightDelim = makeLeftRightDelim(group.right, innerHeight2, innerDepth, colorOptions, group.mode, ["mclose"]);
       }
       inner2.push(rightDelim);
       return makeSpan(["minner"], inner2, options);
@@ -21501,8 +24291,8 @@
     return hlineInfo;
   }
   var validateAmsEnvironmentContext = (context) => {
-    var settings = context.parser.settings;
-    if (!settings.displayMode) {
+    var settings2 = context.parser.settings;
+    if (!settings2.displayMode) {
       throw new ParseError("{" + context.envName + "} can be used only in display mode.");
     }
   };
@@ -23078,19 +25868,19 @@
         case "\\htmlData": {
           var ESCAPED_COMMA = "{,}";
           var data = [];
-          var current = "";
+          var current2 = "";
           for (var i = 0; i < value.length; i++) {
             if (value.startsWith(ESCAPED_COMMA, i)) {
-              current += ",";
+              current2 += ",";
               i += ESCAPED_COMMA.length - 1;
             } else if (value[i] === ",") {
-              data.push(current);
-              current = "";
+              data.push(current2);
+              current2 = "";
             } else {
-              current += value[i];
+              current2 += value[i];
             }
           }
-          data.push(current);
+          data.push(current2);
           for (var _i = 0; _i < data.length; _i++) {
             var item = data[_i];
             var firstEquals = item.indexOf("=");
@@ -24840,13 +27630,13 @@
   ("|" + controlWordWhitespaceRegexString) + // \macroName + spaces
   ("|" + controlSymbolRegexString + ")");
   class Lexer {
-    constructor(input, settings) {
+    constructor(input, settings2) {
       this.input = void 0;
       this.settings = void 0;
       this.tokenRegex = void 0;
       this.catcodes = void 0;
       this.input = input;
-      this.settings = settings;
+      this.settings = settings2;
       this.tokenRegex = new RegExp(tokenRegexString, "g");
       this.catcodes = {
         "%": 14,
@@ -25665,17 +28455,17 @@
     // Parser.js
   };
   class MacroExpander {
-    constructor(input, settings, mode) {
+    constructor(input, settings2, mode) {
       this.settings = void 0;
       this.expansionCount = void 0;
       this.lexer = void 0;
       this.macros = void 0;
       this.stack = void 0;
       this.mode = void 0;
-      this.settings = settings;
+      this.settings = settings2;
       this.expansionCount = 0;
       this.feed(input);
-      this.macros = new Namespace(macros, settings.macros);
+      this.macros = new Namespace(macros, settings2.macros);
       this.mode = mode;
       this.stack = [];
     }
@@ -26544,15 +29334,15 @@
     "Ὼ": "Ὼ"
   };
   class Parser {
-    constructor(input, settings) {
+    constructor(input, settings2) {
       this.mode = void 0;
       this.gullet = void 0;
       this.settings = void 0;
       this.leftrightDepth = void 0;
       this.nextToken = void 0;
       this.mode = "math";
-      this.gullet = new MacroExpander(input, settings, this.mode);
-      this.settings = settings;
+      this.gullet = new MacroExpander(input, settings2, this.mode);
+      this.settings = settings2;
       this.leftrightDepth = 0;
       this.nextToken = null;
     }
@@ -27368,17 +30158,17 @@
     }
   }
   Parser.endOfExpression = /* @__PURE__ */ new Set(["}", "\\endgroup", "\\end", "\\right", "&"]);
-  var parseTree = function parseTree2(toParse, settings) {
+  var parseTree = function parseTree2(toParse, settings2) {
     if (!(typeof toParse === "string" || toParse instanceof String)) {
       throw new TypeError("KaTeX can only parse string typed expression");
     }
-    var parser = new Parser(toParse, settings);
+    var parser = new Parser(toParse, settings2);
     delete parser.gullet.macros.current["\\df@tag"];
     var tree = parser.parse();
     delete parser.gullet.macros.current["\\current@color"];
     delete parser.gullet.macros.current["\\color"];
     if (parser.gullet.macros.get("\\df@tag")) {
-      if (!settings.displayMode) {
+      if (!settings2.displayMode) {
         throw new ParseError("\\tag works only in display equations");
       }
       tree = [{
@@ -27408,8 +30198,8 @@
     return markup;
   };
   var generateParseTree = function generateParseTree2(expression, options) {
-    var settings = new Settings$1(options);
-    return parseTree(expression, settings);
+    var settings2 = new Settings(options);
+    return parseTree(expression, settings2);
   };
   var renderError = function renderError2(error, expression, options) {
     if (options.throwOnError || !(error instanceof ParseError)) {
@@ -27421,21 +30211,21 @@
     return node;
   };
   var renderToDomTree = function renderToDomTree2(expression, options) {
-    var settings = new Settings$1(options);
+    var settings2 = new Settings(options);
     try {
-      var tree = parseTree(expression, settings);
-      return buildTree(tree, expression, settings);
+      var tree = parseTree(expression, settings2);
+      return buildTree(tree, expression, settings2);
     } catch (error) {
-      return renderError(error, expression, settings);
+      return renderError(error, expression, settings2);
     }
   };
   var renderToHTMLTree = function renderToHTMLTree2(expression, options) {
-    var settings = new Settings$1(options);
+    var settings2 = new Settings(options);
     try {
-      var tree = parseTree(expression, settings);
-      return buildHTMLTree(tree, expression, settings);
+      var tree = parseTree(expression, settings2);
+      return buildHTMLTree(tree, expression, settings2);
     } catch (error) {
-      return renderError(error, expression, settings);
+      return renderError(error, expression, settings2);
     }
   };
   var version = "0.18.1";
@@ -27936,3549 +30726,6 @@ ${continuation.replace(/^\s{2,}/, "")}`;
       return renderTable(block, blockIndex, true);
     }) });
   };
-  const MAX_SELECTION_LENGTH = 50;
-  const SELECTION_BOX_MARGIN = 12;
-  const TOUCH_SELECTION_RECENCY_MS = 3e3;
-  const SUBTITLE_AUTO_SCROLL_PAUSE_MS = 5e3;
-  const normalizeSelectedText = (value) => value.replace(/\s+/g, " ").trim();
-  const isNodeInside = (node, container) => {
-    if (!node || !container) return false;
-    const target = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
-    return !!target && container.contains(target);
-  };
-  const isShadowRoot = (root2) => typeof ShadowRoot !== "undefined" && root2 instanceof ShadowRoot;
-  const isSelectionEventTarget = (target) => !!target && (target instanceof Document || isShadowRoot(target));
-  const isRangeInside = (range, container) => isNodeInside(range.startContainer, container) && isNodeInside(range.endContainer, container);
-  const getVisibleRangeRect$1 = (range) => {
-    const rects = Array.from(range.getClientRects()).filter((rect2) => rect2.width > 0 && rect2.height > 0);
-    if (rects.length > 0) return rects[0];
-    const rect = range.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 ? rect : null;
-  };
-  const getSelectionBoxPosition = (rect, text2) => {
-    var _a, _b, _c, _d;
-    const viewportWidth = ((_a = window.visualViewport) == null ? void 0 : _a.width) ?? window.innerWidth;
-    const viewportHeight = ((_b = window.visualViewport) == null ? void 0 : _b.height) ?? window.innerHeight;
-    const viewportLeft = ((_c = window.visualViewport) == null ? void 0 : _c.offsetLeft) ?? 0;
-    const viewportTop = ((_d = window.visualViewport) == null ? void 0 : _d.offsetTop) ?? 0;
-    const estimatedButtonWidth = Math.min(320, viewportWidth - SELECTION_BOX_MARGIN * 2, 34 + text2.length * 8);
-    const horizontalInset = estimatedButtonWidth / 2 + SELECTION_BOX_MARGIN;
-    const left = Math.min(
-      viewportLeft + viewportWidth - horizontalInset,
-      Math.max(viewportLeft + horizontalInset, rect.left + rect.width / 2)
-    );
-    let top = rect.top - 48;
-    if (top < viewportTop + SELECTION_BOX_MARGIN) {
-      top = rect.bottom + 10;
-    }
-    top = Math.min(viewportTop + viewportHeight - 52, Math.max(viewportTop + SELECTION_BOX_MARGIN, top));
-    return { top, left };
-  };
-  const hasCoarsePointer = () => typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
-  const staticRangeToRange = (staticRange) => {
-    const range = document.createRange();
-    range.setStart(staticRange.startContainer, staticRange.startOffset);
-    range.setEnd(staticRange.endContainer, staticRange.endOffset);
-    return range;
-  };
-  const getComposedSelectionRanges = (selection, root2) => {
-    if (typeof selection.getComposedRanges !== "function") return [];
-    try {
-      return selection.getComposedRanges({ shadowRoots: [root2] });
-    } catch {
-    }
-    try {
-      return selection.getComposedRanges(root2);
-    } catch {
-    }
-    return [];
-  };
-  const getRootSelection = (root2) => {
-    var _a;
-    if (isShadowRoot(root2)) {
-      const shadowSelection = (_a = root2.getSelection) == null ? void 0 : _a.call(root2);
-      if (shadowSelection && (shadowSelection.rangeCount > 0 || !shadowSelection.isCollapsed)) return shadowSelection;
-    }
-    return (typeof document.getSelection === "function" ? document.getSelection() : window.getSelection()) ?? null;
-  };
-  const getSubtitleSelection = (textContainer) => {
-    if (!textContainer) return null;
-    const root2 = textContainer.getRootNode();
-    const selection = getRootSelection(root2);
-    if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
-      return null;
-    }
-    if (isShadowRoot(root2)) {
-      const composedRanges = getComposedSelectionRanges(selection, root2);
-      const composedRange = composedRanges.find((range2) => isRangeInside(range2, textContainer));
-      if (composedRange) {
-        const range2 = staticRangeToRange(composedRange);
-        const text22 = normalizeSelectedText(range2.toString() || selection.toString() || "");
-        if (text22 && text22.length <= MAX_SELECTION_LENGTH) {
-          return { selection, range: range2, text: text22 };
-        }
-      }
-    }
-    const range = selection.getRangeAt(0);
-    const text2 = normalizeSelectedText(selection.toString() || range.toString() || "");
-    if (!text2 || text2.length > MAX_SELECTION_LENGTH) return null;
-    if (!isRangeInside(range, textContainer) && (!isNodeInside(selection.anchorNode, textContainer) || !isNodeInside(selection.focusNode, textContainer))) {
-      return null;
-    }
-    return { selection, range, text: text2 };
-  };
-  let subtitleAutoScrollPausedUntil = 0;
-  let subtitleSelectionGestureActive = false;
-  const pauseSubtitleAutoScroll = (ms = SUBTITLE_AUTO_SCROLL_PAUSE_MS) => {
-    subtitleAutoScrollPausedUntil = Math.max(subtitleAutoScrollPausedUntil, Date.now() + ms);
-  };
-  const lockSubtitleSelectionGesture = (ms = SUBTITLE_AUTO_SCROLL_PAUSE_MS) => {
-    subtitleSelectionGestureActive = true;
-    pauseSubtitleAutoScroll(ms);
-  };
-  const clearSubtitleSelectionGesture = () => {
-    subtitleSelectionGestureActive = false;
-  };
-  const isSubtitleAutoScrollPaused = () => subtitleSelectionGestureActive || Date.now() < subtitleAutoScrollPausedUntil;
-  const SubtitleItem = ({ data, index: index2, allSubs, isActive, adapter }) => {
-    const [isExpanded, setIsExpanded] = reactExports.useState(false);
-    const [isGenerating, setIsGenerating] = reactExports.useState(false);
-    const [aiContent, setAiContent] = reactExports.useState("");
-    const [isError, setIsError] = reactExports.useState(false);
-    const [selectionBox, setSelectionBox] = reactExports.useState(null);
-    const itemRef = reactExports.useRef(null);
-    const textRef = reactExports.useRef(null);
-    const abortRef = reactExports.useRef(null);
-    const selectionTimerRef = reactExports.useRef(null);
-    const ignoreNextClickRef = reactExports.useRef(false);
-    const lastSelectionInputRef = reactExports.useRef("mouse");
-    const lastTouchSelectionAtRef = reactExports.useRef(0);
-    reactExports.useEffect(() => {
-      return () => {
-        if (abortRef.current) {
-          abortRef.current();
-          abortRef.current = null;
-        }
-      };
-    }, []);
-    reactExports.useEffect(() => {
-      if (isActive && itemRef.current && !isSubtitleAutoScrollPaused()) {
-        itemRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    }, [isActive]);
-    reactExports.useEffect(() => {
-      return () => {
-        clearSubtitleSelectionGesture();
-      };
-    }, []);
-    const handlePlay = (e) => {
-      e.stopPropagation();
-      adapter.seekTo(data.start);
-      adapter.play();
-    };
-    const handlePin = (e) => {
-      e.stopPropagation();
-      adapter.seekTo(data.start);
-      adapter.pause();
-    };
-    const rememberSelectionInput = reactExports.useCallback((inputType) => {
-      lastSelectionInputRef.current = inputType;
-      if (inputType === "touch") {
-        lastTouchSelectionAtRef.current = Date.now();
-      }
-    }, []);
-    const shouldDockSelectionBox = reactExports.useCallback(() => lastSelectionInputRef.current === "touch" || Date.now() - lastTouchSelectionAtRef.current < TOUCH_SELECTION_RECENCY_MS || hasCoarsePointer(), []);
-    const refreshSelectionBox = reactExports.useCallback(() => {
-      const subtitleSelection = getSubtitleSelection(textRef.current);
-      if (!subtitleSelection) {
-        setSelectionBox(null);
-        return;
-      }
-      const rect = getVisibleRangeRect$1(subtitleSelection.range);
-      if (rect) {
-        const position = getSelectionBoxPosition(rect, subtitleSelection.text);
-        const placement = shouldDockSelectionBox() ? "dock" : "floating";
-        lockSubtitleSelectionGesture();
-        setSelectionBox({
-          text: subtitleSelection.text,
-          top: position.top,
-          left: position.left,
-          placement
-        });
-      } else {
-        setSelectionBox(null);
-      }
-    }, [shouldDockSelectionBox]);
-    const scheduleSelectionRefresh = reactExports.useCallback((delay = 0) => {
-      if (selectionTimerRef.current !== null) {
-        window.clearTimeout(selectionTimerRef.current);
-      }
-      selectionTimerRef.current = window.setTimeout(() => {
-        selectionTimerRef.current = null;
-        refreshSelectionBox();
-      }, delay);
-    }, [refreshSelectionBox]);
-    const handleSelectionPointerDown = (e) => {
-      lockSubtitleSelectionGesture();
-      rememberSelectionInput(e.pointerType === "touch" ? "touch" : e.pointerType === "pen" ? "pen" : "mouse");
-    };
-    const handleSelectionPointerUp = (e) => {
-      e.stopPropagation();
-      rememberSelectionInput(e.pointerType === "touch" ? "touch" : e.pointerType === "pen" ? "pen" : "mouse");
-      scheduleSelectionRefresh(e.pointerType === "touch" ? 180 : 0);
-    };
-    const handleSelectionPointerCancel = (e) => {
-      rememberSelectionInput(e.pointerType === "touch" ? "touch" : e.pointerType === "pen" ? "pen" : "mouse");
-      scheduleSelectionRefresh(e.pointerType === "touch" ? 180 : 0);
-    };
-    const handleSelectionMouseDown = () => {
-      lockSubtitleSelectionGesture();
-      rememberSelectionInput("mouse");
-    };
-    const handleSelectionMouseUp = (e) => {
-      e.stopPropagation();
-      rememberSelectionInput("mouse");
-      scheduleSelectionRefresh(0);
-    };
-    const handleSelectionTouchStart = () => {
-      lockSubtitleSelectionGesture();
-      rememberSelectionInput("touch");
-    };
-    const handleSelectionTouchEnd = (e) => {
-      e.stopPropagation();
-      rememberSelectionInput("touch");
-      scheduleSelectionRefresh(180);
-    };
-    reactExports.useEffect(() => {
-      var _a;
-      const handleSelectionChange = () => scheduleSelectionRefresh(120);
-      const handleGlobalPointerUp = () => {
-        if (subtitleSelectionGestureActive) scheduleSelectionRefresh(20);
-      };
-      const selectionTargets = /* @__PURE__ */ new Set([document]);
-      const root2 = (_a = textRef.current) == null ? void 0 : _a.getRootNode();
-      if (isSelectionEventTarget(root2)) {
-        selectionTargets.add(root2);
-      }
-      selectionTargets.forEach((target) => target.addEventListener("selectionchange", handleSelectionChange));
-      window.addEventListener("pointerup", handleGlobalPointerUp, true);
-      window.addEventListener("touchend", handleGlobalPointerUp, true);
-      return () => {
-        selectionTargets.forEach((target) => target.removeEventListener("selectionchange", handleSelectionChange));
-        window.removeEventListener("pointerup", handleGlobalPointerUp, true);
-        window.removeEventListener("touchend", handleGlobalPointerUp, true);
-        if (selectionTimerRef.current !== null) {
-          window.clearTimeout(selectionTimerRef.current);
-        }
-      };
-    }, [scheduleSelectionRefresh]);
-    reactExports.useEffect(() => {
-      const closeBox = (event) => {
-        const path2 = typeof event.composedPath === "function" ? event.composedPath() : [];
-        if (path2.some((node) => node instanceof Element && node.classList.contains("linkual-selection-add"))) return;
-        if (path2.some((node) => node instanceof Element && node.classList.contains("text-content"))) return;
-        clearSubtitleSelectionGesture();
-        setSelectionBox(null);
-      };
-      const closeOnEscape = (event) => {
-        if (event.key === "Escape") setSelectionBox(null);
-      };
-      window.addEventListener("pointerdown", closeBox, true);
-      window.addEventListener("touchstart", closeBox, true);
-      window.addEventListener("mousedown", closeBox, true);
-      window.addEventListener("scroll", closeBox, true);
-      window.addEventListener("keydown", closeOnEscape);
-      return () => {
-        window.removeEventListener("pointerdown", closeBox, true);
-        window.removeEventListener("touchstart", closeBox, true);
-        window.removeEventListener("mousedown", closeBox, true);
-        window.removeEventListener("scroll", closeBox, true);
-        window.removeEventListener("keydown", closeOnEscape);
-        clearSubtitleSelectionGesture();
-      };
-    }, []);
-    const handleAddVocab = (e, word) => {
-      var _a, _b, _c, _d;
-      e.preventDefault();
-      e.stopPropagation();
-      let cleanUrl = window.location.href;
-      try {
-        const urlObj = new URL(cleanUrl);
-        urlObj.searchParams.delete("t");
-        cleanUrl = urlObj.toString();
-      } catch (err) {
-      }
-      let videoTitle = (_a = document.querySelector("h1.ytd-watch-metadata yt-formatted-string")) == null ? void 0 : _a.textContent;
-      if (!videoTitle) {
-        videoTitle = document.title.replace(/^\(\d+\)\s+/, "").replace(/ - YouTube$/, "");
-      }
-      const ctxSize = parseInt(ConfigService.get("api_ctxSize"), 10) || 2;
-      const startIdx = Math.max(0, index2 - ctxSize);
-      const endIdx = Math.min(allSubs.length - 1, index2 + ctxSize);
-      let contextBlock = "";
-      for (let i = startIdx; i <= endIdx; i++) {
-        contextBlock += allSubs[i].text + " ";
-      }
-      try {
-        enqueueVocabTask({
-          word,
-          context: contextBlock.trim(),
-          source: videoTitle == null ? void 0 : videoTitle.trim(),
-          youtube: { url: cleanUrl, timestamp: Math.floor(data.start) }
-        });
-      } catch (err) {
-        console.error("[Linkual] 加入制卡队列失败:", err);
-      }
-      setSelectionBox(null);
-      const root2 = (_b = textRef.current) == null ? void 0 : _b.getRootNode();
-      if (root2) {
-        (_c = getRootSelection(root2)) == null ? void 0 : _c.removeAllRanges();
-      } else {
-        (_d = window.getSelection()) == null ? void 0 : _d.removeAllRanges();
-      }
-    };
-    const handleSelectionButtonPointerUp = (e) => {
-      e.stopPropagation();
-      if (e.pointerType !== "touch" || !selectionBox) return;
-      ignoreNextClickRef.current = true;
-      window.setTimeout(() => {
-        ignoreNextClickRef.current = false;
-      }, 400);
-      handleAddVocab(e, selectionBox.text);
-    };
-    const handleSelectionButtonTouchEnd = (e) => {
-      e.stopPropagation();
-      if (ignoreNextClickRef.current || !selectionBox) return;
-      ignoreNextClickRef.current = true;
-      window.setTimeout(() => {
-        ignoreNextClickRef.current = false;
-      }, 400);
-      handleAddVocab(e, selectionBox.text);
-    };
-    const handleSelectionButtonClick = (e) => {
-      if (!selectionBox) {
-        e.preventDefault();
-        e.stopPropagation();
-        return;
-      }
-      if (ignoreNextClickRef.current) {
-        e.preventDefault();
-        e.stopPropagation();
-        ignoreNextClickRef.current = false;
-        return;
-      }
-      handleAddVocab(e, selectionBox.text);
-    };
-    const handleParse = (e, forceExpand = false) => {
-      e.stopPropagation();
-      if (isGenerating && abortRef.current) {
-        abortRef.current();
-        abortRef.current = null;
-      }
-      if (forceExpand) setIsExpanded(true);
-      const apiKey = ConfigService.get("api_key").trim();
-      const apiUrl = ConfigService.get("api_url").trim();
-      const apiModel = ConfigService.get("api_model").trim();
-      const systemPrompt = ConfigService.get("api_prompt");
-      const ctxSize = parseInt(ConfigService.get("api_ctxSize"), 10);
-      const timeout = parseInt(ConfigService.get("api_timeout"), 10) || 60;
-      if (!apiKey) {
-        setIsError(true);
-        setAiContent("请在设置中填入 API Key！");
-        setIsExpanded(true);
-        return;
-      }
-      setIsGenerating(true);
-      setIsError(false);
-      setAiContent("解析语境中...\n");
-      setIsExpanded(true);
-      const startIdx = Math.max(0, index2 - ctxSize);
-      const endIdx = Math.min(allSubs.length - 1, index2 + ctxSize);
-      let contextBlock = "";
-      for (let i = startIdx; i <= endIdx; i++) {
-        if (i === index2) contextBlock += `【目标字幕】：${allSubs[i].text}
-`;
-        else contextBlock += `（上下文）：${allSubs[i].text}
-`;
-      }
-      setAiContent("");
-      const { abort } = fetchLlmStream({
-        apiUrl,
-        apiKey,
-        apiModel,
-        systemPrompt,
-        timeoutSec: timeout,
-        userPrompt: `请根据以下字幕片段进行解释：
-
-${contextBlock}`,
-        onData: (chunk) => setAiContent((prev) => prev + chunk),
-        onError: (err) => {
-          if (err === "ABORTED") return;
-          setIsError(true);
-          setAiContent((prev) => prev + err);
-          setIsGenerating(false);
-        },
-        onDone: () => {
-          setIsGenerating(false);
-          abortRef.current = null;
-        }
-      });
-      abortRef.current = abort;
-    };
-    const handleToggle = (e) => {
-      e.stopPropagation();
-      if (!aiContent && !isGenerating && !isError) {
-        handleParse(e, true);
-      } else {
-        setIsExpanded(!isExpanded);
-      }
-    };
-    const itemClass = `item ${isActive ? "active" : ""}`;
-    const ctrlClass = `ctrl-bar ${isError ? "error" : aiContent ? "done" : ""}`;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: itemClass, ref: itemRef, children: [
-      selectionBox && /* @__PURE__ */ jsxRuntimeExports.jsxs(
-        "button",
-        {
-          type: "button",
-          className: `linkual-selection-add linkual-selection-add-${selectionBox.placement}`,
-          onPointerDown: (e) => e.stopPropagation(),
-          onPointerUp: handleSelectionButtonPointerUp,
-          onTouchStart: (e) => e.stopPropagation(),
-          onTouchEnd: handleSelectionButtonTouchEnd,
-          onMouseDown: (e) => e.stopPropagation(),
-          onClick: handleSelectionButtonClick,
-          style: selectionBox.placement === "floating" ? {
-            top: selectionBox.top,
-            left: selectionBox.left
-          } : void 0,
-          children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(BadgePlus, { className: "linkual-selection-add-icon", size: 16, strokeWidth: 2.2 }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "linkual-selection-add-text", children: [
-              '"',
-              selectionBox.text,
-              '"'
-            ] })
-          ]
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: ctrlClass, children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "tag-btn tag-play", onClick: handlePlay, title: "点击跳转并播放", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { className: "linkual-subtitle-icon", size: 12, strokeWidth: 2.4 }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-            Math.floor(data.start / 60),
-            ":",
-            Math.floor(data.start % 60).toString().padStart(2, "0")
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "tag-btn tag-pin", onClick: handlePin, title: "定位到此处并暂停", "aria-label": "定位到此处并暂停", children: /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, { className: "linkual-subtitle-icon", size: 13, strokeWidth: 2.3 }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "btn-parse", onClick: handleParse, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { className: "linkual-subtitle-icon", size: 13, strokeWidth: 2.2 }),
-          isGenerating ? "解析中" : aiContent ? "重新解析" : "解析"
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "btn-chevron", onClick: handleToggle, title: isExpanded ? "收起解析" : "展开解析", "aria-label": isExpanded ? "收起解析" : "展开解析", children: isExpanded ? /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronDown, { className: "linkual-subtitle-icon", size: 15, strokeWidth: 2.3 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronLeft, { className: "linkual-subtitle-icon", size: 15, strokeWidth: 2.3 }) })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "div",
-        {
-          className: "text-content",
-          ref: textRef,
-          onPointerDown: handleSelectionPointerDown,
-          onPointerUp: handleSelectionPointerUp,
-          onPointerCancel: handleSelectionPointerCancel,
-          onMouseDown: handleSelectionMouseDown,
-          onMouseUp: handleSelectionMouseUp,
-          onTouchStart: handleSelectionTouchStart,
-          onTouchEnd: handleSelectionTouchEnd,
-          children: data.text
-        }
-      ),
-      isExpanded && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ai-box", style: { color: isError ? "#c62828" : "#444" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(ArticleMarkdown, { text: aiContent, mode: "block" }) })
-    ] });
-  };
-  const MAX_PARAGRAPHS = 600;
-  const MIN_PARAGRAPH_LENGTH = 18;
-  const HOST_CLASS = "linkual-article-translation-host";
-  const EXCLUDED_SELECTOR = [
-    "nav",
-    "header",
-    "footer",
-    "aside",
-    "figure",
-    "table",
-    "pre",
-    "code",
-    "script",
-    "style",
-    "noscript",
-    ".ltx_bibliography",
-    ".ltx_biblist",
-    ".ltx_figure",
-    ".ltx_table",
-    ".ltx_caption",
-    ".ltx_equation",
-    ".ltx_title",
-    ".ltx_authors",
-    ".ltx_author_notes",
-    ".ltx_contact",
-    ".ltx_note",
-    ".ltx_page_header",
-    ".ltx_page_navbar"
-  ].join(",");
-  const BLOCKING_DESCENDANT_SELECTOR = [
-    "img",
-    "video",
-    "iframe",
-    "canvas",
-    "textarea",
-    "input",
-    "select",
-    "button",
-    "pre",
-    ".CodeMirror",
-    ".monaco-editor"
-  ].join(",");
-  const normalizeText$1 = (value) => value.replace(/\s+/g, " ").trim();
-  const normalizeMarkdownText = (value) => value.replace(/\r\n?/g, "\n").split("\n").map((line) => normalizeText$1(line)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
-  const TRANSLATABLE_TABLE_SELECTOR = "table, .ltx_table";
-  const OPENREVIEW_VALUE_SELECTOR = ".note-content-value, .markdown-rendered";
-  const TABLE_EXCLUDED_ANCESTOR_SELECTOR = [
-    "[data-linkual-article-host]",
-    "nav",
-    "header",
-    "footer",
-    "aside",
-    "pre",
-    "code",
-    "script",
-    "style",
-    "noscript",
-    ".ltx_bibliography",
-    ".ltx_biblist",
-    ".ltx_figure",
-    ".ltx_caption",
-    ".ltx_equation",
-    ".ltx_title",
-    ".ltx_authors",
-    ".ltx_author_notes",
-    ".ltx_contact",
-    ".ltx_note",
-    ".ltx_page_header",
-    ".ltx_page_navbar"
-  ].join(",");
-  const ARXIV_HOSTNAMES = /* @__PURE__ */ new Set(["arxiv.org", "www.arxiv.org"]);
-  const AR5IV_HOSTNAMES = /* @__PURE__ */ new Set(["ar5iv.labs.arxiv.org", "www.ar5iv.labs.arxiv.org", "ar5iv.org", "www.ar5iv.org"]);
-  const OPENREVIEW_HOSTNAMES = /* @__PURE__ */ new Set(["openreview.net", "www.openreview.net"]);
-  const OPENREVIEW_EXCLUDED_FIELDS = /* @__PURE__ */ new Set([
-    "title",
-    "authors",
-    "authoremails",
-    "authorids",
-    "pdf",
-    "html",
-    "paperhash",
-    "ee",
-    "year",
-    "venue",
-    "venueid",
-    "submissionnumber",
-    "externalids"
-  ]);
-  function isOpenReviewHost() {
-    return OPENREVIEW_HOSTNAMES.has(window.location.hostname);
-  }
-  function isOpenReviewForumPage() {
-    const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
-    return isOpenReviewHost() && (pathname === "/forum" || pathname.startsWith("/forum/"));
-  }
-  function isKnownArticleTranslationSupportedPage() {
-    return isArxivLikeHtmlPage() || isOpenReviewForumPage();
-  }
-  function isArticleTranslationSupportedPage() {
-    return isKnownArticleTranslationSupportedPage();
-  }
-  function isArticleTranslationFeatureEnabled() {
-    return String(ConfigService.get("web_translation_enabled")) !== "false";
-  }
-  function getArticleTranslationUrlMode() {
-    const mode = String(ConfigService.get("web_translation_url_mode") || "").trim();
-    return mode === "current-host" || mode === "custom" ? mode : "supported";
-  }
-  function getCurrentArticleTranslationUrlPattern() {
-    return `*://${window.location.hostname}/*`;
-  }
-  function getCurrentArticleTranslationHost() {
-    return window.location.hostname;
-  }
-  function normalizeArticleTranslationUrlPatterns(value) {
-    return value.split(/\r?\n|,/).map((pattern) => pattern.trim()).filter(Boolean).join("\n");
-  }
-  function isArticleTranslationAllowedByUrl(url = window.location.href) {
-    if (!isArticleTranslationFeatureEnabled()) return false;
-    const mode = getArticleTranslationUrlMode();
-    if (mode === "supported") return isKnownArticleTranslationSupportedPage();
-    if (mode === "current-host") return isSavedCurrentHostUrl(url);
-    return getCustomUrlPatterns().some((pattern) => matchArticleTranslationUrlPattern(url, pattern));
-  }
-  function isArticleTranslationEnabledForPage() {
-    return isArticleTranslationAllowedByUrl() && canDetectArticleDocument();
-  }
-  function escapeMarkdownTableCell(value) {
-    return normalizeText$1(value).replace(/\|/g, "\\|");
-  }
-  function getNormalizedPathname() {
-    return window.location.pathname.replace(/\/+$/, "") || "/";
-  }
-  function isArxivHost() {
-    return ARXIV_HOSTNAMES.has(window.location.hostname);
-  }
-  function isAr5ivHost() {
-    return AR5IV_HOSTNAMES.has(window.location.hostname);
-  }
-  function isArxivPaperId(value) {
-    const trimmed = value.trim().replace(/^\/+|\/+$/g, "");
-    return /^(\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?\/\d{7})(v\d+)?$/i.test(trimmed);
-  }
-  function hasLatexmlDocumentSignal() {
-    const root2 = document.querySelector(".ltx_document, article.ltx_document, .ltx_page_content .ltx_document");
-    if (!root2) return false;
-    return Boolean(root2.querySelector(".ltx_para, p.ltx_p, .ltx_section, .ltx_abstract, .ltx_theorem, .ltx_proof"));
-  }
-  function hasArxivHtmlAssetSignal() {
-    const ar5ivSiteName = document.querySelector('meta[property="og:site_name"][content="ar5iv"]');
-    if (ar5ivSiteName) return true;
-    return Array.from(document.querySelectorAll('link[rel~="stylesheet"][href], link[rel="canonical"][href]')).some((link) => /(?:arxiv-html-papers|ar5iv|\/html\/\d{4}\.\d{4,5})/i.test(link.href));
-  }
-  function isArxivLikeHtmlPath() {
-    const pathname = getNormalizedPathname();
-    const [, firstSegment = "", paperId = ""] = pathname.match(/^\/([^/]+)\/(.+)$/) || [];
-    if (isArxivHost()) return firstSegment === "html" && isArxivPaperId(paperId);
-    if (isAr5ivHost()) return (firstSegment === "html" || firstSegment === "abs") && isArxivPaperId(paperId);
-    return false;
-  }
-  function isArxivLikeHtmlPage() {
-    if (!isArxivHost() && !isAr5ivHost()) return false;
-    return isArxivLikeHtmlPath() || hasLatexmlDocumentSignal() && hasArxivHtmlAssetSignal();
-  }
-  function isLatexmlArticleDocument() {
-    return hasLatexmlDocumentSignal();
-  }
-  function isOpenReviewArticleDocument() {
-    return isOpenReviewForumPage() || Boolean(document.querySelector(".forum-container .note-content-value, .forum-container .markdown-rendered"));
-  }
-  function canDetectArticleDocument() {
-    return isKnownArticleTranslationSupportedPage() || Boolean(getArticleRoot());
-  }
-  function isSavedCurrentHostUrl(url) {
-    const savedHost = String(ConfigService.get("web_translation_current_host") || "").trim() || window.location.hostname;
-    if (!savedHost) return false;
-    try {
-      const parsed = new URL(url, window.location.href);
-      return parsed.hostname === savedHost;
-    } catch {
-      return false;
-    }
-  }
-  function getCustomUrlPatterns() {
-    return normalizeArticleTranslationUrlPatterns(String(ConfigService.get("web_translation_url_patterns") || "")).split("\n").filter(Boolean);
-  }
-  function escapeRegExp(value) {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  }
-  function normalizeGlobUrlPattern(pattern) {
-    const trimmed = pattern.trim();
-    if (!trimmed || trimmed === "*") return trimmed;
-    if (!trimmed.includes("://")) {
-      return trimmed.includes("/") ? `*://${trimmed}` : `*://${trimmed}/*`;
-    }
-    const withoutProtocol = trimmed.replace(/^[a-z][a-z0-9+.-]*:\/\/|^\*:\/\/?/i, "");
-    return withoutProtocol.includes("/") ? trimmed : `${trimmed}/*`;
-  }
-  function matchArticleTranslationUrlPattern(url, rawPattern) {
-    const pattern = rawPattern.trim();
-    if (!pattern) return false;
-    if (pattern.startsWith("/") && pattern.endsWith("/") && pattern.length > 1) {
-      try {
-        return new RegExp(pattern.slice(1, -1)).test(url);
-      } catch {
-        return false;
-      }
-    }
-    const normalizedPattern = normalizeGlobUrlPattern(pattern);
-    const regex = new RegExp(`^${escapeRegExp(normalizedPattern).replace(/\\\*/g, ".*")}$`, "i");
-    return regex.test(url);
-  }
-  function tableElementToMarkdown(table) {
-    const rows = Array.from(table.rows).map((row) => Array.from(row.cells).map((cell) => escapeMarkdownTableCell(cell.innerText || cell.textContent || ""))).filter((row) => row.some(Boolean));
-    if (rows.length === 0) return "";
-    const columnCount = Math.max(...rows.map((row) => row.length));
-    const header = rows[0] || [];
-    const separator = Array.from({ length: columnCount }, () => "---");
-    const body = rows.slice(1);
-    const normalizeRow = (row) => Array.from({ length: columnCount }, (_, index2) => row[index2] || "");
-    const formatRow = (row) => `| ${normalizeRow(row).join(" | ")} |`;
-    return [formatRow(header), formatRow(separator), ...body.map(formatRow)].join("\n");
-  }
-  function getTableCaption(element, table) {
-    const caption = table.caption || element.querySelector(".ltx_caption");
-    return caption ? normalizeMarkdownText(caption.innerText || caption.textContent || "") : "";
-  }
-  function ltxTableToMarkdown(element) {
-    const table = element.matches("table") ? element : element.querySelector("table");
-    if (table instanceof HTMLTableElement) {
-      return [getTableCaption(element, table), tableElementToMarkdown(table)].filter(Boolean).join("\n\n");
-    }
-    return "";
-  }
-  function isTranslatableTableElement(element) {
-    return element.matches(TRANSLATABLE_TABLE_SELECTOR);
-  }
-  function getOpenReviewValueElement(element) {
-    const value = element.closest(OPENREVIEW_VALUE_SELECTOR);
-    return value instanceof HTMLElement ? value : null;
-  }
-  function elementToTranslatableText(element) {
-    if (isTranslatableTableElement(element)) {
-      return ltxTableToMarkdown(element) || normalizeMarkdownText(element.innerText || element.textContent || "");
-    }
-    const clone = element.cloneNode(true);
-    clone.querySelectorAll("table").forEach((table) => {
-      const markdown = tableElementToMarkdown(table);
-      if (!markdown) return;
-      const replacement = document.createElement("span");
-      replacement.textContent = `
-${markdown}
-`;
-      table.replaceWith(replacement);
-    });
-    return normalizeMarkdownText(clone.innerText || clone.textContent || "");
-  }
-  function hashText(value) {
-    let hash = 0;
-    for (let index2 = 0; index2 < value.length; index2 += 1) {
-      hash = (hash << 5) - hash + value.charCodeAt(index2) | 0;
-    }
-    return Math.abs(hash).toString(36);
-  }
-  function isExcluded(element) {
-    if (isTranslatableTableElement(element)) {
-      const tableWrapper = element.closest(".ltx_table");
-      if (element.matches("table") && tableWrapper && tableWrapper !== element) return true;
-      return Boolean(element.closest(TABLE_EXCLUDED_ANCESTOR_SELECTOR));
-    }
-    return Boolean(element.closest(EXCLUDED_SELECTOR)) || Boolean(element.closest("[data-linkual-article-host]"));
-  }
-  function getCandidateSelector() {
-    if (isOpenReviewArticleDocument()) {
-      return [
-        ".note-content .note-content-value > p",
-        ".note-content .note-content-value > ul > li",
-        ".note-content .note-content-value > ol > li",
-        ".note-content .note-content-value blockquote",
-        ".note-content .note-content-value table",
-        ".note-content .note-content-value",
-        ".note-content-value > p",
-        ".note-content-value > ul > li",
-        ".note-content-value > ol > li",
-        ".note-content-value blockquote",
-        ".note-content-value table",
-        ".note-content-value",
-        ".markdown-rendered > p",
-        ".markdown-rendered > ul > li",
-        ".markdown-rendered > ol > li",
-        ".markdown-rendered blockquote",
-        ".markdown-rendered table",
-        ".markdown-rendered"
-      ].join(",");
-    }
-    return [
-      ".ltx_document .ltx_abstract .ltx_para",
-      ".ltx_document .ltx_abstract p",
-      ".ltx_document .ltx_para",
-      ".ltx_document p.ltx_p",
-      ".ltx_document p",
-      ".ltx_document blockquote.ltx_quote",
-      ".ltx_document li.ltx_item",
-      ".ltx_document .ltx_item .ltx_para",
-      ".ltx_document .ltx_theorem",
-      ".ltx_document .ltx_theorem .ltx_para",
-      ".ltx_document .ltx_proof",
-      ".ltx_document .ltx_proof .ltx_para",
-      ".ltx_document .ltx_quote",
-      ".ltx_document .ltx_quote .ltx_para",
-      ".ltx_document .ltx_table",
-      ".ltx_document table"
-    ].join(",");
-  }
-  function getArticleRoot() {
-    const openReviewRoot = document.querySelector(".forum-container");
-    if (isOpenReviewArticleDocument() && openReviewRoot) {
-      return openReviewRoot;
-    }
-    return document.querySelector(".ltx_document") || openReviewRoot;
-  }
-  function getOpenReviewFieldName(element) {
-    var _a, _b;
-    const fieldAnchor = getOpenReviewValueElement(element) || element;
-    let sibling = fieldAnchor.previousSibling;
-    while (sibling) {
-      if (sibling instanceof HTMLElement && sibling.classList.contains("note-content-field")) {
-        return normalizeText$1(sibling.textContent || "").replace(/:$/, "").trim();
-      }
-      sibling = sibling.previousSibling;
-    }
-    const field = ((_a = fieldAnchor.parentElement) == null ? void 0 : _a.querySelector(".note-content-field")) || ((_b = fieldAnchor.closest(".note-content")) == null ? void 0 : _b.querySelector(".note-content-field"));
-    return field ? normalizeText$1(field.textContent || "").replace(/:$/, "").trim() : "";
-  }
-  function normalizeOpenReviewFieldName(fieldName) {
-    return fieldName.toLowerCase().replace(/[^a-z0-9]+/g, "");
-  }
-  function isOpenReviewFieldExcluded(element) {
-    if (!isOpenReviewArticleDocument()) return false;
-    const fieldName = getOpenReviewFieldName(element);
-    if (!fieldName) return false;
-    return OPENREVIEW_EXCLUDED_FIELDS.has(normalizeOpenReviewFieldName(fieldName));
-  }
-  function getOrCreateHost(element) {
-    const next = element.nextElementSibling;
-    if (next instanceof HTMLDivElement && next.dataset.linkualArticleHost === "true") {
-      return next;
-    }
-    const host = document.createElement("div");
-    host.className = HOST_CLASS;
-    host.dataset.linkualArticleHost = "true";
-    element.insertAdjacentElement("afterend", host);
-    return host;
-  }
-  function canonicalizeCandidateElement(element) {
-    if (isLatexmlArticleDocument()) {
-      const tableWrapper = element.closest(".ltx_table");
-      if (tableWrapper instanceof HTMLElement) return tableWrapper;
-      const paragraphWrapper = element.closest(".ltx_para");
-      if (paragraphWrapper instanceof HTMLElement) return paragraphWrapper;
-    }
-    return element;
-  }
-  function hasNestedTextCandidate(element, candidates) {
-    return candidates.some((candidate) => candidate !== element && element.contains(candidate) && !isTranslatableTableElement(candidate));
-  }
-  function shouldSkipNestedCandidate(element, candidates) {
-    if (isOpenReviewArticleDocument() && isTranslatableTableElement(element)) {
-      const value = getOpenReviewValueElement(element);
-      if (value && value !== element && candidates.includes(value) && !hasNestedTextCandidate(value, candidates)) {
-        return true;
-      }
-    }
-    return !isTranslatableTableElement(element) && hasNestedTextCandidate(element, candidates);
-  }
-  function collectCandidateElements(root2) {
-    const elements = Array.from(root2.querySelectorAll(getCandidateSelector())).map(canonicalizeCandidateElement);
-    const uniqueElements = Array.from(new Set(elements));
-    return uniqueElements.filter((element) => !shouldSkipNestedCandidate(element, uniqueElements));
-  }
-  function collectArticleParagraphs() {
-    if (!isArticleTranslationEnabledForPage()) return [];
-    const root2 = getArticleRoot();
-    if (!root2) return [];
-    const candidates = collectCandidateElements(root2).filter((element) => !isExcluded(element) && !isOpenReviewFieldExcluded(element)).map((element) => ({ element, text: elementToTranslatableText(element) })).filter(({ element, text: text2 }) => text2.length >= MIN_PARAGRAPH_LENGTH && (isTranslatableTableElement(element) || !element.querySelector(BLOCKING_DESCENDANT_SELECTOR)));
-    const seen = /* @__PURE__ */ new Set();
-    return candidates.slice(0, MAX_PARAGRAPHS).filter(({ element }) => {
-      if (seen.has(element)) return false;
-      seen.add(element);
-      return true;
-    }).map(({ element, text: text2 }, index2) => ({
-      id: `article-${index2}-${hashText(text2)}`,
-      element,
-      text: text2,
-      host: getOrCreateHost(element)
-    }));
-  }
-  function removeArticleTranslationHosts(keep = /* @__PURE__ */ new Set()) {
-    document.querySelectorAll(`[data-linkual-article-host="true"]`).forEach((host) => {
-      if (!keep.has(host)) host.remove();
-    });
-  }
-  const STORAGE_KEY = "linkual_article_translation_cache";
-  const CACHE_VERSION = 1;
-  const CACHE_UPDATED_EVENT = "linkual_article_cache_updated";
-  function getCanonicalUrl(url) {
-    try {
-      const parsed = new URL(url);
-      parsed.hash = "";
-      return parsed.toString();
-    } catch {
-      return url.split("#")[0] || url;
-    }
-  }
-  function getArticleTranslationCacheKey(url, targetLanguage) {
-    return `${getCanonicalUrl(url)}
-${targetLanguage.trim() || "简体中文"}`;
-  }
-  function parseStore(value) {
-    const parsed = typeof value === "string" ? (() => {
-      try {
-        return JSON.parse(value);
-      } catch {
-        return null;
-      }
-    })() : value;
-    if (!parsed || typeof parsed !== "object") return { version: CACHE_VERSION, pages: {} };
-    const candidate = parsed;
-    if (!candidate.pages || typeof candidate.pages !== "object") return { version: CACHE_VERSION, pages: {} };
-    return { version: CACHE_VERSION, pages: candidate.pages };
-  }
-  function readStore() {
-    try {
-      if (typeof _GM_getValue !== "undefined") {
-        const gmValue = _GM_getValue(STORAGE_KEY);
-        if (gmValue !== void 0 && gmValue !== null) return parseStore(gmValue);
-      }
-    } catch {
-    }
-    return parseStore(localStorage.getItem(STORAGE_KEY));
-  }
-  function writeStore(store) {
-    const serialized = JSON.stringify(store);
-    try {
-      if (typeof _GM_setValue !== "undefined") _GM_setValue(STORAGE_KEY, store);
-    } catch {
-    }
-    localStorage.setItem(STORAGE_KEY, serialized);
-    window.dispatchEvent(new Event(CACHE_UPDATED_EVENT));
-  }
-  function getArticleTranslationCache(url, targetLanguage) {
-    return readStore().pages[getArticleTranslationCacheKey(url, targetLanguage)] || null;
-  }
-  function saveArticleTranslation(url, targetLanguage, paragraphId, entry) {
-    const store = readStore();
-    const key = getArticleTranslationCacheKey(url, targetLanguage);
-    const current = store.pages[key] || {
-      url: getCanonicalUrl(url),
-      targetLanguage: targetLanguage.trim() || "简体中文",
-      updatedAt: Date.now(),
-      entries: {}
-    };
-    current.entries[paragraphId] = entry;
-    current.updatedAt = Date.now();
-    store.pages[key] = current;
-    writeStore(store);
-  }
-  function listArticleTranslationCaches() {
-    return Object.entries(readStore().pages).map(([key, page]) => ({ key, ...page, entryCount: Object.keys(page.entries || {}).length })).sort((a, b) => b.updatedAt - a.updatedAt);
-  }
-  function clearArticleTranslationCaches() {
-    const empty = { version: CACHE_VERSION, pages: {} };
-    try {
-      if (typeof _GM_setValue !== "undefined") _GM_setValue(STORAGE_KEY, empty);
-      if (typeof _GM_deleteValue !== "undefined") _GM_deleteValue(`${STORAGE_KEY}_legacy`);
-    } catch {
-    }
-    localStorage.removeItem(STORAGE_KEY);
-    window.dispatchEvent(new Event(CACHE_UPDATED_EVENT));
-  }
-  function deleteArticleTranslationCache(key) {
-    const store = readStore();
-    delete store.pages[key];
-    writeStore(store);
-  }
-  const LINKUAL_CURRENT_VERSION = "0.0.59";
-  const LINKUAL_UPDATE_URL = "https://raw.githubusercontent.com/gsjz/notebook/main/linkualog/browser-plugin/user/linkualog.user.js";
-  const LINKUAL_DOWNLOAD_URL = LINKUAL_UPDATE_URL;
-  const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1e3;
-  const REQUEST_TIMEOUT_MS = 12e3;
-  function requestText(url) {
-    const requestUrl = `${url}?_=${Date.now()}`;
-    if (typeof _GM_xmlhttpRequest !== "undefined") {
-      return new Promise((resolve, reject) => {
-        _GM_xmlhttpRequest({
-          method: "GET",
-          url: requestUrl,
-          timeout: REQUEST_TIMEOUT_MS,
-          headers: {
-            Accept: "text/plain,*/*",
-            "Cache-Control": "no-cache"
-          },
-          onload: (response) => {
-            if (response.status < 200 || response.status >= 300) {
-              reject(new Error(`HTTP ${response.status}`));
-              return;
-            }
-            resolve(String(response.responseText || ""));
-          },
-          onerror: () => reject(new Error("更新检查请求失败")),
-          ontimeout: () => reject(new Error("更新检查请求超时")),
-          onabort: () => reject(new Error("更新检查请求已取消"))
-        });
-      });
-    }
-    return fetch(requestUrl, { cache: "no-store" }).then(async (response) => {
-      const text2 = await response.text();
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return text2;
-    });
-  }
-  function readUserscriptVersion(source) {
-    var _a, _b;
-    return ((_b = (_a = source.match(/^\s*\/\/\s*@version\s+(.+?)\s*$/m)) == null ? void 0 : _a[1]) == null ? void 0 : _b.trim()) || "";
-  }
-  function normalizeVersion(value) {
-    return value.trim().replace(/^v/i, "");
-  }
-  function compareVersions(left, right) {
-    const leftParts = normalizeVersion(left).split(/[.-]/);
-    const rightParts = normalizeVersion(right).split(/[.-]/);
-    const length = Math.max(leftParts.length, rightParts.length);
-    for (let index2 = 0; index2 < length; index2 += 1) {
-      const leftPart = leftParts[index2] || "0";
-      const rightPart = rightParts[index2] || "0";
-      const leftNumber = Number(leftPart);
-      const rightNumber = Number(rightPart);
-      if (Number.isFinite(leftNumber) && Number.isFinite(rightNumber)) {
-        if (leftNumber !== rightNumber) return leftNumber > rightNumber ? 1 : -1;
-        continue;
-      }
-      const stringCompare = leftPart.localeCompare(rightPart);
-      if (stringCompare !== 0) return stringCompare > 0 ? 1 : -1;
-    }
-    return 0;
-  }
-  function getLastCheckedAt() {
-    const parsed = Number.parseInt(ConfigService.get("update_last_checked_at"), 10);
-    return Number.isFinite(parsed) ? parsed : 0;
-  }
-  function markCheckedNow() {
-    ConfigService.set("update_last_checked_at", String(Date.now()));
-  }
-  function isAutoUpdateCheckEnabled() {
-    return ConfigService.get("auto_update_check") !== "false";
-  }
-  function shouldCheckForUpdates(force = false) {
-    if (!force && !isAutoUpdateCheckEnabled()) return false;
-    if (force) return true;
-    return Date.now() - getLastCheckedAt() >= CHECK_INTERVAL_MS;
-  }
-  async function checkForUpdates(options = {}) {
-    if (!shouldCheckForUpdates(Boolean(options.force))) return null;
-    markCheckedNow();
-    const source = await requestText(LINKUAL_UPDATE_URL);
-    const latestVersion = readUserscriptVersion(source);
-    if (!latestVersion || compareVersions(latestVersion, LINKUAL_CURRENT_VERSION) <= 0) return null;
-    if (ConfigService.get("update_ignored_version") === latestVersion) return null;
-    return {
-      currentVersion: LINKUAL_CURRENT_VERSION,
-      latestVersion,
-      downloadUrl: LINKUAL_DOWNLOAD_URL
-    };
-  }
-  function ignoreUpdateVersion(version2) {
-    ConfigService.set("update_ignored_version", version2);
-  }
-  const API_BASE_PATH = "/v1";
-  const API_CHAT_COMPLETIONS_PATH = "/chat/completions";
-  const LAN_SYNC_BASE_PATH = "/linkualog";
-  const LAN_SYNC_API_PATH = `${LAN_SYNC_BASE_PATH}/api/vocabulary/add`;
-  const normalizeUrlPrefix = (prefix2) => prefix2.trim().replace(/\/+$/, "");
-  const stripUrlProtocol = (value) => value.replace(/^https?:\/\//i, "");
-  const getUrlProtocol = (url, fallback = "http") => {
-    const match = url.trim().match(/^(https?):\/\//i);
-    if (!match) return fallback;
-    return match[1].toLowerCase() === "https" ? "https" : "http";
-  };
-  const buildUrlWithPath = (prefix2, protocol, path2) => {
-    const normalizedPrefix = normalizeUrlPrefix(stripUrlProtocol(prefix2));
-    return normalizedPrefix ? `${protocol}://${normalizedPrefix}${path2}` : "";
-  };
-  const getUrlPrefixForPath = (url, path2) => {
-    const trimmedUrl = normalizeUrlPrefix(url);
-    const protocolMatch = trimmedUrl.match(/^https?:\/\//i);
-    return protocolMatch && trimmedUrl.toLowerCase().endsWith(path2.toLowerCase()) ? normalizeUrlPrefix(trimmedUrl.slice(protocolMatch[0].length, -path2.length)) : "";
-  };
-  const getApiEndpointPath = (url) => {
-    const normalizedUrl = normalizeUrlPrefix(url);
-    if (/\/chat\/completions$/i.test(normalizedUrl)) return API_CHAT_COMPLETIONS_PATH;
-    if (/\/v1$/i.test(normalizedUrl)) return API_BASE_PATH;
-    return API_BASE_PATH;
-  };
-  const getApiPrefix = (url) => {
-    const normalizedUrl = normalizeUrlPrefix(url);
-    const protocolMatch = normalizedUrl.match(/^https?:\/\//i);
-    if (!protocolMatch) return "";
-    const withoutProtocol = normalizedUrl.slice(protocolMatch[0].length);
-    if (/\/chat\/completions$/i.test(withoutProtocol)) {
-      return normalizeUrlPrefix(withoutProtocol.replace(/\/chat\/completions$/i, ""));
-    }
-    if (/\/v1$/i.test(withoutProtocol)) {
-      return normalizeUrlPrefix(withoutProtocol.replace(/\/v1$/i, ""));
-    }
-    return "";
-  };
-  const buildApiUrl = (prefix2, protocol, endpointPath) => {
-    let normalizedPrefix = normalizeUrlPrefix(stripUrlProtocol(prefix2)).replace(/\/chat\/completions$/i, "");
-    if (endpointPath === API_BASE_PATH) {
-      normalizedPrefix = normalizedPrefix.replace(/\/v1$/i, "");
-    }
-    return buildUrlWithPath(normalizedPrefix, protocol, endpointPath);
-  };
-  const buildLanSyncUrl = (prefix2, protocol) => buildUrlWithPath(stripUrlProtocol(prefix2.trim()).split("/")[0], getUrlProtocol(prefix2, protocol), LAN_SYNC_API_PATH);
-  const getLanPrefix = (url) => getUrlPrefixForPath(url, LAN_SYNC_API_PATH);
-  const Settings2 = ({ adapter, onClose }) => {
-    const [activeTab, setActiveTab] = reactExports.useState("api");
-    const [translationCaches, setTranslationCaches] = reactExports.useState(listArticleTranslationCaches);
-    const [defaultLanProtocol, setDefaultLanProtocol] = reactExports.useState("https");
-    const getAdpCfg = (key) => {
-      const val = ConfigService.get(`${key}_${adapter.platformName}`);
-      return val !== null && val !== void 0 && val !== "" ? val : ConfigService.get(key);
-    };
-    const [cfg, setCfg] = reactExports.useState({
-      color: ConfigService.get("theme_color"),
-      doneColor: ConfigService.get("done_color"),
-      errorColor: ConfigService.get("error_color"),
-      url: ConfigService.get("api_url"),
-      key: ConfigService.get("api_key"),
-      model: ConfigService.get("api_model"),
-      prompt: ConfigService.get("api_prompt"),
-      webTranslationEnabled: ConfigService.get("web_translation_enabled"),
-      webTranslationUrlMode: ConfigService.get("web_translation_url_mode"),
-      webTranslationCurrentHost: ConfigService.get("web_translation_current_host"),
-      webTranslationUrlPatterns: ConfigService.get("web_translation_url_patterns"),
-      webTargetLanguage: ConfigService.get("web_target_language"),
-      webTranslationPrompt: ConfigService.get("web_translation_prompt"),
-      timeout: ConfigService.get("api_timeout"),
-      ctxSize: ConfigService.get("api_ctxSize"),
-      lanUrl: ConfigService.get("lan_sync_url"),
-      lanAction: ConfigService.get("lan_action"),
-      mobileFullscreenMode: ConfigService.get("mobile_fullscreen_mode"),
-      autoUpdateCheck: ConfigService.get("auto_update_check"),
-      layout: getAdpCfg("layout_position"),
-      sidebarWidth: getAdpCfg("sidebar_width"),
-      sidebarHeight: getAdpCfg("sidebar_height")
-    });
-    const handleChange = (e) => {
-      const { name, value } = e.target;
-      setCfg((prev) => ({ ...prev, [name]: value }));
-    };
-    const handleCheckboxChange = (e) => {
-      const { name, checked } = e.target;
-      setCfg((prev) => ({ ...prev, [name]: checked ? "true" : "false" }));
-    };
-    const handleWebTranslationModeChange = (e) => {
-      const mode = e.target.value;
-      setCfg((prev) => ({
-        ...prev,
-        webTranslationUrlMode: mode,
-        webTranslationCurrentHost: mode === "current-host" ? getCurrentArticleTranslationHost() : prev.webTranslationCurrentHost
-      }));
-    };
-    const handleUseCurrentPagePattern = () => {
-      const pattern = getCurrentArticleTranslationUrlPattern();
-      setCfg((prev) => {
-        const patterns = normalizeArticleTranslationUrlPatterns(prev.webTranslationUrlPatterns);
-        const list = patterns ? patterns.split("\n") : [];
-        return {
-          ...prev,
-          webTranslationUrlMode: "custom",
-          webTranslationUrlPatterns: list.includes(pattern) ? patterns : normalizeArticleTranslationUrlPatterns([...list, pattern].join("\n"))
-        };
-      });
-    };
-    const handleApiPrefixChange = (e) => {
-      setCfg((prev) => ({ ...prev, url: buildApiUrl(e.target.value, getUrlProtocol(prev.url, "https"), getApiEndpointPath(prev.url)) }));
-    };
-    const handleApiProtocolChange = (e) => {
-      const protocol = e.target.value;
-      setCfg((prev) => {
-        const prefix2 = getApiPrefix(prev.url);
-        return prefix2 ? { ...prev, url: buildApiUrl(prefix2, protocol, getApiEndpointPath(prev.url)) } : prev;
-      });
-    };
-    const handleApiEndpointPathChange = (e) => {
-      const endpointPath = e.target.value;
-      setCfg((prev) => {
-        const prefix2 = getApiPrefix(prev.url);
-        return prefix2 ? { ...prev, url: buildApiUrl(prefix2, getUrlProtocol(prev.url, "https"), endpointPath) } : prev;
-      });
-    };
-    const handleLanPrefixChange = (e) => {
-      const prefix2 = e.target.value;
-      setDefaultLanProtocol(getUrlProtocol(prefix2, lanProtocol));
-      setCfg((prev) => ({ ...prev, lanUrl: buildLanSyncUrl(prefix2, lanProtocol) }));
-    };
-    const handleLanProtocolChange = (e) => {
-      const protocol = e.target.value;
-      setDefaultLanProtocol(protocol);
-      setCfg((prev) => {
-        const prefix2 = getLanPrefix(prev.lanUrl);
-        return prefix2 ? { ...prev, lanUrl: buildLanSyncUrl(prefix2, protocol) } : prev;
-      });
-    };
-    const handleSave = () => {
-      ConfigService.set("theme_color", cfg.color);
-      ConfigService.set("done_color", cfg.doneColor);
-      ConfigService.set("error_color", cfg.errorColor);
-      ConfigService.set("api_url", cfg.url);
-      ConfigService.set("api_key", cfg.key);
-      ConfigService.set("api_model", cfg.model);
-      ConfigService.set("api_prompt", cfg.prompt);
-      ConfigService.set("web_translation_enabled", cfg.webTranslationEnabled);
-      ConfigService.set("web_translation_url_mode", cfg.webTranslationUrlMode);
-      ConfigService.set("web_translation_current_host", cfg.webTranslationUrlMode === "current-host" ? getCurrentArticleTranslationHost() : cfg.webTranslationCurrentHost || getCurrentArticleTranslationHost());
-      ConfigService.set("web_translation_url_patterns", normalizeArticleTranslationUrlPatterns(cfg.webTranslationUrlPatterns));
-      ConfigService.set("web_target_language", cfg.webTargetLanguage);
-      ConfigService.set("web_translation_prompt", cfg.webTranslationPrompt);
-      ConfigService.set("api_timeout", cfg.timeout);
-      ConfigService.set("api_ctxSize", cfg.ctxSize);
-      ConfigService.set("lan_sync_url", cfg.lanUrl.trim());
-      ConfigService.set("lan_action", cfg.lanAction);
-      ConfigService.set("mobile_fullscreen_mode", cfg.mobileFullscreenMode);
-      ConfigService.set("auto_update_check", cfg.autoUpdateCheck);
-      ConfigService.set(`layout_position_${adapter.platformName}`, cfg.layout);
-      ConfigService.set(`sidebar_width_${adapter.platformName}`, cfg.sidebarWidth);
-      ConfigService.set(`sidebar_height_${adapter.platformName}`, cfg.sidebarHeight);
-      ConfigService.set("layout_position", cfg.layout);
-      ConfigService.set("sidebar_width", cfg.sidebarWidth);
-      ConfigService.set("sidebar_height", cfg.sidebarHeight);
-      onClose();
-      window.dispatchEvent(new Event("linkual_settings_updated"));
-    };
-    const handleReset = () => {
-      if (window.confirm("清空所有自定义设置恢复默认？")) {
-        ConfigService.reset();
-        onClose();
-        window.dispatchEvent(new Event("linkual_settings_updated"));
-      }
-    };
-    const handleBackdropMouseDown = (e) => {
-      if (e.target === e.currentTarget) onClose();
-    };
-    React$2.useEffect(() => {
-      const refreshCaches = () => setTranslationCaches(listArticleTranslationCaches());
-      window.addEventListener(CACHE_UPDATED_EVENT, refreshCaches);
-      return () => window.removeEventListener(CACHE_UPDATED_EVENT, refreshCaches);
-    }, []);
-    const apiPrefix = getApiPrefix(cfg.url);
-    const apiProtocol = getUrlProtocol(cfg.url, "https");
-    const apiEndpointPath = getApiEndpointPath(cfg.url);
-    const lanPrefix = getLanPrefix(cfg.lanUrl);
-    const lanProtocol = lanPrefix ? getUrlProtocol(cfg.lanUrl) : defaultLanProtocol;
-    const currentHost = getCurrentArticleTranslationHost();
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "modal", onMouseDown: handleBackdropMouseDown, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "modal-box", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "modal-header", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "全局设置" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "close-btn", onClick: onClose, title: "关闭", "aria-label": "关闭", children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18, strokeWidth: 2.3 }) })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tabs", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `tab ${activeTab === "api" ? "active" : ""}`, onClick: () => setActiveTab("api"), children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(PlugZap, { size: 15, strokeWidth: 2.2 }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "API 设置" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `tab ${activeTab === "params" ? "active" : ""}`, onClick: () => setActiveTab("params"), children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(SlidersHorizontal, { size: 15, strokeWidth: 2.2 }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "参数调整" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `tab ${activeTab === "translate" ? "active" : ""}`, onClick: () => setActiveTab("translate"), children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Languages, { size: 15, strokeWidth: 2.2 }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "网页翻译" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `tab ${activeTab === "ui" ? "active" : ""}`, onClick: () => setActiveTab("ui"), children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Palette, { size: 15, strokeWidth: 2.2 }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "界面设置" })
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tab-content", children: [
-        activeTab === "api" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tab-pane fade-in", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "API URL（快捷）" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "url-prefix-row", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("select", { className: "url-protocol-select", value: apiProtocol, onChange: handleApiProtocolChange, "aria-label": "API 协议", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "http", children: "http" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "https", children: "https" })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("input", { value: apiPrefix, onChange: handleApiPrefixChange, placeholder: "dashscope.aliyuncs.com/compatible-mode/v1" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("select", { className: "url-path-select", value: apiEndpointPath, onChange: handleApiEndpointPathChange, "aria-label": "API 端点", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: API_BASE_PATH, children: "/v1" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: API_CHAT_COMPLETIONS_PATH, children: "/chat/completions" })
-              ] })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "setting-help", children: "快捷模式支持 /v1 或 /chat/completions；如需 /v1/chat/completions，可让前缀以 /v1 结尾。" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "API URL（完整）" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { name: "url", value: cfg.url, onChange: handleChange, placeholder: "https://..." })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "API Key" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { name: "key", type: "password", value: cfg.key, onChange: handleChange, placeholder: "sk-..." })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "对话模型 (Model)" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { name: "model", value: cfg.model, onChange: handleChange, placeholder: "如：gpt-3.5-turbo" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "后端服务前缀（快捷）" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "url-prefix-row", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("select", { className: "url-protocol-select", value: lanProtocol, onChange: handleLanProtocolChange, "aria-label": "后端服务协议", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "http", children: "http" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "https", children: "https" })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("input", { value: lanPrefix, onChange: handleLanPrefixChange, placeholder: "example.com" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "url-fixed-suffix", children: LAN_SYNC_BASE_PATH })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "setting-help", children: "填写 Notebook 站点域名和可选端口。独立部署或自定义路径请直接填写下方完整地址。" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "后端生词添加 API 地址（完整）" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { name: "lanUrl", value: cfg.lanUrl, onChange: handleChange, placeholder: `https://example.com${LAN_SYNC_API_PATH}` })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "默认生词本目录 (Category)" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { name: "lanAction", value: cfg.lanAction, onChange: handleChange, placeholder: "例如: Video_Sync" })
-          ] })
-        ] }),
-        activeTab === "params" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tab-pane fade-in", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "上下文携带数量 (上下各取 N 条)" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "number", name: "ctxSize", value: cfg.ctxSize, onChange: handleChange, min: "0", max: "10" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "API 超时时间 (秒)" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "number", name: "timeout", value: cfg.timeout, onChange: handleChange, min: "5", max: "300" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "提示词 (Prompt)" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { name: "prompt", value: cfg.prompt, onChange: handleChange, placeholder: "请输入系统提示词..." })
-          ] })
-        ] }),
-        activeTab === "translate" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tab-pane fade-in", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-row setting-row-toggle", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "启用网页翻译" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "setting-help", children: "关闭后不会扫描正文、显示翻译按钮或插入段落译文。" })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "input",
-              {
-                type: "checkbox",
-                name: "webTranslationEnabled",
-                checked: cfg.webTranslationEnabled !== "false",
-                onChange: handleCheckboxChange
-              }
-            )
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "启用范围" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs(
-              "select",
-              {
-                name: "webTranslationUrlMode",
-                value: cfg.webTranslationUrlMode,
-                onChange: handleWebTranslationModeChange,
-                children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "supported", children: "默认论文页（arXiv HTML / ar5iv / OpenReview）" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("option", { value: "current-host", children: [
-                    "仅当前站点（",
-                    currentHost,
-                    "）"
-                  ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "custom", children: "自定义 URL 规则" })
-                ]
-              }
-            ),
-            cfg.webTranslationUrlMode === "current-host" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-help", children: [
-              "保存后只在 ",
-              currentHost,
-              " 这个 host 上开启。"
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-cache-manager-heading", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "自定义 URL 规则" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "linkual-cache-clear-btn", onClick: handleUseCurrentPagePattern, children: "添加当前站点" })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "textarea",
-              {
-                name: "webTranslationUrlPatterns",
-                value: cfg.webTranslationUrlPatterns,
-                onChange: handleChange,
-                placeholder: "每行一个规则，例如：\n*://arxiv.org/html/*\n*://ar5iv.labs.arxiv.org/*\nhttps://example.com/papers/*\n/\\/paper\\//"
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "setting-help", children: "只有选择“自定义 URL 规则”时生效；支持 * 通配符和 /正则/。匹配后仍需页面有可识别的正文区域。" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "网页翻译目标语言" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { name: "webTargetLanguage", value: cfg.webTargetLanguage, onChange: handleChange, placeholder: "例如：简体中文" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "网页翻译提示词" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { name: "webTranslationPrompt", value: cfg.webTranslationPrompt, onChange: handleChange, placeholder: "留空则使用默认学术翻译提示词" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "setting-help", children: "网页翻译会按段请求模型；提示词应要求模型只输出译文，行内公式写成 $...$，行间公式写成 $$...$$，表格输出为 GitHub Flavored Markdown 表格。" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col linkual-translation-cache-manager", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-cache-manager-heading", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "网页翻译缓存" }),
-              translationCaches.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "button",
-                {
-                  type: "button",
-                  className: "linkual-cache-clear-btn",
-                  onClick: () => {
-                    if (window.confirm("清空所有网页翻译缓存？")) clearArticleTranslationCaches();
-                  },
-                  children: "清空全部"
-                }
-              )
-            ] }),
-            translationCaches.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "setting-help", children: "暂无缓存。翻译成功的段落会自动保存，刷新页面后继续使用。" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "linkual-cache-list", children: translationCaches.map((cache) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-cache-item", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-cache-item-main", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: cache.url }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-                  cache.targetLanguage,
-                  " · ",
-                  cache.entryCount,
-                  " 段 · ",
-                  new Date(cache.updatedAt).toLocaleString()
-                ] })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: () => deleteArticleTranslationCache(cache.key), children: "删除" })
-            ] }, cache.key)) })
-          ] })
-        ] }),
-        activeTab === "ui" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tab-pane fade-in", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-row", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "主题颜色" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "color", name: "color", value: cfg.color, onChange: handleChange })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-row", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "解析成功背景色" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "color", name: "doneColor", value: cfg.doneColor, onChange: handleChange })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-row", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "解析失败背景色" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "color", name: "errorColor", value: cfg.errorColor, onChange: handleChange })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "移动端全屏按钮" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("select", { name: "mobileFullscreenMode", value: cfg.mobileFullscreenMode, onChange: handleChange, style: { width: "100%", padding: "10px", borderRadius: "6px", border: "1px solid #ddd" }, children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "off", children: "关闭" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "video", children: "只在视频页开启" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "always", children: "任意页面开启" })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-row setting-row-toggle", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "自动检查插件更新" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "setting-help", children: "每天自动检查一次；发现新版本时在页面右上角弹出提示。" })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "input",
-              {
-                type: "checkbox",
-                name: "autoUpdateCheck",
-                checked: cfg.autoUpdateCheck !== "false",
-                onChange: handleCheckboxChange
-              }
-            )
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-version-info", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "当前插件版本" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("code", { children: LINKUAL_CURRENT_VERSION })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "setting-col", style: { marginTop: "15px" }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { style: { fontSize: "12px", color: "#1976d2", padding: "4px 8px", background: "#e3f2fd", borderRadius: "4px" }, children: [
-            "当前网页 (",
-            adapter.platformName,
-            ") 的布局设置："
-          ] }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "UI 布局位置" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("select", { name: "layout", value: cfg.layout, onChange: handleChange, style: { width: "100%", padding: "10px", borderRadius: "6px", border: "1px solid #ddd" }, children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "right", children: "靠右对齐 (左右分屏)" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "bottom", children: "靠下对齐 (上下分屏)" })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", style: { opacity: cfg.layout === "right" ? 1 : 0.5 }, children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "侧边栏宽度 (px) - 仅靠右对齐时生效" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "number", name: "sidebarWidth", value: cfg.sidebarWidth, onChange: handleChange, min: "250", max: "1000", disabled: cfg.layout !== "right" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-col", style: { opacity: cfg.layout === "bottom" ? 1 : 0.5 }, children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { children: "底部栏高度 (px) - 仅靠下对齐时生效" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "number", name: "sidebarHeight", value: cfg.sidebarHeight, onChange: handleChange, min: "150", max: "800", disabled: cfg.layout !== "bottom" })
-          ] })
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "modal-footer", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "btn reset-btn", onClick: handleReset, children: "恢复默认" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "btn save-btn", style: { background: cfg.color, color: "#fff" }, onClick: handleSave, children: "保存设置" })
-      ] })
-    ] }) });
-  };
-  const formatHttpError = (status, responseText) => {
-    const detail = (responseText || "").trim();
-    return detail ? `HTTP ${status}: ${detail}` : `HTTP ${status}`;
-  };
-  async function requestJson({
-    url,
-    method = "GET",
-    headers = {},
-    body,
-    timeoutMs = 15e3
-  }) {
-    if (typeof _GM_xmlhttpRequest !== "undefined") {
-      return new Promise((resolve, reject) => {
-        _GM_xmlhttpRequest({
-          method,
-          url,
-          headers,
-          data: body,
-          timeout: timeoutMs,
-          onload: (res) => {
-            if (res.status < 200 || res.status >= 300) {
-              reject(new Error(formatHttpError(res.status, res.responseText)));
-              return;
-            }
-            const text2 = String(res.responseText || "").trim();
-            if (!text2) {
-              resolve({});
-              return;
-            }
-            try {
-              resolve(JSON.parse(text2));
-            } catch (err) {
-              const message = err instanceof Error ? err.message : String(err);
-              reject(new Error(`响应 JSON 解析失败: ${message}`));
-            }
-          },
-          onerror: () => reject(new Error(`GM_xmlhttpRequest 网络请求被拦截或断开: ${url}`)),
-          ontimeout: () => reject(new Error(`请求超时 (${Math.ceil(timeoutMs / 1e3)}s)`)),
-          onabort: () => reject(new Error("请求已取消"))
-        });
-      });
-    }
-    const abortController = new AbortController();
-    const timeoutId = setTimeout(() => abortController.abort(), timeoutMs);
-    try {
-      console.warn("[Linkual] GM_xmlhttpRequest 不可用，正在使用 fetch 发送请求:", url);
-      const response = await fetch(url, {
-        method,
-        headers,
-        body,
-        signal: abortController.signal
-      });
-      const text2 = await response.text();
-      if (!response.ok) {
-        throw new Error(formatHttpError(response.status, text2));
-      }
-      if (!text2.trim()) {
-        return {};
-      }
-      return JSON.parse(text2);
-    } catch (err) {
-      if ((err == null ? void 0 : err.name) === "AbortError") {
-        throw new Error(`fetch 请求超时 (${Math.ceil(timeoutMs / 1e3)}s): ${url}`);
-      }
-      const message = err instanceof Error ? err.message : String(err);
-      throw new Error(`fetch 请求失败: ${message}`);
-    } finally {
-      clearTimeout(timeoutId);
-    }
-  }
-  const VOCAB_LLM_SYSTEM_PROMPT = `你是一个专业的英文翻译和词典 API 引擎。
-请根据目标词或短语及其上下文，生成适合写入生词本的 JSON。
-
-要求：
-1. 不要输出 pronunciation、音标或任何发音字段。
-2. definitions 只给目标词在当前上下文中最贴切的 1-3 条中文释义，格式为“词性. 中文释义”，释义必须以中文为主，不能是纯英文。
-3. examples 必须包含且只包含一个例句对象；text 必须与用户提供的上下文完全一致。
-4. examples[0].explanation 必须是自然、完整的中文解释，既翻译上下文，也点明目标词在此处的具体含义。
-5. examples[0].focusWords 只放真正需要聚焦的词或最小必要词组，优先使用上下文中出现的原始形态。
-6. 只输出合法 JSON，不要输出 markdown、代码块、注释或额外说明。
-
-JSON 格式：
-{
-  "definitions": ["vt. 放弃，抛弃（在此语境下）"],
-  "examples": [
-    {
-      "text": "原始上下文句子",
-      "explanation": "自然中文解释。",
-      "focusWords": ["目标词"]
-    }
-  ]
-}`;
-  const QUEUE_SYNC_INTERVAL_MS = 1800;
-  const parseLlmJson = (rawText) => {
-    var _a;
-    const trimmed = rawText.trim();
-    const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-    const candidate = fenced ? fenced[1] : ((_a = trimmed.match(/\{[\s\S]*\}/)) == null ? void 0 : _a[0]) || trimmed;
-    return JSON.parse(candidate);
-  };
-  const LlmResultPreview = ({ result }) => {
-    var _a;
-    if (!hasUsableLlmResult(result)) return null;
-    const explanation = getLlmExplanation(result);
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { background: "#f4f4f5", padding: "8px", borderRadius: "6px", fontSize: "12px", marginBottom: "10px" }, children: [
-      ((_a = result == null ? void 0 : result.definitions) == null ? void 0 : _a.length) ? /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { style: { margin: "4px 0", paddingLeft: "16px", color: "#444" }, children: result.definitions.map((d, i) => /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: d }, i)) }) : null,
-      explanation ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { color: "#1976d2", fontStyle: "italic" }, children: [
-        "解析: ",
-        explanation
-      ] }) : null
-    ] });
-  };
-  const VocabQueue = () => {
-    const [isOpen, setIsOpen] = reactExports.useState(false);
-    const [isBulkSending, setIsBulkSending] = reactExports.useState(false);
-    const [tasks, setTasks] = reactExports.useState(readStoredQueue);
-    const updateStoredTasks = (updater) => {
-      setTasks((prev) => {
-        const storedTasks = readStoredQueue();
-        const baseTasks = JSON.stringify(prev) === JSON.stringify(storedTasks) ? prev : storedTasks;
-        const nextTasks = updater(baseTasks);
-        const envelope = writeStoredQueue(nextTasks);
-        emitQueueCount(envelope.tasks);
-        return envelope.tasks;
-      });
-    };
-    reactExports.useEffect(() => {
-      const syncQueue = () => {
-        const storedTasks = readStoredQueue();
-        setTasks((prev) => JSON.stringify(prev) === JSON.stringify(storedTasks) ? prev : storedTasks);
-        emitQueueCount(storedTasks);
-      };
-      const syncAcrossTabs = (e) => {
-        if (e.key === QUEUE_STORAGE_KEY) syncQueue();
-      };
-      const toggleQueue = () => setIsOpen((prev) => !prev);
-      const reportCount = () => emitQueueCount(readStoredQueue());
-      const enqueueFromEvent = (event) => {
-        const detail = event.detail || {};
-        try {
-          enqueueVocabTask(detail);
-        } catch (err) {
-          console.error("[Linkual] 加入制卡队列失败:", err);
-        }
-      };
-      window.addEventListener("storage", syncAcrossTabs);
-      window.addEventListener(QUEUE_TOGGLE_EVENT, toggleQueue);
-      window.addEventListener(QUEUE_REQUEST_COUNT_EVENT, reportCount);
-      window.addEventListener(QUEUE_CHANGED_EVENT, syncQueue);
-      window.addEventListener("linkual-add-vocab", enqueueFromEvent);
-      const interval = window.setInterval(syncQueue, QUEUE_SYNC_INTERVAL_MS);
-      reportCount();
-      return () => {
-        window.removeEventListener("storage", syncAcrossTabs);
-        window.removeEventListener(QUEUE_TOGGLE_EVENT, toggleQueue);
-        window.removeEventListener(QUEUE_REQUEST_COUNT_EVENT, reportCount);
-        window.removeEventListener(QUEUE_CHANGED_EVENT, syncQueue);
-        window.removeEventListener("linkual-add-vocab", enqueueFromEvent);
-        window.clearInterval(interval);
-      };
-    }, []);
-    const handleFetchLlm = (taskId) => {
-      const task = tasks.find((t) => t.id === taskId);
-      if (!task) return;
-      const apiKey = ConfigService.get("api_key");
-      const apiUrl = ConfigService.get("api_url");
-      const apiModel = ConfigService.get("api_model");
-      if (!apiKey) {
-        alert("请先在设置中配置 API Key");
-        return;
-      }
-      updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: "fetching_llm", error: null, rawJson: "" } : t));
-      let generatedJsonStr = "";
-      fetchLlmStream({
-        apiUrl,
-        apiKey,
-        apiModel,
-        systemPrompt: VOCAB_LLM_SYSTEM_PROMPT,
-        userPrompt: `目标词或短语：${task.word}
-上下文：${task.context}`,
-        timeoutSec: 30,
-        onData: (chunk) => {
-          generatedJsonStr += chunk;
-          updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, rawJson: generatedJsonStr } : t));
-        },
-        onError: (err) => {
-          updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: "failed", error: err } : t));
-        },
-        onDone: () => {
-          let parsed = {};
-          try {
-            parsed = sanitizeLlmResult(parseLlmJson(generatedJsonStr));
-          } catch (e) {
-            const message = e instanceof Error ? e.message : String(e);
-            updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: "failed", error: `LLM 返回 JSON 解析失败: ${message}`, rawJson: generatedJsonStr } : t));
-            return;
-          }
-          if (!hasUsableLlmResult(parsed)) {
-            updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: "failed", error: "LLM 未返回可用释义 JSON", rawJson: generatedJsonStr } : t));
-            return;
-          }
-          updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: "idle", llmResult: parsed, rawJson: generatedJsonStr } : t));
-        }
-      });
-    };
-    const sendTaskToServer = (sendingTask) => {
-      var _a;
-      const serverUrl = ConfigService.get("lan_sync_url").trim();
-      if (!/^https?:\/\/[^/\s]+/i.test(serverUrl)) {
-        return Promise.reject(new Error("请先在 API 设置中填写完整的后端生词添加地址"));
-      }
-      const payload = {
-        word: sendingTask.word,
-        context: sendingTask.context,
-        source: sendingTask.source,
-        source_url: sendingTask.source_url || ((_a = sendingTask.youtube) == null ? void 0 : _a.url) || "",
-        youtube: sendingTask.youtube,
-        date: sendingTask.date,
-        llm_result: sanitizeLlmResult(sendingTask.llmResult),
-        fetch_llm: false,
-        category: sendingTask.category
-      };
-      console.info("[Linkual] 发送生词到后端:", serverUrl, payload);
-      return requestJson({
-        url: serverUrl,
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        timeoutMs: 15e3
-      });
-    };
-    const handleSend = (taskId, deleteOnSuccess) => {
-      const sendingTask = tasks.find((t) => t.id === taskId);
-      if (!sendingTask || !canSendTask(sendingTask)) return;
-      updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: "sending", error: null } : t));
-      sendTaskToServer(sendingTask).then(() => {
-        console.info("[Linkual] 生词发送成功:", sendingTask.word);
-        if (deleteOnSuccess) {
-          updateStoredTasks((prev) => prev.filter((t) => t.id !== taskId));
-        } else {
-          updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: "success" } : t));
-        }
-      }).catch((err) => {
-        const message = err instanceof Error ? err.message : "请求异常";
-        console.error("[Linkual] 生词发送失败:", message, { task: sendingTask });
-        updateStoredTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: "failed", error: message } : t));
-      });
-    };
-    const handleSendAllAndDelete = async () => {
-      const tasksToSend = readStoredQueue().filter(canSendTask);
-      if (tasksToSend.length === 0 || isBulkSending) return;
-      const sendingTaskIds = new Set(tasksToSend.map((task) => task.id));
-      setIsBulkSending(true);
-      updateStoredTasks((prev) => prev.map((t) => sendingTaskIds.has(t.id) ? { ...t, status: "sending", error: null } : t));
-      try {
-        for (const task of tasksToSend) {
-          try {
-            await sendTaskToServer(task);
-            console.info("[Linkual] 生词发送成功:", task.word);
-            updateStoredTasks((prev) => prev.filter((t) => t.id !== task.id));
-          } catch (err) {
-            const message = err instanceof Error ? err.message : "请求异常";
-            console.error("[Linkual] 生词发送失败:", message, { task });
-            updateStoredTasks((prev) => prev.map((t) => t.id === task.id ? { ...t, status: "failed", error: message } : t));
-          }
-        }
-      } finally {
-        setIsBulkSending(false);
-      }
-    };
-    const handleDeleteTask = (taskId) => {
-      updateStoredTasks((prev) => prev.filter((t) => t.id !== taskId));
-    };
-    const handleClearAll = () => {
-      if (window.confirm("确定清空当前队列中所有的缓存词卡吗？")) {
-        setTasks([]);
-        clearStoredQueue();
-      }
-    };
-    tasks.filter((t) => t.status !== "success").length;
-    const sendableCount = tasks.filter(canSendTask).length;
-    const bulkSendDisabled = isBulkSending || sendableCount === 0;
-    if (!isOpen) return null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "linkual-vocab-queue-panel-wrap", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-vocab-queue-panel", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { padding: "12px", borderBottom: "1px solid #e4e4e7", background: "#fafafa", display: "flex", flexDirection: "column", gap: "8px" }, children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { style: { fontSize: "14px", color: "#333" }, children: "制卡队列" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            "button",
-            {
-              type: "button",
-              onClick: () => setIsOpen(false),
-              style: { border: "none", background: "#eee", color: "#333", cursor: "pointer", borderRadius: "4px", width: "28px", height: "28px", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0 },
-              "aria-label": "关闭队列",
-              title: "关闭队列",
-              children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 15, strokeWidth: 2.3 })
-            }
-          )
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "8px", flexWrap: "wrap" }, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            "button",
-            {
-              onClick: handleSendAllAndDelete,
-              disabled: bulkSendDisabled,
-              style: { border: "none", background: bulkSendDisabled ? "#a7f3d0" : "#10b981", color: "#fff", cursor: bulkSendDisabled ? "not-allowed" : "pointer", fontSize: "12px", fontWeight: "bold", borderRadius: "4px", padding: "5px 9px" },
-              children: isBulkSending ? "批量发送中..." : "一键发送并删除"
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: handleClearAll, style: { border: "none", background: "none", color: "#f44336", cursor: "pointer", fontSize: "12px", fontWeight: "bold" }, children: "清空全部队列" })
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { flex: 1, overflowY: "auto", padding: "12px", display: "flex", flexDirection: "column", gap: "12px", background: "#f9f9f9" }, children: [
-        tasks.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { textAlign: "center", color: "#999", marginTop: "40px", fontSize: "13px" }, children: "暂无待处理单词" }),
-        tasks.map((t) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { padding: "12px", border: "1px solid #eaeaea", borderRadius: "8px", background: "#fff", boxShadow: "0 2px 5px rgba(0,0,0,0.02)" }, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }, children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { style: { fontSize: "16px", color: "#333" }, children: t.word }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { style: { fontSize: "11px", padding: "2px 6px", borderRadius: "10px", background: t.status === "success" ? "#e8f5e9" : t.status === "failed" ? "#ffebee" : "#e3f2fd", color: t.status === "success" ? "#4caf50" : t.status === "failed" ? "#f44336" : "#1976d2" }, children: [
-              t.status === "idle" && (hasUsableLlmResult(t.llmResult) ? "释义已就绪" : "等待操作"),
-              t.status === "fetching_llm" && "正在解析...",
-              t.status === "sending" && "发送中...",
-              t.status === "success" && "发送成功",
-              t.status === "failed" && "操作失败"
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: "12px", color: "#666", marginBottom: "8px", paddingBottom: "8px", borderBottom: "1px dashed #eee" }, children: t.context }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: "11px", color: "#e53935", marginBottom: "8px", display: "flex", justifyContent: "space-between" }, children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: "4px" }, children: [
-              t.youtube && /* @__PURE__ */ jsxRuntimeExports.jsx(CirclePlay, { size: 12, strokeWidth: 2.2 }),
-              t.youtube ? `YouTube 捕获: ${t.youtube.timestamp}s` : "本地字幕记录"
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "#888", fontStyle: "italic", maxWidth: "150px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: t.source })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(LlmResultPreview, { result: t.llmResult }),
-          t.error && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { color: "#f44336", fontSize: "11px", marginBottom: "8px" }, children: t.error }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "12px" }, children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                onClick: () => handleFetchLlm(t.id),
-                disabled: t.status === "fetching_llm" || t.status === "sending",
-                style: { flex: "1 1 auto", padding: "6px 10px", background: "#f4f4f5", color: "#333", border: "1px solid #ccc", borderRadius: "4px", cursor: "pointer", fontSize: "12px", fontWeight: "bold" },
-                children: "请求释义"
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                onClick: () => handleSend(t.id, true),
-                disabled: !canSendTask(t),
-                style: { flex: "1 1 auto", padding: "6px 10px", background: canSendTask(t) ? "#10b981" : "#a7f3d0", color: "#fff", border: "none", borderRadius: "4px", cursor: canSendTask(t) ? "pointer" : "not-allowed", fontSize: "12px", fontWeight: "bold" },
-                children: "发送并删除"
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                onClick: () => handleSend(t.id, false),
-                disabled: !canSendTask(t),
-                style: { flex: "1 1 auto", padding: "6px 10px", background: canSendTask(t) ? "#3b82f6" : "#bfdbfe", color: "#fff", border: "none", borderRadius: "4px", cursor: canSendTask(t) ? "pointer" : "not-allowed", fontSize: "12px", fontWeight: "bold" },
-                children: "发送并保留"
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => handleDeleteTask(t.id), style: { padding: "6px 12px", background: "transparent", color: "#f44336", border: "1px solid #f44336", borderRadius: "4px", cursor: "pointer", fontSize: "12px" }, children: "丢弃" })
-          ] })
-        ] }, t.id))
-      ] })
-    ] }) });
-  };
-  const DRAG_THRESHOLD = 5;
-  const SEEK_STEP_SECONDS = 5;
-  const LINKUAL_CUSTOM_FULLSCREEN_CLASS$1 = "linkual-custom-fullscreen";
-  const LINKUAL_MOBILE_FULLSCREEN_FALLBACK_CLASS$1 = "linkual-mobile-fullscreen-fallback";
-  function getBrowserFullscreenElement$3() {
-    const doc = document;
-    return document.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement || null;
-  }
-  function exitBrowserFullscreen$2() {
-    const doc = document;
-    if (document.exitFullscreen) return document.exitFullscreen();
-    if (doc.webkitExitFullscreen) return doc.webkitExitFullscreen();
-    if (doc.mozCancelFullScreen) return doc.mozCancelFullScreen();
-    if (doc.msExitFullscreen) return doc.msExitFullscreen();
-  }
-  function isPromiseLike$2(value) {
-    return Boolean(value && typeof value.then === "function");
-  }
-  function getViewportSize() {
-    var _a, _b;
-    const width = ((_a = window.visualViewport) == null ? void 0 : _a.width) || window.innerWidth || document.documentElement.clientWidth;
-    const height = ((_b = window.visualViewport) == null ? void 0 : _b.height) || window.innerHeight || document.documentElement.clientHeight;
-    return {
-      width: Number.isFinite(width) && width > 0 ? width : window.innerWidth,
-      height: Number.isFinite(height) && height > 0 ? height : window.innerHeight
-    };
-  }
-  function syncMobileViewportVars() {
-    const viewport = getViewportSize();
-    document.documentElement.style.setProperty("--linkual-mobile-viewport-width", `${Math.ceil(viewport.width)}px`);
-    document.documentElement.style.setProperty("--linkual-mobile-viewport-height", `${Math.ceil(viewport.height)}px`);
-    document.documentElement.style.setProperty("--linkual-visual-viewport-height", `${Math.ceil(viewport.height)}px`);
-    const root2 = document.getElementById("linkual-root");
-    root2 == null ? void 0 : root2.style.setProperty("--linkual-visual-viewport-height", `${Math.ceil(viewport.height)}px`);
-  }
-  function emitCustomLayoutChange() {
-    syncMobileViewportVars();
-    window.dispatchEvent(new Event("linkual_root_recover"));
-    window.dispatchEvent(new Event("linkual_custom_layout_refresh"));
-    window.dispatchEvent(new Event("linkual_custom_fullscreen_changed"));
-    window.dispatchEvent(new Event("resize"));
-  }
-  function formatTime(seconds) {
-    if (!Number.isFinite(seconds) || seconds <= 0) return "0:00";
-    const totalSeconds = Math.floor(seconds);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor(totalSeconds % 3600 / 60);
-    const secs = totalSeconds % 60;
-    if (hours > 0) {
-      return `${hours}:${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-    }
-    return `${minutes}:${String(secs).padStart(2, "0")}`;
-  }
-  function clampPosition(left, top, element) {
-    const viewport = getViewportSize();
-    const maxLeft = Math.max(0, viewport.width - element.offsetWidth);
-    const maxTop = Math.max(0, viewport.height - element.offsetHeight);
-    return {
-      left: Math.min(Math.max(0, left), maxLeft),
-      top: Math.min(Math.max(0, top), maxTop)
-    };
-  }
-  function getPositionRatios(left, top, element) {
-    const viewport = getViewportSize();
-    const maxLeft = Math.max(0, viewport.width - element.offsetWidth);
-    const maxTop = Math.max(0, viewport.height - element.offsetHeight);
-    return {
-      ratioX: maxLeft > 0 ? left / maxLeft : 0,
-      ratioY: maxTop > 0 ? top / maxTop : 0
-    };
-  }
-  function createPosition(left, top, element) {
-    const clamped = clampPosition(left, top, element);
-    const ratios = getPositionRatios(clamped.left, clamped.top, element);
-    return { ...clamped, ...ratios };
-  }
-  function createPositionFromRatios(ratioX, ratioY, element) {
-    const viewport = getViewportSize();
-    const maxLeft = Math.max(0, viewport.width - element.offsetWidth);
-    const maxTop = Math.max(0, viewport.height - element.offsetHeight);
-    return createPosition(ratioX * maxLeft, ratioY * maxTop, element);
-  }
-  const MobileFullscreenButton = ({ adapter }) => {
-    const [fullscreen, setFullscreen] = reactExports.useState(() => document.documentElement.classList.contains(LINKUAL_CUSTOM_FULLSCREEN_CLASS$1));
-    const [position, setPosition] = reactExports.useState(null);
-    const [dragging, setDragging] = reactExports.useState(false);
-    const [currentTime, setCurrentTime] = reactExports.useState(0);
-    const [duration, setDuration] = reactExports.useState(0);
-    const [paused, setPaused] = reactExports.useState(true);
-    const buttonRef = reactExports.useRef(null);
-    const progressRef = reactExports.useRef(null);
-    const browserFullscreenWasActiveRef = reactExports.useRef(Boolean(getBrowserFullscreenElement$3()));
-    const dragRef = reactExports.useRef({
-      pointerId: -1,
-      offsetX: 0,
-      offsetY: 0,
-      startX: 0,
-      startY: 0,
-      moved: false
-    });
-    const setAdapterCustomFullscreen = reactExports.useCallback((enabled) => {
-      var _a;
-      try {
-        (_a = adapter.setCustomFullscreen) == null ? void 0 : _a.call(adapter, enabled);
-      } catch (error) {
-        console.warn("[Linkual] 自定义全屏状态同步失败", error);
-      }
-    }, [adapter]);
-    const applyCustomFullscreenState = reactExports.useCallback((enabled) => {
-      browserFullscreenWasActiveRef.current = enabled && Boolean(getBrowserFullscreenElement$3());
-      document.documentElement.classList.toggle(LINKUAL_CUSTOM_FULLSCREEN_CLASS$1, enabled);
-      setAdapterCustomFullscreen(enabled);
-      setFullscreen(enabled);
-      emitCustomLayoutChange();
-    }, [setAdapterCustomFullscreen]);
-    const clearCustomFullscreenState2 = reactExports.useCallback(() => {
-      const hadCustomFullscreen = document.documentElement.classList.contains(LINKUAL_CUSTOM_FULLSCREEN_CLASS$1);
-      browserFullscreenWasActiveRef.current = false;
-      if (!hadCustomFullscreen) {
-        document.documentElement.classList.remove(LINKUAL_MOBILE_FULLSCREEN_FALLBACK_CLASS$1);
-        setFullscreen(false);
-        return;
-      }
-      document.documentElement.classList.remove(LINKUAL_CUSTOM_FULLSCREEN_CLASS$1);
-      document.documentElement.classList.remove(LINKUAL_MOBILE_FULLSCREEN_FALLBACK_CLASS$1);
-      setAdapterCustomFullscreen(false);
-      setFullscreen(false);
-      emitCustomLayoutChange();
-    }, [setAdapterCustomFullscreen]);
-    reactExports.useEffect(() => {
-      const syncFullscreenState = () => {
-        setFullscreen(document.documentElement.classList.contains(LINKUAL_CUSTOM_FULLSCREEN_CLASS$1));
-      };
-      const clearStaleCustomFullscreen = () => {
-        const browserFullscreenElement = getBrowserFullscreenElement$3();
-        if (browserFullscreenElement) {
-          browserFullscreenWasActiveRef.current = true;
-          return;
-        }
-        if (browserFullscreenWasActiveRef.current && document.documentElement.classList.contains(LINKUAL_CUSTOM_FULLSCREEN_CLASS$1)) {
-          clearCustomFullscreenState2();
-          return;
-        }
-        browserFullscreenWasActiveRef.current = false;
-        syncFullscreenState();
-      };
-      window.addEventListener("linkual_custom_fullscreen_changed", syncFullscreenState);
-      document.addEventListener("fullscreenchange", clearStaleCustomFullscreen);
-      document.addEventListener("webkitfullscreenchange", clearStaleCustomFullscreen);
-      document.addEventListener("mozfullscreenchange", clearStaleCustomFullscreen);
-      document.addEventListener("MSFullscreenChange", clearStaleCustomFullscreen);
-      return () => {
-        window.removeEventListener("linkual_custom_fullscreen_changed", syncFullscreenState);
-        document.removeEventListener("fullscreenchange", clearStaleCustomFullscreen);
-        document.removeEventListener("webkitfullscreenchange", clearStaleCustomFullscreen);
-        document.removeEventListener("mozfullscreenchange", clearStaleCustomFullscreen);
-        document.removeEventListener("MSFullscreenChange", clearStaleCustomFullscreen);
-      };
-    }, [clearCustomFullscreenState2]);
-    reactExports.useEffect(() => {
-      setAdapterCustomFullscreen(fullscreen);
-      window.dispatchEvent(new Event("linkual_custom_layout_refresh"));
-      window.dispatchEvent(new Event("resize"));
-    }, [fullscreen, setAdapterCustomFullscreen]);
-    reactExports.useEffect(() => () => {
-      const hadCustomFullscreen = document.documentElement.classList.contains(LINKUAL_CUSTOM_FULLSCREEN_CLASS$1);
-      browserFullscreenWasActiveRef.current = false;
-      if (!hadCustomFullscreen) return;
-      document.documentElement.classList.remove(LINKUAL_CUSTOM_FULLSCREEN_CLASS$1);
-      document.documentElement.classList.remove(LINKUAL_MOBILE_FULLSCREEN_FALLBACK_CLASS$1);
-      setAdapterCustomFullscreen(false);
-      emitCustomLayoutChange();
-      if (getBrowserFullscreenElement$3()) {
-        const browserFullscreenAction = exitBrowserFullscreen$2();
-        if (isPromiseLike$2(browserFullscreenAction)) {
-          browserFullscreenAction.catch((error) => console.warn("[Linkual] 浏览器全屏退出失败", error));
-        }
-      }
-    }, [setAdapterCustomFullscreen]);
-    reactExports.useEffect(() => {
-      var _a, _b;
-      const syncViewport = () => {
-        syncMobileViewportVars();
-      };
-      syncViewport();
-      window.addEventListener("resize", syncViewport);
-      window.addEventListener("orientationchange", syncViewport);
-      (_a = window.visualViewport) == null ? void 0 : _a.addEventListener("resize", syncViewport);
-      (_b = window.visualViewport) == null ? void 0 : _b.addEventListener("scroll", syncViewport);
-      return () => {
-        var _a2, _b2;
-        window.removeEventListener("resize", syncViewport);
-        window.removeEventListener("orientationchange", syncViewport);
-        (_a2 = window.visualViewport) == null ? void 0 : _a2.removeEventListener("resize", syncViewport);
-        (_b2 = window.visualViewport) == null ? void 0 : _b2.removeEventListener("scroll", syncViewport);
-      };
-    }, [fullscreen]);
-    reactExports.useEffect(() => {
-      var _a;
-      if (!position) return;
-      const keepButtonInView = () => {
-        const button = buttonRef.current;
-        if (!button) return;
-        setPosition((current) => current ? createPositionFromRatios(current.ratioX, current.ratioY, button) : current);
-      };
-      window.addEventListener("resize", keepButtonInView);
-      window.addEventListener("orientationchange", keepButtonInView);
-      (_a = window.visualViewport) == null ? void 0 : _a.addEventListener("resize", keepButtonInView);
-      return () => {
-        var _a2;
-        window.removeEventListener("resize", keepButtonInView);
-        window.removeEventListener("orientationchange", keepButtonInView);
-        (_a2 = window.visualViewport) == null ? void 0 : _a2.removeEventListener("resize", keepButtonInView);
-      };
-    }, [position]);
-    reactExports.useEffect(() => {
-      if (!fullscreen) return void 0;
-      let frameId = 0;
-      const syncPlaybackState = () => {
-        var _a, _b;
-        const nextCurrentTime = adapter.getCurrentTime();
-        const nextDuration = ((_a = adapter.getDuration) == null ? void 0 : _a.call(adapter)) || 0;
-        setCurrentTime(Number.isFinite(nextCurrentTime) ? nextCurrentTime : 0);
-        setDuration(Number.isFinite(nextDuration) ? nextDuration : 0);
-        setPaused(((_b = adapter.isPaused) == null ? void 0 : _b.call(adapter)) ?? false);
-        frameId = window.requestAnimationFrame(syncPlaybackState);
-      };
-      syncPlaybackState();
-      return () => window.cancelAnimationFrame(frameId);
-    }, [adapter, fullscreen]);
-    const handlePointerDown = (event) => {
-      const button = event.currentTarget;
-      const rect = button.getBoundingClientRect();
-      dragRef.current = {
-        pointerId: event.pointerId,
-        offsetX: event.clientX - rect.left,
-        offsetY: event.clientY - rect.top,
-        startX: event.clientX,
-        startY: event.clientY,
-        moved: false
-      };
-      button.setPointerCapture(event.pointerId);
-      setPosition(createPosition(rect.left, rect.top, button));
-      setDragging(true);
-    };
-    const handlePointerMove = (event) => {
-      const button = buttonRef.current;
-      const drag = dragRef.current;
-      if (!dragging || !button || event.pointerId !== drag.pointerId) return;
-      const dx = Math.abs(event.clientX - drag.startX);
-      const dy = Math.abs(event.clientY - drag.startY);
-      if (dx > DRAG_THRESHOLD || dy > DRAG_THRESHOLD) {
-        drag.moved = true;
-      }
-      setPosition(createPosition(event.clientX - drag.offsetX, event.clientY - drag.offsetY, button));
-    };
-    const handlePointerUp = (event) => {
-      const button = event.currentTarget;
-      const drag = dragRef.current;
-      if (event.pointerId === drag.pointerId && button.hasPointerCapture(event.pointerId)) {
-        button.releasePointerCapture(event.pointerId);
-      }
-      setDragging(false);
-    };
-    const exitCustomFullscreen = reactExports.useCallback(() => {
-      const browserFullscreenElement = getBrowserFullscreenElement$3();
-      clearCustomFullscreenState2();
-      const browserFullscreenAction = browserFullscreenElement ? exitBrowserFullscreen$2() : void 0;
-      if (isPromiseLike$2(browserFullscreenAction)) {
-        browserFullscreenAction.catch((error) => console.warn("[Linkual] 浏览器全屏切换失败", error));
-      }
-    }, [clearCustomFullscreenState2]);
-    const handleClick = (event) => {
-      if (dragRef.current.moved) {
-        event.preventDefault();
-        event.stopPropagation();
-        dragRef.current.moved = false;
-        return;
-      }
-      const nextFullscreen = !fullscreen;
-      if (nextFullscreen) {
-        applyCustomFullscreenState(true);
-        return;
-      }
-      exitCustomFullscreen();
-    };
-    const togglePlayback = () => {
-      var _a;
-      if (((_a = adapter.isPaused) == null ? void 0 : _a.call(adapter)) ?? paused) {
-        adapter.play();
-      } else {
-        adapter.pause();
-      }
-    };
-    const seekBy = (delta) => {
-      const nextTime = Math.max(0, Math.min(duration || Number.MAX_SAFE_INTEGER, adapter.getCurrentTime() + delta));
-      adapter.seekTo(nextTime);
-    };
-    const handleProgressInput = (event) => {
-      const nextTime = Number(event.currentTarget.value);
-      if (!Number.isFinite(nextTime)) return;
-      adapter.seekTo(nextTime);
-      setCurrentTime(nextTime);
-    };
-    const handleProgressPointerDown = () => {
-      var _a;
-      (_a = progressRef.current) == null ? void 0 : _a.focus();
-    };
-    reactExports.useEffect(() => {
-      if (!fullscreen) return void 0;
-      const handleKeyDown = (event) => {
-        const target = event.target;
-        const isEditing = Boolean(target == null ? void 0 : target.closest("input, textarea, select, [contenteditable]"));
-        if (isEditing) return;
-        if (event.key === " " || event.key === "Spacebar") {
-          event.preventDefault();
-          togglePlayback();
-        } else if (event.key === "ArrowLeft") {
-          event.preventDefault();
-          seekBy(-SEEK_STEP_SECONDS);
-        } else if (event.key === "ArrowRight") {
-          event.preventDefault();
-          seekBy(SEEK_STEP_SECONDS);
-        } else if (event.key === "Escape") {
-          event.preventDefault();
-          exitCustomFullscreen();
-        }
-      };
-      window.addEventListener("keydown", handleKeyDown, true);
-      return () => window.removeEventListener("keydown", handleKeyDown, true);
-    }, [adapter, duration, exitCustomFullscreen, fullscreen, paused]);
-    const style2 = position ? {
-      left: position.left,
-      top: position.top,
-      right: "auto",
-      bottom: "auto"
-    } : {};
-    const progressPercent = duration > 0 ? Math.max(0, Math.min(100, currentTime / duration * 100)) : 0;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      !fullscreen && /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "button",
-        {
-          ref: buttonRef,
-          type: "button",
-          className: `linkual-mobile-fullscreen ${dragging ? "is-dragging" : ""}`,
-          style: style2,
-          onPointerDown: handlePointerDown,
-          onPointerMove: handlePointerMove,
-          onPointerUp: handlePointerUp,
-          onPointerCancel: handlePointerUp,
-          onClick: handleClick,
-          title: "进入全屏",
-          "aria-label": "进入全屏",
-          children: /* @__PURE__ */ jsxRuntimeExports.jsx(Maximize2, { className: "linkual-mobile-fullscreen-icon", size: 18, strokeWidth: 2.2 })
-        }
-      ),
-      fullscreen && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-player-controls", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-player-progress-row", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "linkual-player-time", children: formatTime(currentTime) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            "input",
-            {
-              ref: progressRef,
-              className: "linkual-player-progress",
-              type: "range",
-              min: "0",
-              max: Math.max(1, duration),
-              step: "0.1",
-              value: Math.min(currentTime, Math.max(1, duration)),
-              onChange: handleProgressInput,
-              onPointerDown: handleProgressPointerDown,
-              style: {
-                "--linkual-progress": `${progressPercent}%`
-              },
-              "aria-label": "播放进度"
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "linkual-player-time", children: formatTime(duration) })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-player-button-row", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "linkual-player-btn", onClick: () => seekBy(-SEEK_STEP_SECONDS), title: "后退 5 秒", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(RotateCcw, { className: "linkual-player-btn-icon", size: 15, strokeWidth: 2.2 }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "5s" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "linkual-player-btn primary", onClick: togglePlayback, title: paused ? "播放" : "暂停", children: [
-            paused ? /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { className: "linkual-player-btn-icon", size: 15, strokeWidth: 2.2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Pause, { className: "linkual-player-btn-icon", size: 15, strokeWidth: 2.2 }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: paused ? "播放" : "暂停" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "linkual-player-btn", onClick: () => seekBy(SEEK_STEP_SECONDS), title: "前进 5 秒", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(RotateCw, { className: "linkual-player-btn-icon", size: 15, strokeWidth: 2.2 }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "5s" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "linkual-player-btn", onClick: exitCustomFullscreen, title: "退出全屏", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Minimize2, { className: "linkual-player-btn-icon", size: 15, strokeWidth: 2.2 }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "退出" })
-          ] })
-        ] })
-      ] })
-    ] });
-  };
-  const SENTENCE_PATTERN$1 = /[^.!?。！？]+[.!?。！？]+["'”’）)]*|[^.!?。！？]+$/g;
-  function normalizeSentence(value) {
-    return value.replace(/\s+/g, " ").trim();
-  }
-  function splitSentences(value) {
-    return Array.from(value.matchAll(SENTENCE_PATTERN$1)).map((match) => normalizeSentence(match[0] || "")).filter(Boolean);
-  }
-  function alignSentencePairs(source, translation) {
-    const sourceSentences = splitSentences(source);
-    const translatedSentences = splitSentences(translation);
-    if (sourceSentences.length === 0 || translatedSentences.length === 0) return [];
-    return translatedSentences.map((translatedSentence, translationIndex) => {
-      const sourceIndex = sourceSentences.length === translatedSentences.length ? translationIndex : Math.min(
-        sourceSentences.length - 1,
-        Math.floor(translationIndex * sourceSentences.length / translatedSentences.length)
-      );
-      return {
-        sourceIndex,
-        translationIndex,
-        source: sourceSentences[sourceIndex] || sourceSentences[sourceSentences.length - 1] || "",
-        translation: translatedSentence
-      };
-    });
-  }
-  function createTextModel(root2) {
-    const walker = document.createTreeWalker(root2, NodeFilter.SHOW_TEXT);
-    let node = walker.nextNode();
-    let text2 = "";
-    const points = [];
-    while (node) {
-      const textNode = node;
-      const parent = textNode.parentElement;
-      if (parent && !parent.closest("[data-linkual-article-host], script, style, noscript")) {
-        const value = textNode.nodeValue || "";
-        for (let index2 = 0; index2 < value.length; index2 += 1) {
-          const character = value[index2] || "";
-          if (/\s/.test(character)) {
-            if (text2.endsWith(" ")) continue;
-            text2 += " ";
-            points.push({ node: textNode, offset: index2 });
-          } else {
-            text2 += character;
-            points.push({ node: textNode, offset: index2 });
-          }
-        }
-      }
-      node = walker.nextNode();
-    }
-    return { text: text2.trim(), points };
-  }
-  function findSentenceRange(root2, sentence) {
-    const model = createTextModel(root2);
-    const target = normalizeSentence(sentence);
-    if (!target) return null;
-    const start = model.text.indexOf(target);
-    if (start < 0) return null;
-    const end = start + target.length - 1;
-    const startPoint = model.points[start];
-    const endPoint = model.points[end];
-    if (!startPoint || !endPoint) return null;
-    const range = document.createRange();
-    range.setStart(startPoint.node, startPoint.offset);
-    range.setEnd(endPoint.node, endPoint.offset + 1);
-    return range;
-  }
-  function getSentenceIndexAtPoint(root2, event, source) {
-    var _a, _b;
-    const getCaretRange = document;
-    const range = (_a = getCaretRange.caretRangeFromPoint) == null ? void 0 : _a.call(getCaretRange, event.clientX, event.clientY);
-    const position = range || ((_b = getCaretRange.caretPositionFromPoint) == null ? void 0 : _b.call(getCaretRange, event.clientX, event.clientY));
-    if (!position) return -1;
-    const caret = "startContainer" in position ? position : (() => {
-      const next = document.createRange();
-      next.setStart(position.offsetNode, position.offset);
-      next.collapse(true);
-      return next;
-    })();
-    if (!root2.contains(caret.startContainer)) return -1;
-    const before = document.createRange();
-    before.selectNodeContents(root2);
-    before.setEnd(caret.startContainer, caret.startOffset);
-    const offset = normalizeSentence(before.toString()).length;
-    const sentences = splitSentences(source);
-    let cursor = 0;
-    for (let index2 = 0; index2 < sentences.length; index2 += 1) {
-      const sentence = sentences[index2] || "";
-      if (offset <= cursor + sentence.length) return index2;
-      cursor += sentence.length + 1;
-    }
-    return sentences.length - 1;
-  }
-  const LINKUAL_NAVIGATION_EVENT$3 = "linkual_navigation";
-  const INITIAL_TRANSLATION_CONCURRENCY = 4;
-  const MIN_TRANSLATION_CONCURRENCY = 1;
-  const MAX_TRANSLATION_CONCURRENCY = 8;
-  const HEALTHY_RESPONSES_TO_SCALE = 3;
-  const RATE_LIMIT_ERROR_PATTERN = /(?:429|rate\s*limit|too\s*many\s*requests|限流|请求过多)/i;
-  const WEB_MATH_FORMAT_INSTRUCTION = "所有数学公式必须使用 LaTeX；行内公式用 $...$ 包裹，行间公式或独立成行的公式用 $$...$$ 包裹。";
-  const WEB_MARKDOWN_TABLE_FORMAT_INSTRUCTION = "如果输入包含表格或表格状数据，必须输出 GitHub Flavored Markdown 表格；表格单元格中的公式同样遵守 $...$ 和 $$...$$ 规则。";
-  const ArticleTranslationContext = reactExports.createContext(null);
-  function getWebTranslationSystemPrompt(targetLanguage, promptTemplate) {
-    const basePrompt = promptTemplate || `你是专业学术翻译。请将输入内容准确翻译成${targetLanguage}。保留变量名、引用标记和段落语气；只输出译文，不要解释，不要添加标题。`;
-    return [WEB_MATH_FORMAT_INSTRUCTION, WEB_MARKDOWN_TABLE_FORMAT_INSTRUCTION].reduce((prompt, instruction) => prompt.includes(instruction) ? prompt : `${prompt}
-${instruction}`, basePrompt);
-  }
-  const ArticleTranslationProvider = ({ enabled, children }) => {
-    const [paragraphs, setParagraphs] = reactExports.useState([]);
-    const [pageUrl, setPageUrl] = reactExports.useState(window.location.href);
-    const [translations, setTranslations] = reactExports.useState({});
-    const [isTranslatingAll, setIsTranslatingAll] = reactExports.useState(false);
-    const [translationConcurrency, setTranslationConcurrency] = reactExports.useState(INITIAL_TRANSLATION_CONCURRENCY);
-    const abortsRef = reactExports.useRef(/* @__PURE__ */ new Map());
-    const allRunIdRef = reactExports.useRef(0);
-    const concurrencyRef = reactExports.useRef(INITIAL_TRANSLATION_CONCURRENCY);
-    const healthyResponsesRef = reactExports.useRef(0);
-    const translationsRef = reactExports.useRef(translations);
-    reactExports.useEffect(() => {
-      translationsRef.current = translations;
-    }, [translations]);
-    const getTargetLanguage = () => ConfigService.get("web_target_language").trim() || "简体中文";
-    const cacheScopeRef = reactExports.useRef(`${window.location.href}
-${ConfigService.get("web_target_language").trim() || "简体中文"}`);
-    const hydrateCache = reactExports.useCallback((nextParagraphs, nextUrl) => {
-      const cache = getArticleTranslationCache(nextUrl, getTargetLanguage());
-      if (!cache) return {};
-      return nextParagraphs.reduce((result, paragraph) => {
-        const entry = cache.entries[paragraph.id];
-        if (entry && entry.sourceText === paragraph.text && entry.text) {
-          result[paragraph.id] = { status: "done", text: entry.text, sentences: entry.sentences };
-        }
-        return result;
-      }, {});
-    }, []);
-    const syncParagraphs = reactExports.useCallback(() => {
-      if (!enabled) return;
-      const nextParagraphs = collectArticleParagraphs();
-      const nextUrl = window.location.href;
-      const nextCacheScope = `${nextUrl}
-${getTargetLanguage()}`;
-      const nextHosts = new Set(nextParagraphs.map((paragraph) => paragraph.host));
-      removeArticleTranslationHosts(nextHosts);
-      setParagraphs((previous) => {
-        const unchanged = previous.length === nextParagraphs.length && previous.every((paragraph, index2) => {
-          var _a, _b;
-          return paragraph.element === ((_a = nextParagraphs[index2]) == null ? void 0 : _a.element) && paragraph.text === ((_b = nextParagraphs[index2]) == null ? void 0 : _b.text);
-        });
-        return unchanged ? previous : nextParagraphs;
-      });
-      setTranslations((previous) => {
-        const cached = hydrateCache(nextParagraphs, nextUrl);
-        if (cacheScopeRef.current !== nextCacheScope) {
-          cacheScopeRef.current = nextCacheScope;
-          return cached;
-        }
-        return Object.keys(cached).length > 0 ? { ...previous, ...cached } : previous;
-      });
-      setPageUrl((previous) => {
-        if (previous === nextUrl) return previous;
-        allRunIdRef.current += 1;
-        abortsRef.current.forEach((abort) => abort());
-        abortsRef.current.clear();
-        setTranslations(hydrateCache(nextParagraphs, nextUrl));
-        setIsTranslatingAll(false);
-        return nextUrl;
-      });
-    }, [enabled, hydrateCache]);
-    reactExports.useEffect(() => {
-      if (!enabled) {
-        allRunIdRef.current += 1;
-        abortsRef.current.forEach((abort) => abort());
-        abortsRef.current.clear();
-        setParagraphs([]);
-        setTranslations({});
-        setIsTranslatingAll(false);
-        removeArticleTranslationHosts();
-        return void 0;
-      }
-      syncParagraphs();
-      const interval = window.setInterval(syncParagraphs, 1200);
-      window.addEventListener(LINKUAL_NAVIGATION_EVENT$3, syncParagraphs);
-      window.addEventListener("popstate", syncParagraphs);
-      window.addEventListener("hashchange", syncParagraphs);
-      window.addEventListener("linkual_settings_updated", syncParagraphs);
-      const refreshCurrentCache = () => {
-        const currentParagraphs = collectArticleParagraphs();
-        setTranslations(hydrateCache(currentParagraphs, window.location.href));
-      };
-      window.addEventListener(CACHE_UPDATED_EVENT, refreshCurrentCache);
-      return () => {
-        window.clearInterval(interval);
-        window.removeEventListener(LINKUAL_NAVIGATION_EVENT$3, syncParagraphs);
-        window.removeEventListener("popstate", syncParagraphs);
-        window.removeEventListener("hashchange", syncParagraphs);
-        window.removeEventListener("linkual_settings_updated", syncParagraphs);
-        window.removeEventListener(CACHE_UPDATED_EVENT, refreshCurrentCache);
-        abortsRef.current.forEach((abort) => abort());
-        abortsRef.current.clear();
-        removeArticleTranslationHosts();
-      };
-    }, [enabled, syncParagraphs]);
-    const translateParagraphRequest = reactExports.useCallback((paragraph) => {
-      var _a;
-      const apiKey = ConfigService.get("api_key").trim();
-      const apiUrl = ConfigService.get("api_url").trim();
-      const apiModel = ConfigService.get("api_model").trim();
-      const timeout = parseInt(ConfigService.get("api_timeout"), 10) || 60;
-      const targetLanguage = getTargetLanguage();
-      const promptTemplate = ConfigService.get("web_translation_prompt").trim();
-      if (!apiKey) {
-        setTranslations((previous) => ({
-          ...previous,
-          [paragraph.id]: { status: "error", text: "", error: "请先在设置中填入 API Key" }
-        }));
-        return Promise.resolve({ success: false, aborted: false, error: "请先在设置中填入 API Key", elapsedMs: 0 });
-      }
-      (_a = abortsRef.current.get(paragraph.id)) == null ? void 0 : _a();
-      setTranslations((previous) => ({
-        ...previous,
-        [paragraph.id]: { status: "loading", text: "" }
-      }));
-      return new Promise((resolve) => {
-        let content = "";
-        let settled = false;
-        const startedAt = Date.now();
-        const finish = (success, error) => {
-          if (settled) return;
-          settled = true;
-          abortsRef.current.delete(paragraph.id);
-          if (success) {
-            setTranslations((previous) => ({
-              ...previous,
-              [paragraph.id]: {
-                status: "done",
-                text: content.trim(),
-                sentences: alignSentencePairs(paragraph.text, content.trim())
-              }
-            }));
-            saveArticleTranslation(window.location.href, targetLanguage, paragraph.id, {
-              sourceText: paragraph.text,
-              text: content.trim(),
-              sentences: alignSentencePairs(paragraph.text, content.trim())
-            });
-          } else if (error === "ABORTED") {
-            setTranslations((previous) => ({
-              ...previous,
-              [paragraph.id]: { status: "idle", text: "" }
-            }));
-          } else {
-            setTranslations((previous) => ({
-              ...previous,
-              [paragraph.id]: { status: "error", text: content, error: error || "翻译失败，请重试" }
-            }));
-          }
-          resolve({
-            success,
-            error,
-            aborted: error === "ABORTED",
-            elapsedMs: Date.now() - startedAt
-          });
-        };
-        const request = fetchLlmStream({
-          apiUrl,
-          apiKey,
-          apiModel,
-          stream: false,
-          timeoutSec: timeout,
-          systemPrompt: getWebTranslationSystemPrompt(targetLanguage, promptTemplate),
-          userPrompt: `请将下面这一个网页论文段落或表格翻译成${targetLanguage}：
-
-${paragraph.text}`,
-          onData: (chunk) => {
-            content += chunk;
-            setTranslations((previous) => ({
-              ...previous,
-              [paragraph.id]: { status: "loading", text: content }
-            }));
-          },
-          onError: (error) => finish(false, error),
-          onDone: () => finish(true)
-        });
-        abortsRef.current.set(paragraph.id, request.abort);
-      });
-    }, []);
-    const translateParagraph = reactExports.useCallback(async (paragraph) => (await translateParagraphRequest(paragraph)).success, [translateParagraphRequest]);
-    const adaptTranslationConcurrency = reactExports.useCallback((result, timeoutSec) => {
-      if (result.aborted) return;
-      const slowResponseLimit = Math.max(5e3, timeoutSec * 1e3 * 0.65);
-      const shouldReduce = !result.success || result.elapsedMs >= slowResponseLimit;
-      if (shouldReduce) {
-        healthyResponsesRef.current = 0;
-        const isRateLimited = RATE_LIMIT_ERROR_PATTERN.test(result.error || "");
-        const nextConcurrency2 = isRateLimited ? Math.max(MIN_TRANSLATION_CONCURRENCY, Math.floor(concurrencyRef.current / 2)) : Math.max(MIN_TRANSLATION_CONCURRENCY, concurrencyRef.current - 1);
-        concurrencyRef.current = nextConcurrency2;
-        setTranslationConcurrency(nextConcurrency2);
-        return;
-      }
-      healthyResponsesRef.current += 1;
-      if (healthyResponsesRef.current < HEALTHY_RESPONSES_TO_SCALE) return;
-      healthyResponsesRef.current = 0;
-      const nextConcurrency = Math.min(
-        MAX_TRANSLATION_CONCURRENCY,
-        concurrencyRef.current + 1
-      );
-      concurrencyRef.current = nextConcurrency;
-      setTranslationConcurrency(nextConcurrency);
-    }, []);
-    const translateAll = reactExports.useCallback(async () => {
-      if (isTranslatingAll || paragraphs.length === 0) return;
-      const runId = allRunIdRef.current + 1;
-      allRunIdRef.current = runId;
-      setIsTranslatingAll(true);
-      healthyResponsesRef.current = 0;
-      const timeout = parseInt(ConfigService.get("api_timeout"), 10) || 60;
-      const queue = paragraphs.filter((paragraph) => {
-        var _a;
-        return ((_a = translationsRef.current[paragraph.id]) == null ? void 0 : _a.status) !== "done";
-      });
-      await new Promise((resolve) => {
-        let cursor = 0;
-        let activeCount = 0;
-        let settled = false;
-        const finish = () => {
-          if (settled || activeCount > 0 || cursor < queue.length && allRunIdRef.current === runId) return;
-          settled = true;
-          if (allRunIdRef.current === runId) setIsTranslatingAll(false);
-          resolve();
-        };
-        const pump = () => {
-          if (allRunIdRef.current !== runId) {
-            finish();
-            return;
-          }
-          while (activeCount < concurrencyRef.current && cursor < queue.length) {
-            const paragraph = queue[cursor];
-            cursor += 1;
-            activeCount += 1;
-            void translateParagraphRequest(paragraph).then((result) => {
-              adaptTranslationConcurrency(result, timeout);
-            }).finally(() => {
-              activeCount -= 1;
-              pump();
-              finish();
-            });
-          }
-          finish();
-        };
-        pump();
-      });
-    }, [adaptTranslationConcurrency, isTranslatingAll, paragraphs, translateParagraphRequest]);
-    const stopTranslation = reactExports.useCallback(() => {
-      allRunIdRef.current += 1;
-      abortsRef.current.forEach((abort) => abort());
-      abortsRef.current.clear();
-      setIsTranslatingAll(false);
-    }, []);
-    reactExports.useEffect(() => () => {
-      allRunIdRef.current += 1;
-      abortsRef.current.forEach((abort) => abort());
-    }, [pageUrl]);
-    const doneCount = reactExports.useMemo(() => paragraphs.reduce((count, paragraph) => {
-      var _a;
-      return ((_a = translations[paragraph.id]) == null ? void 0 : _a.status) === "done" ? count + 1 : count;
-    }, 0), [paragraphs, translations]);
-    const value = reactExports.useMemo(() => ({
-      paragraphs,
-      translations,
-      isPageSupported: paragraphs.length > 0,
-      doneCount,
-      isTranslatingAll,
-      translationConcurrency,
-      translateParagraph,
-      translateAll,
-      stopTranslation,
-      rescan: syncParagraphs
-    }), [doneCount, isTranslatingAll, paragraphs, stopTranslation, syncParagraphs, translateAll, translateParagraph, translationConcurrency, translations]);
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(ArticleTranslationContext.Provider, { value, children });
-  };
-  function useArticleTranslation() {
-    const context = reactExports.useContext(ArticleTranslationContext);
-    if (!context) {
-      throw new Error("useArticleTranslation must be used inside ArticleTranslationProvider");
-    }
-    return context;
-  }
-  const DESKTOP_WIDGET_HEIGHT = 58;
-  const MOBILE_WIDGET_HEIGHT = 132;
-  const COLLAPSED_WIDGET_HEIGHT = 28;
-  const WIDGET_VIEWPORT_MARGIN = 8;
-  const MAX_WORD_SELECTION_LENGTH = 180;
-  const MAX_CONTEXT_SELECTION_LENGTH = 4e3;
-  const CONTEXT_SENTENCE_RADIUS = 2;
-  const SENTENCE_PATTERN = /[^.!?。！？]+[.!?。！？]+["'”’）)]*|[^.!?。！？]+$/g;
-  const LINKUAL_NAVIGATION_EVENT$2 = "linkual_navigation";
-  const FLOATING_BUTTON_MARGIN = 10;
-  const BUBBLE_MARGIN = 12;
-  const BUBBLE_EDGE_OFFSET = 0;
-  const DEFAULT_BUBBLE_TOP_RATIO = 1;
-  const DEFAULT_BUBBLE_WIDTH = 180;
-  const DEFAULT_BUBBLE_HEIGHT = 44;
-  const LEGACY_BUBBLE_STORAGE_KEYS = ["universal_bubble_left", "universal_bubble_top"];
-  const getDefaultExpandedHeight = () => window.matchMedia("(max-width: 720px)").matches ? MOBILE_WIDGET_HEIGHT : DESKTOP_WIDGET_HEIGHT;
-  const getVisualViewportHeight = () => {
-    var _a;
-    const viewportHeight = ((_a = window.visualViewport) == null ? void 0 : _a.height) || window.innerHeight || document.documentElement.clientHeight;
-    const rawHeight = Number(viewportHeight);
-    return Number.isFinite(rawHeight) && rawHeight > 0 ? rawHeight : getDefaultExpandedHeight();
-  };
-  const syncVisualViewportHeightProperty = () => {
-    const viewportHeight = `${getVisualViewportHeight()}px`;
-    document.documentElement.style.setProperty("--linkual-visual-viewport-height", viewportHeight);
-    const root2 = document.getElementById("linkual-root");
-    if (!root2) return;
-    root2.style.setProperty("--linkual-visual-viewport-height", viewportHeight);
-  };
-  const getMaxWidgetHeight = () => Math.max(
-    COLLAPSED_WIDGET_HEIGHT,
-    Math.floor(getVisualViewportHeight() - WIDGET_VIEWPORT_MARGIN)
-  );
-  const clampNumber = (value, min, max) => Math.max(min, Math.min(value, max));
-  const getViewportWidth = () => Math.max(
-    DEFAULT_BUBBLE_WIDTH,
-    window.innerWidth || document.documentElement.clientWidth || DEFAULT_BUBBLE_WIDTH
-  );
-  const getRightScrollbarInset = () => {
-    const viewportWidth = getViewportWidth();
-    const contentWidth = document.documentElement.clientWidth || viewportWidth;
-    return Math.max(BUBBLE_EDGE_OFFSET, Math.ceil(viewportWidth - contentWidth));
-  };
-  const normalizeBubbleSide = (value) => String(value || "").trim() === "left" ? "left" : "right";
-  const normalizeBubbleTopRatio = (value, fallback = DEFAULT_BUBBLE_TOP_RATIO) => {
-    const parsed = Number.parseFloat(String(value ?? ""));
-    if (!Number.isFinite(parsed)) return fallback;
-    return clampNumber(parsed, 0, 1);
-  };
-  const getBubbleViewportBounds = (size) => {
-    const viewportWidth = getViewportWidth();
-    const viewportHeight = Math.max(DEFAULT_BUBBLE_HEIGHT, getVisualViewportHeight());
-    const rightInset = getRightScrollbarInset();
-    const maxLeft = Math.max(BUBBLE_EDGE_OFFSET, viewportWidth - size.width - rightInset);
-    const minTop = BUBBLE_MARGIN;
-    const maxTop = Math.max(minTop, viewportHeight - size.height - BUBBLE_MARGIN);
-    return { viewportWidth, viewportHeight, maxLeft, minTop, maxTop };
-  };
-  const getBubbleTopRatioFromTop = (top, size) => {
-    const bounds = getBubbleViewportBounds(size);
-    if (bounds.maxTop <= bounds.minTop) return 0;
-    const clampedTop = clampNumber(top, bounds.minTop, bounds.maxTop);
-    return clampNumber((clampedTop - bounds.minTop) / (bounds.maxTop - bounds.minTop), 0, 1);
-  };
-  const getBubblePositionFromDock = (side, topRatio, size) => {
-    const bounds = getBubbleViewportBounds(size);
-    const normalizedRatio = normalizeBubbleTopRatio(topRatio);
-    return {
-      left: side === "left" ? BUBBLE_EDGE_OFFSET : bounds.maxLeft,
-      top: bounds.minTop + (bounds.maxTop - bounds.minTop) * normalizedRatio,
-      side,
-      topRatio: normalizedRatio
-    };
-  };
-  const getBubblePositionFromPoint = (left, top, size, preferredSide) => {
-    const bounds = getBubbleViewportBounds(size);
-    const clampedLeft = clampNumber(left, BUBBLE_EDGE_OFFSET, bounds.maxLeft);
-    const clampedTop = clampNumber(top, bounds.minTop, bounds.maxTop);
-    const side = preferredSide || (clampedLeft + size.width / 2 < bounds.viewportWidth / 2 ? "left" : "right");
-    return {
-      left: clampedLeft,
-      top: clampedTop,
-      side,
-      topRatio: getBubbleTopRatioFromTop(clampedTop, size)
-    };
-  };
-  const readBubblePosition = (size) => {
-    const storedSide = String(ConfigService.get("universal_bubble_side") || "").trim();
-    const storedRatio = ConfigService.get("universal_bubble_top_ratio");
-    if (storedSide || storedRatio) {
-      return getBubblePositionFromDock(
-        normalizeBubbleSide(storedSide),
-        normalizeBubbleTopRatio(storedRatio),
-        size
-      );
-    }
-    const legacyLeft = Number.parseFloat(ConfigService.get(LEGACY_BUBBLE_STORAGE_KEYS[0]));
-    const legacyTop = Number.parseFloat(ConfigService.get(LEGACY_BUBBLE_STORAGE_KEYS[1]));
-    if (Number.isFinite(legacyLeft) && Number.isFinite(legacyTop)) {
-      const legacyPosition = getBubblePositionFromPoint(legacyLeft, legacyTop, size);
-      return getBubblePositionFromDock(legacyPosition.side, legacyPosition.topRatio, size);
-    }
-    return getBubblePositionFromDock("right", DEFAULT_BUBBLE_TOP_RATIO, size);
-  };
-  const saveBubblePosition = (position) => {
-    try {
-      ConfigService.set("universal_bubble_side", position.side);
-      ConfigService.set("universal_bubble_top_ratio", position.topRatio.toFixed(4));
-      ConfigService.set("universal_bubble_left", String(Math.round(position.left)));
-      ConfigService.set("universal_bubble_top", String(Math.round(position.top)));
-    } catch (err) {
-      console.warn("[Linkual] 气泡位置保存失败", err);
-    }
-  };
-  const ActionIcon = ({ name }) => {
-    const icons = {
-      add: BadgePlus,
-      queue: ListChecks,
-      settings: Settings$2,
-      expand: PanelTopOpen,
-      collapse: PanelTopClose,
-      translate: Languages,
-      clear: X,
-      word: Type,
-      context: TextAlignStart
-    };
-    const Icon2 = icons[name];
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(Icon2, { className: "linkual-universal-button-icon", "aria-hidden": "true", strokeWidth: 2.2 });
-  };
-  const normalizeText = (value) => value.replace(/\s+/g, " ").trim();
-  const getSourceTitle = () => {
-    const title = normalizeText(document.title.replace(/^\(\d+\)\s+/, ""));
-    return title || window.location.hostname || window.location.href;
-  };
-  const getPageUrl = () => window.location.href;
-  const getElementFromNode = (node) => {
-    if (!node) return null;
-    if (node instanceof Element) return node;
-    return node.parentElement;
-  };
-  const isInsideLinkualRoot = (node) => {
-    const element = getElementFromNode(node);
-    return Boolean(element == null ? void 0 : element.closest("#linkual-root"));
-  };
-  const isInsideEditableElement = (node) => {
-    const element = getElementFromNode(node);
-    if (!element) return false;
-    return Boolean(element.closest("input, textarea, select, [contenteditable]"));
-  };
-  const getSelectionScope = (range) => {
-    let element = getElementFromNode(range.commonAncestorContainer);
-    let fallback = null;
-    while (element && element !== document.body && element instanceof HTMLElement) {
-      if (element.id === "linkual-root") return null;
-      const tagName = element.tagName.toLowerCase();
-      const textLength = normalizeText(element.textContent || "").length;
-      if (["article", "main", "section"].includes(tagName) || element.getAttribute("role") === "main") {
-        return element;
-      }
-      if (["p", "li", "blockquote", "td", "th"].includes(tagName)) {
-        fallback = element;
-      } else if (tagName === "div" && textLength > 220 && textLength < 8e3) {
-        return element;
-      }
-      element = element.parentElement;
-    }
-    return fallback || document.body;
-  };
-  const getRangeText = (scope, range, side) => {
-    const scopedRange = document.createRange();
-    scopedRange.selectNodeContents(scope);
-    try {
-      if (side === "before") {
-        scopedRange.setEnd(range.startContainer, range.startOffset);
-      } else {
-        scopedRange.setStart(range.endContainer, range.endOffset);
-      }
-      return scopedRange.toString();
-    } catch (err) {
-      return "";
-    } finally {
-      scopedRange.detach();
-    }
-  };
-  const extractSentenceContext = (beforeText, selectedText, afterText) => {
-    const normalizedBefore = normalizeText(beforeText);
-    const normalizedSelected = normalizeText(selectedText);
-    const normalizedAfter = normalizeText(afterText);
-    const fullText = normalizeText([normalizedBefore, normalizedSelected, normalizedAfter].filter(Boolean).join(" "));
-    if (!fullText) return normalizedSelected;
-    const targetStart = normalizedBefore.length + (normalizedBefore ? 1 : 0);
-    const targetEnd = targetStart + normalizedSelected.length;
-    const sentences = Array.from(fullText.matchAll(SENTENCE_PATTERN)).map((match) => ({
-      text: normalizeText(match[0] || ""),
-      start: match.index ?? 0,
-      end: (match.index ?? 0) + (match[0] || "").length
-    })).filter((sentence) => sentence.text);
-    if (sentences.length === 0) {
-      const sliceStart = Math.max(0, targetStart - 360);
-      const sliceEnd = Math.min(fullText.length, targetEnd + 360);
-      return normalizeText(fullText.slice(sliceStart, sliceEnd));
-    }
-    const targetSentenceIndex = sentences.findIndex((sentence) => sentence.start <= targetEnd && sentence.end >= targetStart);
-    if (targetSentenceIndex < 0) {
-      return normalizeText(fullText.slice(Math.max(0, targetStart - 360), Math.min(fullText.length, targetEnd + 360)));
-    }
-    const startIndex = Math.max(0, targetSentenceIndex - CONTEXT_SENTENCE_RADIUS);
-    const endIndex = Math.min(sentences.length, targetSentenceIndex + CONTEXT_SENTENCE_RADIUS + 1);
-    return normalizeText(sentences.slice(startIndex, endIndex).map((sentence) => sentence.text).join(" "));
-  };
-  const getVisibleRangeRect = (range) => {
-    const rects = Array.from(range.getClientRects()).filter((rect2) => rect2.width > 0 && rect2.height > 0);
-    if (rects.length > 0) return rects[0];
-    const rect = range.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 ? rect : null;
-  };
-  const getFloatingButtonPosition = (rect) => {
-    var _a, _b, _c, _d;
-    const viewportWidth = ((_a = window.visualViewport) == null ? void 0 : _a.width) ?? window.innerWidth;
-    const viewportHeight = ((_b = window.visualViewport) == null ? void 0 : _b.height) ?? window.innerHeight;
-    const viewportLeft = ((_c = window.visualViewport) == null ? void 0 : _c.offsetLeft) ?? 0;
-    const viewportTop = ((_d = window.visualViewport) == null ? void 0 : _d.offsetTop) ?? 0;
-    const left = Math.min(
-      viewportLeft + viewportWidth - 44,
-      Math.max(viewportLeft + 44, rect.left + rect.width / 2)
-    );
-    let top = rect.top - 38;
-    if (top < viewportTop + FLOATING_BUTTON_MARGIN) {
-      top = rect.bottom + 8;
-    }
-    return {
-      left,
-      top: Math.min(
-        viewportTop + viewportHeight - 38,
-        Math.max(viewportTop + FLOATING_BUTTON_MARGIN, top)
-      )
-    };
-  };
-  const captureSelection = (mode) => {
-    const selection = window.getSelection();
-    const selectedText = normalizeText((selection == null ? void 0 : selection.toString()) || "");
-    if (!selection || selection.rangeCount === 0 || selection.isCollapsed || !selectedText) {
-      return null;
-    }
-    const maxSelectionLength = mode === "word" ? MAX_WORD_SELECTION_LENGTH : MAX_CONTEXT_SELECTION_LENGTH;
-    if (selectedText.length > maxSelectionLength) {
-      return null;
-    }
-    if (isInsideLinkualRoot(selection.anchorNode) || isInsideLinkualRoot(selection.focusNode) || isInsideEditableElement(selection.anchorNode) || isInsideEditableElement(selection.focusNode)) {
-      return null;
-    }
-    const range = selection.getRangeAt(0);
-    const scope = getSelectionScope(range);
-    if (!scope) return null;
-    const rect = getVisibleRangeRect(range);
-    if (!rect) return null;
-    const beforeText = getRangeText(scope, range, "before");
-    const afterText = getRangeText(scope, range, "after");
-    const position = getFloatingButtonPosition(rect);
-    return {
-      text: selectedText,
-      context: mode === "word" ? extractSentenceContext(beforeText, selectedText, afterText) : selectedText,
-      source: getSourceTitle(),
-      url: getPageUrl(),
-      top: position.top,
-      left: position.left
-    };
-  };
-  const UniversalVocabWidget = ({ onOpenSettings }) => {
-    const [isExpanded, setIsExpanded] = reactExports.useState(false);
-    const [selection, setSelection] = reactExports.useState(null);
-    const [word, setWord] = reactExports.useState("");
-    const [context, setContext] = reactExports.useState("");
-    const [source, setSource] = reactExports.useState("");
-    const [sourceUrl, setSourceUrl] = reactExports.useState(getPageUrl);
-    const [selectionMode, setSelectionMode] = reactExports.useState("word");
-    const [themeColor, setThemeColor] = reactExports.useState(ConfigService.get("theme_color") || "#000000");
-    const [status, setStatus] = reactExports.useState("idle");
-    const [message, setMessage] = reactExports.useState("");
-    const [reservedHeight, setReservedHeight] = reactExports.useState(getDefaultExpandedHeight);
-    const [queueCount, setQueueCount] = reactExports.useState(0);
-    const [bubblePosition, setBubblePosition] = reactExports.useState(() => readBubblePosition({ width: DEFAULT_BUBBLE_WIDTH, height: DEFAULT_BUBBLE_HEIGHT }));
-    const [expandedAnchor, setExpandedAnchor] = reactExports.useState(null);
-    const widgetRef = reactExports.useRef(null);
-    const bubbleRef = reactExports.useRef(null);
-    const bubbleSizeRef = reactExports.useRef({ width: DEFAULT_BUBBLE_WIDTH, height: DEFAULT_BUBBLE_HEIGHT });
-    const bubblePositionRef = reactExports.useRef(bubblePosition);
-    const bubbleDragRef = reactExports.useRef(null);
-    const bubbleMovedRef = reactExports.useRef(false);
-    const expandedDragRef = reactExports.useRef(null);
-    const selectionTimerRef = reactExports.useRef(null);
-    const articleTranslation = useArticleTranslation();
-    const hasPayload = Boolean(word.trim());
-    const canSend = hasPayload;
-    const statusText = reactExports.useMemo(() => {
-      if (status === "success") return message || "已加入队列";
-      if (status === "error") return message || "加入失败";
-      if (status === "filled") return "已填入";
-      return "";
-    }, [message, status]);
-    const measureWidgetHeight = reactExports.useCallback(() => {
-      const baseHeight = getDefaultExpandedHeight();
-      const measuredHeight = widgetRef.current ? Math.ceil(widgetRef.current.scrollHeight) : 0;
-      const nextHeight = Math.min(getMaxWidgetHeight(), Math.max(baseHeight, measuredHeight));
-      setReservedHeight((currentHeight) => Math.abs(currentHeight - nextHeight) > 1 ? nextHeight : currentHeight);
-    }, []);
-    reactExports.useEffect(() => {
-      var _a;
-      const updateReservedHeight = () => {
-        syncVisualViewportHeightProperty();
-        setReservedHeight(Math.min(getDefaultExpandedHeight(), getMaxWidgetHeight()));
-        window.requestAnimationFrame(measureWidgetHeight);
-      };
-      updateReservedHeight();
-      const desktopQuery = window.matchMedia("(max-width: 720px)");
-      desktopQuery.addEventListener("change", updateReservedHeight);
-      (_a = window.visualViewport) == null ? void 0 : _a.addEventListener("resize", updateReservedHeight);
-      return () => {
-        var _a2;
-        desktopQuery.removeEventListener("change", updateReservedHeight);
-        (_a2 = window.visualViewport) == null ? void 0 : _a2.removeEventListener("resize", updateReservedHeight);
-      };
-    }, [measureWidgetHeight]);
-    reactExports.useEffect(() => {
-      if (!isExpanded) return void 0;
-      const frameId = window.requestAnimationFrame(measureWidgetHeight);
-      return () => window.cancelAnimationFrame(frameId);
-    });
-    reactExports.useEffect(() => {
-      const handleConfigUpdate = () => {
-        setThemeColor(ConfigService.get("theme_color") || "#000000");
-      };
-      window.addEventListener("linkual_settings_updated", handleConfigUpdate);
-      return () => window.removeEventListener("linkual_settings_updated", handleConfigUpdate);
-    }, []);
-    reactExports.useEffect(() => {
-      const updateQueueCount = (event) => {
-        const detail = event.detail;
-        const nextCount = Number((detail == null ? void 0 : detail.pendingCount) || 0);
-        setQueueCount(Number.isFinite(nextCount) ? nextCount : 0);
-      };
-      window.addEventListener(QUEUE_COUNT_EVENT, updateQueueCount);
-      window.dispatchEvent(new Event(QUEUE_REQUEST_COUNT_EVENT));
-      return () => window.removeEventListener(QUEUE_COUNT_EVENT, updateQueueCount);
-    }, []);
-    reactExports.useEffect(() => {
-      const handleNavigationRefresh = () => {
-        setSelection(null);
-        setSourceUrl(getPageUrl());
-        window.requestAnimationFrame(() => {
-          if (isExpanded) measureWidgetHeight();
-          syncVisualViewportHeightProperty();
-        });
-      };
-      window.addEventListener(LINKUAL_NAVIGATION_EVENT$2, handleNavigationRefresh);
-      window.addEventListener("pageshow", handleNavigationRefresh);
-      return () => {
-        window.removeEventListener(LINKUAL_NAVIGATION_EVENT$2, handleNavigationRefresh);
-        window.removeEventListener("pageshow", handleNavigationRefresh);
-      };
-    }, [isExpanded, measureWidgetHeight]);
-    const refreshSelection = reactExports.useCallback(() => {
-      if (!isExpanded) return;
-      setSelection(captureSelection(selectionMode));
-    }, [isExpanded, selectionMode]);
-    const scheduleSelectionRefresh = reactExports.useCallback((delay = 80) => {
-      if (!isExpanded) return;
-      if (selectionTimerRef.current !== null) {
-        window.clearTimeout(selectionTimerRef.current);
-      }
-      selectionTimerRef.current = window.setTimeout(() => {
-        selectionTimerRef.current = null;
-        refreshSelection();
-      }, delay);
-    }, [isExpanded, refreshSelection]);
-    reactExports.useEffect(() => {
-      if (!isExpanded) return void 0;
-      const handleSelectionChange = () => scheduleSelectionRefresh(90);
-      const handlePointerUp = () => scheduleSelectionRefresh(20);
-      const handleKeyUp = () => scheduleSelectionRefresh(20);
-      document.addEventListener("selectionchange", handleSelectionChange);
-      window.addEventListener("pointerup", handlePointerUp, true);
-      window.addEventListener("keyup", handleKeyUp, true);
-      return () => {
-        document.removeEventListener("selectionchange", handleSelectionChange);
-        window.removeEventListener("pointerup", handlePointerUp, true);
-        window.removeEventListener("keyup", handleKeyUp, true);
-        if (selectionTimerRef.current !== null) {
-          window.clearTimeout(selectionTimerRef.current);
-          selectionTimerRef.current = null;
-        }
-      };
-    }, [isExpanded, scheduleSelectionRefresh]);
-    const handleAddSelection = () => {
-      var _a;
-      if (!selection) return;
-      if (selectionMode === "word") {
-        setWord(selection.text);
-        setContext(selection.context);
-        setSelectionMode("context");
-      } else {
-        setContext(selection.text);
-      }
-      setSource(selection.source);
-      setSourceUrl(selection.url);
-      setStatus("filled");
-      setMessage("");
-      setSelection(null);
-      (_a = window.getSelection()) == null ? void 0 : _a.removeAllRanges();
-    };
-    const handleClear = () => {
-      setWord("");
-      setContext("");
-      setSource("");
-      setSourceUrl(getPageUrl());
-      setStatus("idle");
-      setMessage("");
-      setSelection(null);
-      setSelectionMode("word");
-    };
-    const handleAddToQueue = () => {
-      var _a;
-      const finalWord = word.trim();
-      const finalContext = context.trim();
-      if (!finalWord) {
-        setStatus("error");
-        setMessage("词块不能为空");
-        return;
-      }
-      try {
-        enqueueVocabTask({
-          word: finalWord,
-          context: finalContext,
-          source: source || getSourceTitle(),
-          source_url: sourceUrl || getPageUrl()
-        });
-      } catch (err) {
-        setStatus("error");
-        setMessage(err instanceof Error ? err.message : "加入失败");
-        return;
-      }
-      setStatus("success");
-      setMessage("已加入队列");
-      setSelectionMode("word");
-      setSelection(null);
-      (_a = window.getSelection()) == null ? void 0 : _a.removeAllRanges();
-    };
-    const handleModeChange = (mode) => {
-      setSelectionMode(mode);
-      setMessage("");
-      window.setTimeout(() => setSelection(captureSelection(mode)), 0);
-    };
-    const handleContextWheel = (event) => {
-      const input = event.currentTarget;
-      const maxScroll = input.scrollWidth - input.clientWidth;
-      if (maxScroll <= 0) return;
-      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-      if (!delta) return;
-      const nextScroll = Math.max(0, Math.min(maxScroll, input.scrollLeft + delta));
-      if (nextScroll !== input.scrollLeft) {
-        event.preventDefault();
-        input.scrollLeft = nextScroll;
-      }
-    };
-    const handleQueueToggle = () => {
-      window.dispatchEvent(new Event(QUEUE_TOGGLE_EVENT));
-      window.dispatchEvent(new Event(QUEUE_REQUEST_COUNT_EVENT));
-    };
-    const handleBubblePointerDown = (event) => {
-      var _a, _b, _c;
-      if (event.pointerType === "mouse" && event.button !== 0) return;
-      const rect = (_a = bubbleRef.current) == null ? void 0 : _a.getBoundingClientRect();
-      if (!rect) return;
-      bubbleSizeRef.current = { width: rect.width, height: rect.height };
-      bubbleMovedRef.current = false;
-      bubbleDragRef.current = {
-        pointerId: event.pointerId,
-        startX: event.clientX,
-        startY: event.clientY,
-        left: rect.left,
-        top: rect.top
-      };
-      (_c = (_b = event.currentTarget).setPointerCapture) == null ? void 0 : _c.call(_b, event.pointerId);
-    };
-    const handleBubblePointerMove = (event) => {
-      const drag = bubbleDragRef.current;
-      if (!drag || drag.pointerId !== event.pointerId) return;
-      const deltaX = event.clientX - drag.startX;
-      const deltaY = event.clientY - drag.startY;
-      if (Math.abs(deltaX) > 3 || Math.abs(deltaY) > 3) bubbleMovedRef.current = true;
-      const nextPosition = getBubblePositionFromPoint(drag.left + deltaX, drag.top + deltaY, bubbleSizeRef.current);
-      bubblePositionRef.current = nextPosition;
-      setBubblePosition(nextPosition);
-    };
-    const handleBubblePointerUp = (event) => {
-      const drag = bubbleDragRef.current;
-      if (!drag || drag.pointerId !== event.pointerId) return;
-      const currentPosition = bubblePositionRef.current || getBubblePositionFromPoint(drag.left, drag.top, bubbleSizeRef.current);
-      const nextPosition = getBubblePositionFromDock(currentPosition.side, currentPosition.topRatio, bubbleSizeRef.current);
-      bubbleDragRef.current = null;
-      if (bubbleMovedRef.current) {
-        bubblePositionRef.current = nextPosition;
-        setBubblePosition(nextPosition);
-        saveBubblePosition(nextPosition);
-      }
-    };
-    reactExports.useEffect(() => {
-      var _a;
-      const refreshBubbleSize = () => {
-        var _a2;
-        const rect = (_a2 = bubbleRef.current) == null ? void 0 : _a2.getBoundingClientRect();
-        if (rect) bubbleSizeRef.current = { width: rect.width, height: rect.height };
-      };
-      const clampCurrentPosition = () => setBubblePosition((current) => {
-        refreshBubbleSize();
-        const nextPosition = getBubblePositionFromDock(current.side, current.topRatio, bubbleSizeRef.current);
-        bubblePositionRef.current = nextPosition;
-        return nextPosition;
-      });
-      clampCurrentPosition();
-      window.addEventListener("resize", clampCurrentPosition);
-      (_a = window.visualViewport) == null ? void 0 : _a.addEventListener("resize", clampCurrentPosition);
-      return () => {
-        var _a2;
-        window.removeEventListener("resize", clampCurrentPosition);
-        (_a2 = window.visualViewport) == null ? void 0 : _a2.removeEventListener("resize", clampCurrentPosition);
-      };
-    }, []);
-    reactExports.useEffect(() => {
-      const syncStoredBubblePosition = () => {
-        var _a;
-        if (isExpanded || bubbleDragRef.current || expandedDragRef.current) return;
-        const rect = (_a = bubbleRef.current) == null ? void 0 : _a.getBoundingClientRect();
-        if (rect) bubbleSizeRef.current = { width: rect.width, height: rect.height };
-        const nextPosition = readBubblePosition(bubbleSizeRef.current);
-        bubblePositionRef.current = nextPosition;
-        setBubblePosition(nextPosition);
-      };
-      const handleVisibilityChange = () => {
-        if (document.visibilityState === "visible") syncStoredBubblePosition();
-      };
-      const handleStorage = (event) => {
-        if (!event.key || !event.key.startsWith("linkual_universal_bubble_")) return;
-        syncStoredBubblePosition();
-      };
-      window.addEventListener("focus", syncStoredBubblePosition);
-      window.addEventListener("pageshow", syncStoredBubblePosition);
-      window.addEventListener("storage", handleStorage);
-      document.addEventListener("visibilitychange", handleVisibilityChange);
-      return () => {
-        window.removeEventListener("focus", syncStoredBubblePosition);
-        window.removeEventListener("pageshow", syncStoredBubblePosition);
-        window.removeEventListener("storage", handleStorage);
-        document.removeEventListener("visibilitychange", handleVisibilityChange);
-      };
-    }, [isExpanded]);
-    const handleBubbleButtonPointerDown = (event) => {
-      event.stopPropagation();
-    };
-    const handleBubbleClick = (event) => {
-      if (bubbleMovedRef.current) {
-        event.preventDefault();
-        event.stopPropagation();
-        bubbleMovedRef.current = false;
-      }
-    };
-    const getBubbleSize = reactExports.useCallback(() => {
-      var _a;
-      const rect = (_a = bubbleRef.current) == null ? void 0 : _a.getBoundingClientRect();
-      if (rect) {
-        bubbleSizeRef.current = { width: rect.width, height: rect.height };
-        return bubbleSizeRef.current;
-      }
-      return bubbleSizeRef.current;
-    }, []);
-    const getBubbleAnchor = reactExports.useCallback(() => {
-      var _a;
-      const rect = (_a = bubbleRef.current) == null ? void 0 : _a.getBoundingClientRect();
-      const current = bubblePositionRef.current;
-      const side = (current == null ? void 0 : current.side) || "right";
-      if (rect) {
-        bubbleSizeRef.current = { width: rect.width, height: rect.height };
-        return {
-          side,
-          edge: side === "right" ? Math.max(getRightScrollbarInset(), getViewportWidth() - rect.right) : Math.max(0, rect.left),
-          top: rect.top
-        };
-      }
-      if (current) {
-        const size = getBubbleSize();
-        return {
-          side: current.side,
-          edge: current.side === "right" ? Math.max(getRightScrollbarInset(), getViewportWidth() - current.left - size.width) : Math.max(0, current.left),
-          top: current.top
-        };
-      }
-      return {
-        side: "right",
-        edge: BUBBLE_EDGE_OFFSET,
-        top: getBubblePositionFromDock("right", DEFAULT_BUBBLE_TOP_RATIO, {
-          width: DEFAULT_BUBBLE_WIDTH,
-          height: DEFAULT_BUBBLE_HEIGHT
-        }).top
-      };
-    }, [getBubbleSize]);
-    const clampExpandedAnchor = reactExports.useCallback((anchor) => {
-      const minEdge = anchor.side === "right" ? getRightScrollbarInset() : BUBBLE_EDGE_OFFSET;
-      const maxEdge = Math.max(minEdge, getViewportWidth() - BUBBLE_MARGIN);
-      const maxTop = Math.max(BUBBLE_MARGIN, getVisualViewportHeight() - BUBBLE_MARGIN);
-      return {
-        side: anchor.side,
-        edge: clampNumber(anchor.edge, minEdge, maxEdge),
-        top: clampNumber(anchor.top, BUBBLE_MARGIN, maxTop)
-      };
-    }, []);
-    const getExpandedWindowStyle = reactExports.useCallback((anchor) => {
-      if (!anchor) return {};
-      const baseStyle = {
-        top: anchor.top,
-        bottom: "auto"
-      };
-      return anchor.side === "left" ? {
-        ...baseStyle,
-        left: anchor.edge,
-        right: "auto"
-      } : {
-        ...baseStyle,
-        right: anchor.edge,
-        left: "auto"
-      };
-    }, []);
-    const persistBubblePosition = reactExports.useCallback((position) => {
-      const nextPosition = getBubblePositionFromDock(position.side, position.topRatio, getBubbleSize());
-      setBubblePosition(nextPosition);
-      bubblePositionRef.current = nextPosition;
-      saveBubblePosition(nextPosition);
-    }, [getBubbleSize]);
-    const persistBubblePositionFromAnchor = reactExports.useCallback((anchor) => {
-      const size = getBubbleSize();
-      const left = anchor.side === "right" ? getViewportWidth() - anchor.edge - size.width : anchor.edge;
-      persistBubblePosition(getBubblePositionFromPoint(left, anchor.top, size, anchor.side));
-    }, [getBubbleSize, persistBubblePosition]);
-    const handleExpandedPointerDown = (event) => {
-      var _a, _b;
-      const target = event.target;
-      if (target instanceof Element && target.closest('button, input, textarea, select, [contenteditable="true"]')) return;
-      const anchor = expandedAnchor || getBubbleAnchor();
-      expandedDragRef.current = {
-        pointerId: event.pointerId,
-        startX: event.clientX,
-        startY: event.clientY,
-        side: anchor.side,
-        edge: anchor.edge,
-        top: anchor.top
-      };
-      (_b = (_a = event.currentTarget).setPointerCapture) == null ? void 0 : _b.call(_a, event.pointerId);
-    };
-    const handleExpandedPointerMove = (event) => {
-      const drag = expandedDragRef.current;
-      if (!drag || drag.pointerId !== event.pointerId) return;
-      const deltaX = event.clientX - drag.startX;
-      setExpandedAnchor(clampExpandedAnchor({
-        side: drag.side,
-        edge: drag.side === "right" ? drag.edge - deltaX : drag.edge + deltaX,
-        top: drag.top + event.clientY - drag.startY
-      }));
-    };
-    const handleExpandedPointerUp = (event) => {
-      const drag = expandedDragRef.current;
-      if (!drag || drag.pointerId !== event.pointerId) return;
-      expandedDragRef.current = null;
-      const deltaX = event.clientX - drag.startX;
-      const anchor = clampExpandedAnchor({
-        side: drag.side,
-        edge: drag.side === "right" ? drag.edge - deltaX : drag.edge + deltaX,
-        top: drag.top + event.clientY - drag.startY
-      });
-      setExpandedAnchor(anchor);
-      persistBubblePositionFromAnchor(anchor);
-    };
-    const handleCollapseWindow = () => {
-      setSelection(null);
-      setIsExpanded(false);
-      if (expandedAnchor) persistBubblePositionFromAnchor(expandedAnchor);
-    };
-    const handleBubbleExpand = () => {
-      setExpandedAnchor(clampExpandedAnchor(getBubbleAnchor()));
-      syncVisualViewportHeightProperty();
-      setIsExpanded(true);
-    };
-    reactExports.useEffect(() => {
-      if (!isExpanded) return void 0;
-      const clampExpandedAnchorToViewport = () => setExpandedAnchor((current) => {
-        if (!current) return current;
-        return clampExpandedAnchor(current);
-      });
-      const frameId = window.requestAnimationFrame(clampExpandedAnchorToViewport);
-      window.addEventListener("resize", clampExpandedAnchorToViewport);
-      return () => {
-        window.cancelAnimationFrame(frameId);
-        window.removeEventListener("resize", clampExpandedAnchorToViewport);
-      };
-    }, [clampExpandedAnchor, isExpanded, reservedHeight]);
-    if (!isExpanded) {
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs(
-        "div",
-        {
-          ref: bubbleRef,
-          className: `linkual-universal-expand-bar is-side-${bubblePosition.side}`,
-          onPointerDown: handleBubblePointerDown,
-          onPointerMove: handleBubblePointerMove,
-          onPointerUp: handleBubblePointerUp,
-          onPointerCancel: handleBubblePointerUp,
-          onClick: handleBubbleClick,
-          style: {
-            "--linkual-theme": themeColor,
-            left: bubblePosition.left,
-            top: bubblePosition.top,
-            right: "auto",
-            bottom: "auto"
-          },
-          title: "Linkual",
-          children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(GripVertical, { className: "linkual-universal-bubble-grip", size: 15, strokeWidth: 2.1, "aria-hidden": "true" }),
-            articleTranslation.isPageSupported && /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                type: "button",
-                className: "linkual-universal-bubble-translate",
-                onPointerDown: handleBubbleButtonPointerDown,
-                onClick: () => void articleTranslation.translateAll(),
-                disabled: articleTranslation.isTranslatingAll,
-                "aria-label": "翻译页面",
-                title: "翻译页面",
-                children: /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "translate" })
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs(
-              "button",
-              {
-                type: "button",
-                className: "linkual-universal-icon-btn linkual-universal-window-toggle",
-                onPointerDown: handleBubbleButtonPointerDown,
-                onClick: handleBubbleExpand,
-                title: "展开 Linkual 工具栏",
-                "aria-label": "展开 Linkual 工具栏",
-                children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "expand" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "linkual-universal-button-text", children: "展开" })
-                ]
-              }
-            )
-          ]
-        }
-      );
-    }
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      "div",
-      {
-        ref: widgetRef,
-        className: "linkual-universal-widget linkual-universal-floating-window",
-        onPointerDown: handleExpandedPointerDown,
-        onPointerMove: handleExpandedPointerMove,
-        onPointerUp: handleExpandedPointerUp,
-        onPointerCancel: handleExpandedPointerUp,
-        style: {
-          "--linkual-theme": themeColor,
-          "--linkual-universal-widget-height": `${reservedHeight}px`,
-          ...getExpandedWindowStyle(expandedAnchor)
-        },
-        children: [
-          selection && /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "button",
-            {
-              type: "button",
-              className: "linkual-universal-floating-add",
-              onMouseDown: (event) => event.preventDefault(),
-              onPointerDown: (event) => event.preventDefault(),
-              onClick: handleAddSelection,
-              style: {
-                top: selection.top,
-                left: selection.left,
-                "--linkual-theme": themeColor
-              },
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "add" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "填入" })
-              ]
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-universal-top", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "linkual-universal-selection", children: selection ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "linkual-universal-selection-label", children: "已选" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "linkual-universal-selection-text", children: selection.text }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                "button",
-                {
-                  type: "button",
-                  className: "linkual-universal-add-btn",
-                  onMouseDown: (event) => event.preventDefault(),
-                  onPointerDown: (event) => event.preventDefault(),
-                  onClick: handleAddSelection,
-                  children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "add" }),
-                    "填入"
-                  ]
-                }
-              )
-            ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "linkual-universal-muted", children: "未选中文本" }) }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-universal-actions", children: [
-              statusText && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `linkual-universal-status status-${status}`, children: statusText }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                "button",
-                {
-                  type: "button",
-                  className: "linkual-universal-icon-btn linkual-universal-window-toggle",
-                  onPointerDown: (event) => event.stopPropagation(),
-                  onClick: handleCollapseWindow,
-                  title: "收起 Linkual 工具栏",
-                  "aria-label": "收起 Linkual 工具栏",
-                  children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "collapse" }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "linkual-universal-button-text", children: "收起" })
-                  ]
-                }
-              )
-            ] })
-          ] }),
-          articleTranslation.isPageSupported && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-universal-translation-row", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-universal-translation-summary", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "网页翻译" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-                articleTranslation.doneCount,
-                "/",
-                articleTranslation.paragraphs.length,
-                " 段 · 并发 ",
-                articleTranslation.translationConcurrency
-              ] })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-universal-translation-actions", children: [
-              articleTranslation.isTranslatingAll ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "primary", onClick: articleTranslation.stopTranslation, children: "停止翻译" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "primary", onClick: () => void articleTranslation.translateAll(), children: "翻译页面" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: articleTranslation.rescan, children: "重新扫描" })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-universal-form", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "linkual-universal-field field-word", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "button",
-                {
-                  type: "button",
-                  className: `linkual-universal-mode-tab ${selectionMode === "word" ? "active" : ""}`,
-                  onMouseDown: (event) => event.preventDefault(),
-                  onClick: () => handleModeChange("word"),
-                  title: "词块",
-                  "aria-label": "词块",
-                  "aria-pressed": selectionMode === "word",
-                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "word" })
-                }
-              ),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "input",
-                {
-                  value: word,
-                  onChange: (event) => {
-                    setWord(event.target.value);
-                    setStatus(event.target.value.trim() ? "filled" : "idle");
-                    setMessage("");
-                  },
-                  placeholder: "word or phrase"
-                }
-              )
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "linkual-universal-field field-context", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "button",
-                {
-                  type: "button",
-                  className: `linkual-universal-mode-tab ${selectionMode === "context" ? "active" : ""}`,
-                  onMouseDown: (event) => event.preventDefault(),
-                  onClick: () => handleModeChange("context"),
-                  title: "上下文",
-                  "aria-label": "上下文",
-                  "aria-pressed": selectionMode === "context",
-                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "context" })
-                }
-              ),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "input",
-                {
-                  value: context,
-                  onChange: (event) => {
-                    setContext(event.target.value);
-                    if (word.trim()) setStatus("filled");
-                    setMessage("");
-                  },
-                  onWheel: handleContextWheel,
-                  placeholder: "context"
-                }
-              )
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "linkual-universal-clear", onClick: handleClear, disabled: !hasPayload && !context, children: /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "clear" }) }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "linkual-universal-send", onClick: handleAddToQueue, disabled: !canSend, title: "加入队列", "aria-label": "加入队列", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "add" }) }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "linkual-universal-inline-actions", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "linkual-universal-icon-btn linkual-universal-queue-btn", onClick: handleQueueToggle, title: "制卡队列", "aria-label": `制卡队列${queueCount > 0 ? ` ${queueCount}` : ""}`, children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "queue" }),
-                queueCount > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "linkual-universal-queue-count", children: queueCount })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "linkual-universal-icon-btn", onClick: onOpenSettings, title: "设置", "aria-label": "设置", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ActionIcon, { name: "settings" }) })
-            ] })
-          ] })
-        ]
-      }
-    );
-  };
   const SOURCE_HIGHLIGHT_NAME = "linkual-article-source-active";
   let activeSourceHighlightOwner = null;
   function copyTextToClipboard(text2) {
@@ -31700,6 +30947,7 @@ ${paragraph.text}`,
       ] })
     ] });
   };
+  const videoCss = '.ll-panel, .ll-launcher {\n  position: fixed;\n  right: 0;\n  pointer-events: auto;\n  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;\n  text-align: left;\n  direction: ltr;\n  color: var(--fg);\n  color-scheme: light;\n  --bg: #fff;\n  --fg: #1c2026;\n  --soft: #f2f4f6;\n  --muted: #606975;\n  --line: #e3e7ea;\n  --accent: #116454;\n  --active: #e3f5ee;\n}\n\n.ll-panel[data-dark="true"] {\n  color-scheme: dark;\n  --bg: #181a1e;\n  --fg: #f3f5f7;\n  --soft: #262a30;\n  --muted: #b2bac6;\n  --line: #34383e;\n  --accent: #85e4c5;\n  --active: #163a33;\n}\n\n.ll-panel {\n  box-sizing: border-box;\n  background: var(--bg);\n  display: flex;\n  flex-direction: column;\n  z-index: 1000;\n  padding-bottom: env(safe-area-inset-bottom, 0px);\n  container-type: inline-size;\n  cursor: default;\n  user-select: none;\n}\n\n.ll-panel.ll-right {\n  top: var(--linkual-dock-top, 0px);\n  height: calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-dock-top, 0px));\n  border-left: 1px solid var(--line);\n}\n.ll-panel.ll-bottom {\n  left: 0;\n  bottom: 0;\n  border-top: 1px solid var(--line);\n  box-shadow: 0 -5px 22px #0000000c;\n}\n.ll-panel[hidden] { display: none; }\n.ll-panel svg { flex: none; width: 17px; height: 17px; stroke-width: 1.8; }\n.ll-panel button, .ll-launcher {\n  display: inline-flex;\n  justify-content: center;\n  align-items: center;\n  gap: 5px;\n  font-family: inherit;\n  font-weight: 550;\n  font-size: 13px;\n  line-height: 1;\n  flex: none;\n  color: var(--muted);\n  cursor: pointer;\n  border: none;\n  background: transparent;\n  border-radius: 8px;\n  padding: 0 7px;\n  min-width: 32px;\n  min-height: 32px;\n  touch-action: manipulation;\n  -webkit-tap-highlight-color: transparent;\n}\n.ll-panel button:hover:not(:disabled) { background: var(--soft); color: var(--fg); }\n.ll-panel button:disabled { cursor: default; opacity: .42; }\n.ll-panel :focus-visible, .ll-launcher:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }\n.ll-launcher {\n  font-family: system-ui, sans-serif;\n  top: 34%;\n  padding: 0 12px;\n  border-radius: 20px 0 0 20px;\n  min-height: 38px;\n  color: white;\n  background: #17191df0;\n  box-shadow: 0 2px 9px #0002;\n}\n.ll-panel .ll-resizer { position: absolute; z-index: 5; touch-action: none; }\n.ll-right .ll-resizer { top: 0; left: -4px; height: 100%; width: 8px; cursor: ew-resize; }\n.ll-bottom .ll-resizer { top: -4px; left: 0; width: 100%; height: 8px; cursor: ns-resize; }\n.ll-resizer:hover, .ll-resizer:active { background: color-mix(in srgb, var(--accent) 38%, transparent); }\n.ll-header, .ll-toolbar, .ll-footer, .ll-empty > div {\n  display: flex;\n  align-items: center;\n  flex: none;\n  gap: 3px;\n  padding: 0 14px;\n}\n.ll-header { min-height: 54px; }\n.ll-header strong {\n  font-size: 17px;\n  letter-spacing: -.6px;\n  font-weight: 680;\n  margin: 0 auto 0 5px;\n}\n.ll-header .ll-queue { position: relative; }\n.ll-queue small {\n  position: absolute;\n  top: -1px;\n  right: -3px;\n  padding: 2px 4px;\n  border-radius: 7px;\n  font-size: 10px;\n  color: var(--bg);\n  background: var(--accent);\n}\n.ll-toolbar { padding-bottom: 11px; border-bottom: 1px solid var(--line); }\n.ll-search {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n  flex: 1;\n  min-width: 0;\n  margin-right: 3px;\n  border-radius: 9px;\n  background: var(--soft);\n  padding: 0 10px;\n  height: 35px;\n  color: var(--muted);\n}\n.ll-search input {\n  flex: 1;\n  min-width: 0;\n  padding: 0;\n  font: inherit;\n  font-size: 13px;\n  border: none;\n  outline: none !important;\n  background: transparent;\n  color: var(--fg);\n}\n.ll-search input::placeholder { color: var(--muted); }\n.ll-search span { font-size: 12px; white-space: nowrap; }\n.ll-search button { margin: 0 -7px; }\n.ll-search:focus-within { box-shadow: inset 0 0 0 1px var(--accent); }\n.ll-list {\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  overflow-anchor: none;\n  scrollbar-width: thin;\n  scrollbar-color: var(--line) transparent;\n}\n.ll-scroll-area { position: relative; max-width: 960px; margin: auto; }\n.ll-row { position: absolute; left: 0; right: 0; padding: 2px 9px; }\n.ll-cue {\n  display: grid;\n  grid-template-columns: 52px 1fr 28px;\n  align-items: start;\n  padding: 11px 7px;\n  gap: 0 8px;\n  font-size: 15px;\n  border-radius: 10px;\n}\n.ll-cue:hover { background: var(--soft); }\n.ll-cue[aria-current] {\n  background: var(--active);\n  box-shadow: inset 3px 0 var(--accent);\n}\n.ll-cue[aria-current] .ll-time, .ll-cue[aria-current] .ll-parse { color: var(--accent); }\n.ll-panel .ll-time {\n  min-height: 24px;\n  font-variant-numeric: tabular-nums;\n  font-size: 12px;\n  padding: 0;\n  width: 100%;\n}\n.ll-panel .ll-time:hover:not(:disabled) { color: var(--accent); text-decoration: underline; }\n.ll-cue-tools { position: relative; }\n.ll-panel .ll-pin { position: absolute; top: 23px; left: 12px; min-height: 22px; min-width: 26px; padding: 0; }\n.ll-panel .ll-pin svg { width: 14px; height: 14px; }\n.ll-panel .ll-parse { min-width: 28px; min-height: 28px; padding: 0; }\n.ll-cue .ll-parse[data-status="done"] { background: var(--linkual-done); color: #205445; }\n.ll-cue .ll-parse[data-status="error"] { background: var(--linkual-error); color: #ab3434; }\n@media (hover: hover) {\n  .ll-cue:not(:hover,:focus-within,[aria-current]) :is(.ll-parse:not([data-status]),.ll-pin) { opacity: 0; }\n}\n.ll-text, .ll-panel .ai-box {\n  min-width: 0;\n  line-height: 1.6;\n  user-select: text;\n  -webkit-user-select: text;\n  cursor: text;\n  overflow-wrap: anywhere;\n}\n.ll-text { min-height: 37px; }\n.ll-text mark { background: #ffe28a; color: #30270f; border-radius: 3px; }\n.ll-panel .ai-box {\n  grid-column: 2 / -1;\n  padding: 10px;\n  margin-top: 6px;\n  border-radius: 8px;\n  color: var(--fg);\n  background: var(--bg);\n  border: 1px solid var(--line);\n  font-size: 13px;\n}\n.ll-panel .ai-box > button { float: right; margin: -4px -5px 2px 4px; }\n.ll-panel .ai-box[data-status="error"] { color: #c74842; }\n.ll-panel .ai-box .linkual-markdown-link { color: var(--accent) !important; }\n.ll-footer {\n  position: relative;\n  border-top: 1px solid var(--line);\n  min-height: 54px;\n  gap: 6px;\n}\n.ll-panel .ll-play { color: var(--bg); background: var(--fg); border-radius: 50%; }\n.ll-panel .ll-play:hover:not(:disabled) { background: var(--accent); color: var(--bg); }\n.ll-play svg { fill: currentColor; width: 14px; }\n.ll-panel .ll-follow { margin-left: auto; padding: 0 10px; white-space: nowrap; }\n.ll-panel button[aria-pressed="true"], .ll-panel button[aria-pressed="true"]:hover:not(:disabled) {\n  color: var(--accent);\n  background: var(--active);\n}\n.ll-panel .ll-save, .ll-message {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  position: absolute;\n  inset: auto 12px calc(100% + 8px);\n  min-height: 38px;\n  border-radius: 9px;\n  box-shadow: 0 3px 12px #0002;\n  color: var(--bg);\n  background: var(--fg);\n  white-space: nowrap;\n  z-index: 2;\n  font-size: 13px;\n}\n.ll-panel .ll-save:hover:not(:disabled) { background: var(--accent); color: var(--bg); }\n.ll-save strong { overflow: hidden; text-overflow: ellipsis; margin-left: 4px; }\n.ll-empty, .ll-no-match {\n  text-align: center;\n  overflow: auto;\n  color: var(--muted);\n  padding: 16px;\n  margin: auto;\n  max-width: 255px;\n  font-size: 13px;\n}\n.ll-empty > svg { width: 30px; height: 30px; }\n.ll-empty strong { display: block; color: var(--fg); font-size: 16px; margin: 12px 0 6px; }\n.ll-empty > div { justify-content: center; padding: 15px 0 0; gap: 8px; }\n.ll-empty button { background: var(--soft); color: var(--fg); padding: 0 12px; }\n.ll-empty button:first-child { background: var(--fg); color: var(--bg); }\n.ll-error { font-size: 13px; color: #ce524c; margin: 0 14px 8px; }\n.ll-busy { animation: ll-spin 1s linear infinite; }\n@keyframes ll-spin { to { transform: rotate(360deg); } }\n\n@container (max-width: 340px) {\n  .ll-header, .ll-toolbar, .ll-footer { gap: 1px; padding-inline: 8px; }\n  .ll-header strong { font-size: 15px; }\n  .ll-header button { min-width: 27px; padding: 0 5px; }\n  .ll-header img { display: none; }\n  .ll-search span { font-size: 11px; }\n  .ll-row { padding-inline: 5px; }\n  .ll-cue { grid-template-columns: 48px 1fr 28px; gap: 0 4px; }\n}\n.ll-bottom .ll-header { min-height: 42px; }\n.ll-bottom .ll-footer { min-height: 42px; }\n.ll-bottom .ll-toolbar { padding-bottom: 6px; }\n.ll-bottom .ll-empty { padding: 6px 12px; max-width: 500px; }\n.ll-bottom .ll-empty > svg { display: none; }\n.ll-bottom .ll-empty strong { font-size: 14px; margin: 0 0 4px; }\n.ll-bottom .ll-empty > div { padding-top: 8px; }\n@container (min-width: 720px) {\n  .ll-bottom .ll-toolbar { position: absolute; top: 5px; left: 20%; right: 32%; border: none; padding: 0; }\n  .ll-bottom .ll-header { min-height: 46px; border-bottom: 1px solid var(--line); }\n}\n@media (prefers-reduced-motion: reduce) {\n  .ll-busy { animation: none; }\n}\n';
   const appCss = `::highlight(linkual-article-source-active) {
   background: rgba(104, 69, 154, 0.1);
   text-decoration: underline;
@@ -31712,315 +30960,6 @@ ${paragraph.text}`,
   --linkual-theme: #6a1b9a;
   --linkual-done: #e8f5e9;
   --linkual-error: #ffebee;
-}
-
-#linkual-root .linkual-wrap {
-  position: fixed;
-  z-index: 2147483647;
-  background: #fff;
-  display: flex;
-  flex-direction: column;
-  font-family: sans-serif;
-  color: #333;
-  pointer-events: auto;
-}
-
-#linkual-root .linkual-wrap.layout-right {
-  top: 0;
-  right: 0;
-  max-width: min(100vw, var(--linkual-sidebar-width, 500px));
-  height: calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-universal-widget-height, 0px) - env(safe-area-inset-bottom, 0px));
-  max-height: calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-universal-widget-height, 0px) - env(safe-area-inset-bottom, 0px));
-  box-shadow: -5px 0 15px rgba(0,0,0,0.1);
-}
-
-#linkual-root .linkual-wrap.layout-bottom {
-  bottom: calc(var(--linkual-universal-widget-height, 0px) + env(safe-area-inset-bottom, 0px));
-  left: 0;
-  width: 100vw !important;
-  max-width: 100vw;
-  max-height: calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-universal-widget-height, 0px) - env(safe-area-inset-bottom, 0px));
-  box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
-}
-
-#linkual-root .resizer {
-  position: absolute;
-  background: transparent;
-  z-index: 999;
-  transition: background 0.2s;
-}
-
-#linkual-root .linkual-wrap.layout-right .resizer {
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 5px;
-  cursor: ew-resize;
-}
-
-#linkual-root .linkual-wrap.layout-bottom .resizer {
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 5px;
-  cursor: ns-resize;
-}
-
-#linkual-root .resizer:hover,
-#linkual-root .resizer:active {
-  background: var(--linkual-theme);
-}
-
-#linkual-root .header {
-  background: var(--linkual-theme);
-  color: #fff;
-  padding: 12px 16px;
-  font-weight: bold;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  box-sizing: border-box;
-}
-
-#linkual-root .header span:first-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-#linkual-root .settings-icon {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: #fff;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  user-select: none;
-  transition: background 0.2s;
-}
-
-#linkual-root .settings-icon:hover {
-  background: rgba(255,255,255,0.16);
-}
-
-#linkual-root .linkual-mobile-fullscreen {
-  position: fixed;
-  right: 20px;
-  bottom: calc(20px + var(--linkual-universal-widget-height, 0px) + env(safe-area-inset-bottom, 0px));
-  z-index: 2147483647;
-  width: 42px;
-  min-width: 42px;
-  height: 42px;
-  min-height: 42px;
-  padding: 0;
-  background: #000;
-  color: #fff;
-  border: 0;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
-  cursor: grab;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.2;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  user-select: none;
-  touch-action: none;
-  -webkit-tap-highlight-color: transparent;
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#linkual-root .linkual-mobile-fullscreen.is-dragging {
-  cursor: grabbing;
-}
-
-#linkual-root .linkual-mobile-fullscreen-icon,
-#linkual-root .linkual-player-btn-icon {
-  flex: 0 0 auto;
-  pointer-events: none;
-}
-
-html.linkual-mobile-fullscreen-fallback,
-html.linkual-mobile-fullscreen-fallback body {
-  width: var(--linkual-mobile-viewport-width, 100vw) !important;
-  height: var(--linkual-mobile-viewport-height, 100vh) !important;
-  max-width: var(--linkual-mobile-viewport-width, 100vw) !important;
-  max-height: var(--linkual-mobile-viewport-height, 100vh) !important;
-  margin: 0 !important;
-  overflow: hidden !important;
-  overscroll-behavior: none !important;
-  touch-action: none !important;
-  background: #000 !important;
-}
-
-html.linkual-mobile-fullscreen-fallback {
-  position: fixed !important;
-  inset: 0 !important;
-}
-
-#linkual-root .linkual-player-controls {
-  position: fixed;
-  left: clamp(6px, 2vw, 12px);
-  bottom: calc(var(--linkual-sidebar-height, 0px) + var(--linkual-universal-widget-height, 0px) + env(safe-area-inset-bottom, 0px) + 14px);
-  z-index: 2147483647;
-  width: calc(100vw - var(--linkual-sidebar-width, 0px) - clamp(12px, 4vw, 24px));
-  max-width: calc(100vw - var(--linkual-sidebar-width, 0px) - clamp(12px, 4vw, 24px));
-  max-height: calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-sidebar-height, 0px) - var(--linkual-universal-widget-height, 0px) - env(safe-area-inset-bottom, 0px) - 12px);
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.72);
-  color: #fff;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.24);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  pointer-events: auto;
-  backdrop-filter: blur(8px);
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-
-#linkual-root .linkual-player-progress-row {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) 52px;
-  align-items: center;
-  gap: 10px;
-}
-
-#linkual-root .linkual-player-time {
-  color: rgba(255, 255, 255, 0.88);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  text-align: center;
-  white-space: nowrap;
-}
-
-#linkual-root .linkual-player-progress {
-  width: 100%;
-  height: 18px;
-  margin: 0;
-  padding: 0;
-  appearance: none;
-  -webkit-appearance: none;
-  background: transparent;
-  cursor: pointer;
-}
-
-#linkual-root .linkual-player-progress::-webkit-slider-runnable-track {
-  height: 5px;
-  border-radius: 999px;
-  background: linear-gradient(
-    to right,
-    var(--linkual-theme, #6a1b9a) 0%,
-    var(--linkual-theme, #6a1b9a) var(--linkual-progress, 0%),
-    rgba(255,255,255,0.32) var(--linkual-progress, 0%),
-    rgba(255,255,255,0.32) 100%
-  );
-}
-
-#linkual-root .linkual-player-progress::-moz-range-track {
-  height: 5px;
-  border-radius: 999px;
-  background: rgba(255,255,255,0.32);
-}
-
-#linkual-root .linkual-player-progress::-moz-range-progress {
-  height: 5px;
-  border-radius: 999px;
-  background: var(--linkual-theme, #6a1b9a);
-}
-
-#linkual-root .linkual-player-progress::-webkit-slider-thumb {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 15px;
-  height: 15px;
-  margin-top: -5px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  background: var(--linkual-theme, #6a1b9a);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.32);
-}
-
-#linkual-root .linkual-player-progress::-moz-range-thumb {
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  background: var(--linkual-theme, #6a1b9a);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.32);
-}
-
-#linkual-root .linkual-player-button-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-#linkual-root .linkual-player-btn {
-  height: 31px;
-  min-width: 44px;
-  padding: 0 12px;
-  border: 1px solid rgba(255,255,255,0.16);
-  border-radius: 6px;
-  background: rgba(255,255,255,0.12);
-  color: #fff;
-  cursor: pointer;
-  font: 700 12px/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-}
-
-#linkual-root .linkual-player-btn.primary {
-  min-width: 58px;
-  background: var(--linkual-theme, #6a1b9a);
-  border-color: transparent;
-}
-
-#linkual-root .linkual-player-btn:hover {
-  background: rgba(255,255,255,0.2);
-}
-
-#linkual-root .linkual-player-btn.primary:hover {
-  filter: brightness(1.08);
-}
-
-#linkual-root .list {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 10px 12px;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-#linkual-root .list::-webkit-scrollbar {
-  display: none;
-}
-
-#linkual-root .empty-tip {
-  padding: 50px 20px;
-  text-align: center;
-  color: #999;
-  font-style: italic;
 }
 
 /* These nodes are portaled into the article so the translation follows each paragraph. */
@@ -32254,209 +31193,6 @@ html.linkual-mobile-fullscreen-fallback {
   }
 }
 
-#linkual-root .load-more-tip {
-  padding: 16px 12px 22px;
-  text-align: center;
-  color: #999;
-  font-size: 12px;
-}
-
-#linkual-root .item {
-  padding: 12px;
-  margin-bottom: 10px;
-  border-radius: 8px;
-  border: 1px solid #f0f0f0;
-  transition: 0.2s;
-}
-
-#linkual-root .item.active {
-  border-left: 5px solid var(--linkual-theme);
-  background: rgba(106, 27, 154, 0.05);
-}
-
-#linkual-root .ctrl-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 8px;
-  align-items: center;
-  padding: 4px;
-  border-radius: 4px;
-  background: transparent;
-  transition: background 0.2s;
-}
-
-#linkual-root .ctrl-bar.done {
-  background-color: var(--linkual-done, #e8f5e9);
-}
-
-#linkual-root .ctrl-bar.error {
-  background-color: var(--linkual-error, #ffebee);
-  border: 1px solid rgba(255,0,0,0.1);
-}
-
-#linkual-root .tag-btn {
-  font-size: 11px;
-  padding: 3px 8px;
-  border: 0;
-  border-radius: 12px;
-  font-family: inherit;
-  line-height: 1.2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  cursor: pointer;
-  transition: 0.2s;
-  user-select: none;
-}
-
-#linkual-root .tag-play {
-  background: #eee;
-  color: #666;
-}
-
-#linkual-root .tag-play:hover {
-  background: var(--linkual-theme);
-  color: white;
-}
-
-#linkual-root .tag-pin {
-  background: #e3f2fd;
-  color: #1976d2;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-}
-
-#linkual-root .tag-pin:hover {
-  background: #1976d2;
-  color: white;
-}
-
-#linkual-root .btn-parse {
-  flex: 0 0 auto;
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  font-size: 11px;
-  color: #aaa;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  cursor: pointer;
-  user-select: none;
-  padding: 4px 7px;
-  line-height: 1.2;
-  transition: 0.2s;
-}
-
-#linkual-root .btn-parse:hover {
-  color: #333;
-  background: rgba(0,0,0,0.05);
-  border-color: rgba(0,0,0,0.08);
-}
-
-#linkual-root .btn-chevron {
-  font-size: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: 0.2s;
-  user-select: none;
-  color: #666;
-  border: 0;
-  background: transparent;
-  font-family: inherit;
-  padding: 0;
-}
-
-#linkual-root .btn-chevron:hover {
-  background: rgba(0,0,0,0.1);
-}
-
-#linkual-root .text-content {
-  font-size: 14px;
-  line-height: 1.5;
-  padding: 2px 0;
-  color: #333;
-  cursor: text;
-  -webkit-user-select: text;
-  user-select: text;
-  overflow-wrap: anywhere;
-  -webkit-touch-callout: default;
-}
-
-#linkual-root .linkual-subtitle-icon {
-  flex: 0 0 auto;
-  pointer-events: none;
-}
-
-#linkual-root .linkual-selection-add {
-  position: fixed;
-  z-index: 999999;
-  min-height: 38px;
-  max-width: min(320px, calc(100vw - 24px));
-  padding: 8px 12px;
-  background: var(--linkual-theme, #6a1b9a);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: bold;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  pointer-events: auto;
-}
-
-#linkual-root .linkual-selection-add-floating {
-  transform: translateX(-50%);
-}
-
-#linkual-root .linkual-selection-add-dock {
-  left: 12px;
-  right: 12px;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  width: calc(100vw - 24px);
-  max-width: none;
-  min-height: 46px;
-  justify-content: center;
-  font-size: 14px;
-}
-
-#linkual-root .linkual-selection-add-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-#linkual-root .linkual-selection-add-icon {
-  flex: 0 0 auto;
-  pointer-events: none;
-}
-
-#linkual-root .ai-box {
-  border-top: 1px dashed #ccc;
-  margin-top: 8px;
-  padding-top: 8px;
-  font-size: 13px;
-  white-space: normal;
-  line-height: 1.6;
-  cursor: text;
-  overflow-wrap: anywhere;
-}
-
 #linkual-root .ai-box .linkual-markdown-paragraph,
 #linkual-root .ai-box .linkual-markdown-heading,
 #linkual-root .ai-box .linkual-markdown-list,
@@ -32685,10 +31421,6 @@ html.linkual-mobile-fullscreen-fallback {
   grid-column: 4;
   grid-row: 1;
   justify-content: flex-end;
-}
-
-#linkual-root .linkual-universal-widget ~ .linkual-mobile-fullscreen {
-  bottom: calc(20px + var(--linkual-universal-widget-height, 0px) + env(safe-area-inset-bottom, 0px));
 }
 
 #linkual-root .linkual-update-notice {
@@ -33464,35 +32196,7 @@ html.linkual-mobile-fullscreen-fallback {
     min-height: min(220px, calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-universal-widget-height, 0px) - env(safe-area-inset-bottom, 0px) - 16px)) !important;
   }
 
-  #linkual-root .linkual-player-controls {
-    left: 8px;
-    width: calc(100vw - var(--linkual-sidebar-width, 0px) - 16px);
-    max-width: calc(100vw - var(--linkual-sidebar-width, 0px) - 16px);
-    padding: 8px;
-    gap: 7px;
-  }
 
-  #linkual-root .linkual-player-progress-row {
-    grid-template-columns: 42px minmax(0, 1fr) 42px;
-    gap: 6px;
-  }
-
-  #linkual-root .linkual-player-time {
-    font-size: 11px;
-  }
-
-  #linkual-root .linkual-player-button-row {
-    gap: 5px;
-  }
-
-  #linkual-root .linkual-player-btn {
-    min-width: 34px;
-    padding: 0 8px;
-  }
-
-  #linkual-root .linkual-player-btn.primary {
-    min-width: 48px;
-  }
 }
 
 @media (max-width: 360px) {
@@ -33535,18 +32239,7 @@ html.linkual-mobile-fullscreen-fallback {
     min-width: 27px;
   }
 
-  #linkual-root .linkual-player-controls {
-    padding: 7px 6px;
-  }
 
-  #linkual-root .linkual-player-progress-row {
-    grid-template-columns: 38px minmax(0, 1fr) 38px;
-  }
-
-  #linkual-root .linkual-player-btn {
-    min-width: 30px;
-    padding: 0 6px;
-  }
 }
 
 @media (max-width: 320px) {
@@ -33620,8 +32313,8 @@ html.linkual-mobile-fullscreen-fallback {
     return target.getElementById(STYLE_ID);
   }
   function appendStyle(target, style2) {
-    if (target instanceof Document) {
-      target.head.append(style2);
+    if (target === document) {
+      document.head.append(style2);
     } else {
       target.append(style2);
     }
@@ -33632,6 +32325,7 @@ html.linkual-mobile-fullscreen-fallback {
     style2.id = STYLE_ID;
     style2.textContent = `${settingsCss}
 ${appCss}`;
+    if (target !== document) style2.textContent += videoCss;
     appendStyle(target, style2);
   }
   function injectLinkualAppStyles(target) {
@@ -33640,325 +32334,341 @@ ${appCss}`;
   function injectLinkualPageStyles() {
     injectStyles(document);
   }
-  const INITIAL_RENDER_LIMIT = 80;
-  const RENDER_BATCH_SIZE = 80;
-  const ACTIVE_RENDER_BUFFER = 20;
-  const LINKUAL_NAVIGATION_EVENT$1 = "linkual_navigation";
-  const MIN_SIDEBAR_WIDTH = 250;
-  const MIN_SIDEBAR_HEIGHT = 150;
-  const MIN_REMAINING_VIEWPORT = 80;
-  function isYouTubeHost$1() {
-    return /(^|\.)youtube(?:-nocookie)?\.com$/i.test(window.location.hostname);
+  const logo = "data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20512%20512'%20role='img'%20aria-labelledby='title%20desc'%3e%3ctitle%20id='title'%3eLinkualog%20rainbow%20logarithm%20logo%3c/title%3e%3cdesc%20id='desc'%3eA%20black%20and%20white%20square%20logo%20with%20rainbow%20bands%20following%20a%20logarithmic%20curve.%3c/desc%3e%3cdefs%3e%3cfilter%20id='shadow'%20x='-20%25'%20y='-20%25'%20width='140%25'%20height='140%25'%3e%3cfeDropShadow%20dx='0'%20dy='16'%20stdDeviation='18'%20flood-color='%23000000'%20flood-opacity='0.5'/%3e%3c/filter%3e%3clinearGradient%20id='rainbow-fade'%20x1='0'%20y1='372'%20x2='0'%20y2='420'%20gradientUnits='userSpaceOnUse'%3e%3cstop%20offset='0'%20stop-color='%23ffffff'/%3e%3cstop%20offset='0.64'%20stop-color='%23ffffff'/%3e%3cstop%20offset='1'%20stop-color='%23000000'/%3e%3c/linearGradient%3e%3cmask%20id='rainbow-mask'%20maskUnits='userSpaceOnUse'%20x='0'%20y='0'%20width='512'%20height='512'%3e%3crect%20width='512'%20height='512'%20fill='url(%23rainbow-fade)'/%3e%3c/mask%3e%3c/defs%3e%3crect%20width='512'%20height='512'%20rx='84'%20fill='%23000000'/%3e%3cg%20opacity='0.16'%20stroke='%23ffffff'%20stroke-width='2'%20stroke-linecap='round'%3e%3cpath%20d='M112%20392h304'/%3e%3cpath%20d='M120%20400V116'/%3e%3cpath%20d='M180%20392v-10'/%3e%3cpath%20d='M240%20392v-10'/%3e%3cpath%20d='M300%20392v-10'/%3e%3cpath%20d='M360%20392v-10'/%3e%3cpath%20d='M120%20332h10'/%3e%3cpath%20d='M120%20272h10'/%3e%3cpath%20d='M120%20212h10'/%3e%3cpath%20d='M120%20152h10'/%3e%3c/g%3e%3cg%20mask='url(%23rainbow-mask)'%20filter='url(%23shadow)'%20fill='none'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3cpath%20d='M104%20380C113%20301%20150%20239%20211%20199C266%20163%20342%20142%20432%20136'%20stroke='%23ff2d55'%20stroke-width='14'/%3e%3cpath%20d='M104%20402C113%20323%20150%20261%20211%20221C266%20185%20342%20164%20432%20158'%20stroke='%23ff9500'%20stroke-width='14'/%3e%3cpath%20d='M104%20424C113%20345%20150%20283%20211%20243C266%20207%20342%20186%20432%20180'%20stroke='%23ffcc00'%20stroke-width='14'/%3e%3cpath%20d='M104%20446C113%20367%20150%20305%20211%20265C266%20229%20342%20208%20432%20202'%20stroke='%2334c759'%20stroke-width='14'/%3e%3cpath%20d='M104%20468C113%20389%20150%20327%20211%20287C266%20251%20342%20230%20432%20224'%20stroke='%2300c7be'%20stroke-width='14'/%3e%3cpath%20d='M104%20490C113%20411%20150%20349%20211%20309C266%20273%20342%20252%20432%20246'%20stroke='%2332ade6'%20stroke-width='14'/%3e%3cpath%20d='M104%20512C113%20433%20150%20371%20211%20331C266%20295%20342%20274%20432%20268'%20stroke='%235856d6'%20stroke-width='14'/%3e%3cpath%20d='M130%20526C130%20484%20132%20444%20143%20413C157%20373%20187%20350%20232%20332C289%20310%20358%20298%20432%20292'%20stroke='%23ffffff'%20stroke-width='8'/%3e%3c/g%3e%3cg%20fill='none'%20stroke='%23ffffff'%20stroke-width='9'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3cpath%20d='M120%20116v284h296'/%3e%3cpath%20d='M107%20129l13-13l13%2013'/%3e%3cpath%20d='M403%20387l13%2013l-13%2013'/%3e%3c/g%3e%3c/svg%3e";
+  const observers = /* @__PURE__ */ new WeakMap();
+  function timedTextUrl$1(win, input) {
+    try {
+      const raw = typeof input === "string" ? input : "url" in input ? input.url : input.href;
+      if (!raw.includes("api/timedtext")) return;
+      const url = new URL(raw, win.location.href);
+      if (url.pathname === "/api/timedtext" && /^https?:$/.test(url.protocol) && /(^|\.)youtube(?:-nocookie)?\.com$/i.test(url.hostname)) return url.href;
+    } catch {
+    }
   }
-  function getBrowserFullscreenElement$2() {
-    const doc = document;
-    return document.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement || null;
-  }
-  function exitBrowserFullscreen$1() {
-    const doc = document;
-    if (document.exitFullscreen) return document.exitFullscreen();
-    if (doc.webkitExitFullscreen) return doc.webkitExitFullscreen();
-    if (doc.mozCancelFullScreen) return doc.mozCancelFullScreen();
-    if (doc.msExitFullscreen) return doc.msExitFullscreen();
-  }
-  function isPromiseLike$1(value) {
-    return Boolean(value && typeof value.then === "function");
-  }
-  function getVisualViewportSize() {
-    var _a, _b;
-    const reservedViewportHeight = Number.parseFloat(
-      getComputedStyle(document.documentElement).getPropertyValue("--linkual-visual-viewport-height")
-    );
-    const width = ((_a = window.visualViewport) == null ? void 0 : _a.width) || window.innerWidth || document.documentElement.clientWidth;
-    const height = Number.isFinite(reservedViewportHeight) && reservedViewportHeight > 0 ? reservedViewportHeight : ((_b = window.visualViewport) == null ? void 0 : _b.height) || window.innerHeight || document.documentElement.clientHeight;
-    return {
-      width: Number.isFinite(width) && width > 0 ? width : window.innerWidth,
-      height: Number.isFinite(height) && height > 0 ? height : window.innerHeight
-    };
-  }
-  function getReservedBottomHeight() {
-    const raw = getComputedStyle(document.documentElement).getPropertyValue("--linkual-universal-widget-height");
-    const parsed = Number.parseFloat(raw);
-    return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
-  }
-  function parseConfigNumber(value, fallback) {
-    const parsed = Number.parseInt(String(value ?? ""), 10);
-    return Number.isFinite(parsed) ? parsed : fallback;
-  }
-  function clampSidebarWidth(width) {
-    const viewport = getVisualViewportSize();
-    const requestedWidth = Number.isFinite(width) ? width : MIN_SIDEBAR_WIDTH;
-    const maxWidth = Math.max(0, viewport.width - MIN_REMAINING_VIEWPORT);
-    const minWidth = Math.min(MIN_SIDEBAR_WIDTH, maxWidth || viewport.width);
-    return Math.max(0, Math.min(Math.max(requestedWidth, minWidth), maxWidth || viewport.width));
-  }
-  function clampSidebarHeight(height) {
-    const viewport = getVisualViewportSize();
-    const requestedHeight = Number.isFinite(height) ? height : MIN_SIDEBAR_HEIGHT;
-    const availableHeight = Math.max(0, viewport.height - getReservedBottomHeight());
-    const maxHeight = Math.max(0, availableHeight - MIN_REMAINING_VIEWPORT);
-    const minHeight = Math.min(MIN_SIDEBAR_HEIGHT, maxHeight || availableHeight);
-    return Math.max(0, Math.min(Math.max(requestedHeight, minHeight), maxHeight || availableHeight));
-  }
-  const App = ({ adapter }) => {
-    const [subs, setSubs] = reactExports.useState([]);
-    const isVideoSite = isYouTubeHost$1();
-    const [isArticleTranslationEnabled, setIsArticleTranslationEnabled] = reactExports.useState(isArticleTranslationEnabledForPage);
-    const [inVideo, setInVideo] = reactExports.useState(adapter.isVideoPage());
-    const getAdpCfg = (key) => {
-      const val = ConfigService.get(`${key}_${adapter.platformName}`);
-      return val !== null && val !== void 0 && val !== "" ? val : ConfigService.get(key);
-    };
-    const [layout, setLayout] = reactExports.useState(getAdpCfg("layout_position"));
-    const [sidebarWidth, setSidebarWidth] = reactExports.useState(parseConfigNumber(getAdpCfg("sidebar_width"), parseConfigNumber(DEFAULTS.sidebar_width, 500)));
-    const [sidebarHeight, setSidebarHeight] = reactExports.useState(parseConfigNumber(getAdpCfg("sidebar_height"), parseConfigNumber(DEFAULTS.sidebar_height, 350)));
-    const [themeColor, setThemeColor] = reactExports.useState(ConfigService.get("theme_color"));
-    const [doneColor, setDoneColor] = reactExports.useState(ConfigService.get("done_color"));
-    const [errorColor, setErrorColor] = reactExports.useState(ConfigService.get("error_color"));
-    const [mobileFullscreenMode, setMobileFullscreenMode] = reactExports.useState(ConfigService.get("mobile_fullscreen_mode"));
-    const [isSettingsOpen, setIsSettingsOpen] = reactExports.useState(false);
-    const [renderLimit, setRenderLimit] = reactExports.useState(INITIAL_RENDER_LIMIT);
-    const listRef = reactExports.useRef(null);
-    const lastHostLayoutRef = reactExports.useRef(null);
-    const activeIndex = useVideoSync(subs, adapter);
-    const resizeAdapterHost = reactExports.useCallback((force = false) => {
-      if (!adapter.resizeHost) return;
-      const nextLayout = inVideo ? {
-        adapter,
-        width: clampSidebarWidth(sidebarWidth),
-        height: clampSidebarHeight(sidebarHeight),
-        layout,
-        inVideo
-      } : {
-        adapter,
-        width: 0,
-        height: 0,
-        layout,
-        inVideo
-      };
-      const prevLayout = lastHostLayoutRef.current;
-      if (!force && prevLayout && prevLayout.adapter === nextLayout.adapter && prevLayout.width === nextLayout.width && prevLayout.height === nextLayout.height && prevLayout.layout === nextLayout.layout && prevLayout.inVideo === nextLayout.inVideo) {
-        return;
-      }
-      lastHostLayoutRef.current = nextLayout;
-      adapter.resizeHost(nextLayout.width, nextLayout.height, nextLayout.layout);
-    }, [adapter, inVideo, layout, sidebarHeight, sidebarWidth]);
-    reactExports.useEffect(() => {
-      if (!isVideoSite) return void 0;
-      const checkVideo = () => {
-        setInVideo((prev) => {
-          const isVid = adapter.isVideoPage();
-          return prev !== isVid ? isVid : prev;
-        });
-      };
-      const interval = setInterval(checkVideo, 500);
-      window.addEventListener("yt-navigate-finish", checkVideo);
-      window.addEventListener(LINKUAL_NAVIGATION_EVENT$1, checkVideo);
-      return () => {
-        clearInterval(interval);
-        window.removeEventListener("yt-navigate-finish", checkVideo);
-        window.removeEventListener(LINKUAL_NAVIGATION_EVENT$1, checkVideo);
-      };
-    }, [adapter, isVideoSite]);
-    reactExports.useEffect(() => {
-      adapter.onSubtitleDetected((newSubs) => {
-        setSubs(newSubs);
-        if (newSubs.length === 0) setRenderLimit(INITIAL_RENDER_LIMIT);
-      });
-      const handleSettingsUpdate = () => {
-        setThemeColor(ConfigService.get("theme_color"));
-        setDoneColor(ConfigService.get("done_color"));
-        setErrorColor(ConfigService.get("error_color"));
-        setMobileFullscreenMode(ConfigService.get("mobile_fullscreen_mode"));
-        setLayout(getAdpCfg("layout_position"));
-        setSidebarWidth(parseConfigNumber(getAdpCfg("sidebar_width"), parseConfigNumber(DEFAULTS.sidebar_width, 500)));
-        setSidebarHeight(parseConfigNumber(getAdpCfg("sidebar_height"), parseConfigNumber(DEFAULTS.sidebar_height, 350)));
-        setIsArticleTranslationEnabled(isArticleTranslationEnabledForPage());
-      };
-      window.addEventListener("linkual_settings_updated", handleSettingsUpdate);
-      return () => window.removeEventListener("linkual_settings_updated", handleSettingsUpdate);
-    }, [adapter]);
-    reactExports.useEffect(() => {
-      const refreshArticleTranslationState = () => {
-        setIsArticleTranslationEnabled(isArticleTranslationEnabledForPage());
-      };
-      const interval = window.setInterval(refreshArticleTranslationState, 1200);
-      window.addEventListener(LINKUAL_NAVIGATION_EVENT$1, refreshArticleTranslationState);
-      window.addEventListener("popstate", refreshArticleTranslationState);
-      window.addEventListener("hashchange", refreshArticleTranslationState);
-      return () => {
-        window.clearInterval(interval);
-        window.removeEventListener(LINKUAL_NAVIGATION_EVENT$1, refreshArticleTranslationState);
-        window.removeEventListener("popstate", refreshArticleTranslationState);
-        window.removeEventListener("hashchange", refreshArticleTranslationState);
-      };
-    }, []);
-    reactExports.useEffect(() => {
-      if (isArticleTranslationEnabled) {
-        injectLinkualPageStyles();
-      }
-    }, [isArticleTranslationEnabled]);
-    reactExports.useEffect(() => {
-      if (activeIndex < 0 || subs.length === 0) return;
-      if (activeIndex >= renderLimit - ACTIVE_RENDER_BUFFER) {
-        setRenderLimit((prev) => Math.min(subs.length, Math.max(prev, activeIndex + RENDER_BATCH_SIZE)));
-      }
-    }, [activeIndex, renderLimit, subs.length]);
-    reactExports.useEffect(() => {
-      if (!isVideoSite) return void 0;
-      const clearCustomFullscreenIfNeeded = () => {
-        var _a;
-        if (inVideo || !document.documentElement.classList.contains("linkual-custom-fullscreen")) return;
-        document.documentElement.classList.remove("linkual-custom-fullscreen");
+  function install(win) {
+    const listeners2 = /* @__PURE__ */ new Set();
+    const restore = [];
+    const emit = (url, payload) => {
+      for (const listener of listeners2) {
         try {
-          (_a = adapter.setCustomFullscreen) == null ? void 0 : _a.call(adapter, false);
-        } catch (error) {
-          console.warn("[Linkual] 自定义全屏状态清理失败", error);
+          listener(url, payload);
+        } catch {
         }
-        window.dispatchEvent(new Event("linkual_custom_fullscreen_changed"));
-        window.dispatchEvent(new Event("linkual_custom_layout_refresh"));
-        window.dispatchEvent(new Event("resize"));
-        if (getBrowserFullscreenElement$2()) {
-          const browserFullscreenAction = exitBrowserFullscreen$1();
-          if (isPromiseLike$1(browserFullscreenAction)) {
-            browserFullscreenAction.catch((error) => console.warn("[Linkual] 浏览器全屏退出失败", error));
+      }
+    };
+    try {
+      const fetch2 = win.fetch;
+      if (typeof fetch2 === "function") {
+        const wrapped = function(...args) {
+          const request = fetch2.apply(this, args);
+          const url = listeners2.size && timedTextUrl$1(win, args[0]);
+          if (url) {
+            request.then(async (response) => {
+              if (!listeners2.size || !response.ok) return;
+              if (response.url && !timedTextUrl$1(win, response.url)) return;
+              emit(url, await response.clone().text());
+            }).catch(() => {
+            });
+          }
+          return request;
+        };
+        win.fetch = wrapped;
+        restore.push(() => {
+          if (win.fetch === wrapped) win.fetch = fetch2;
+        });
+      }
+    } catch {
+    }
+    try {
+      let onLoad = function() {
+        const url = pending.get(this);
+        if (!url || !listeners2.size || this.status < 200 || this.status >= 300) return;
+        if (this.responseURL && !timedTextUrl$1(win, this.responseURL)) return;
+        if (this.responseType === "json") emit(url, this.response);
+        else if (!this.responseType || this.responseType === "text") emit(url, this.responseText);
+      };
+      const prototype = win.XMLHttpRequest.prototype;
+      const open2 = prototype.open;
+      const pending = /* @__PURE__ */ new WeakMap();
+      const wrapped = function(...args) {
+        Reflect.apply(open2, this, args);
+        if (!listeners2.size) return;
+        const url = timedTextUrl$1(win, args[1]);
+        if (url) {
+          pending.set(this, url);
+          try {
+            this.addEventListener("load", onLoad, { capture: true, once: true });
+          } catch {
+          }
+        } else {
+          pending.delete(this);
+        }
+      };
+      prototype.open = wrapped;
+      restore.push(() => {
+        if (prototype.open === wrapped) prototype.open = open2;
+      });
+    } catch {
+    }
+    return {
+      listeners: listeners2,
+      restore() {
+        for (const undo of restore) {
+          try {
+            undo();
+          } catch {
           }
         }
-      };
-      clearCustomFullscreenIfNeeded();
-      window.addEventListener("linkual_custom_fullscreen_changed", clearCustomFullscreenIfNeeded);
-      return () => window.removeEventListener("linkual_custom_fullscreen_changed", clearCustomFullscreenIfNeeded);
-    }, [adapter, inVideo, isVideoSite]);
-    reactExports.useEffect(() => {
-      if (!isVideoSite) return;
-      resizeAdapterHost();
-    }, [isVideoSite, resizeAdapterHost]);
-    reactExports.useEffect(() => {
-      if (!isVideoSite) return void 0;
-      const refreshCustomLayout = () => resizeAdapterHost(true);
-      window.addEventListener("linkual_custom_layout_refresh", refreshCustomLayout);
-      window.addEventListener(LINKUAL_NAVIGATION_EVENT$1, refreshCustomLayout);
-      return () => {
-        window.removeEventListener("linkual_custom_layout_refresh", refreshCustomLayout);
-        window.removeEventListener(LINKUAL_NAVIGATION_EVENT$1, refreshCustomLayout);
-      };
-    }, [isVideoSite, resizeAdapterHost]);
-    reactExports.useEffect(() => {
-      var _a;
-      if (!isVideoSite) return void 0;
-      const refreshViewportLayout = () => resizeAdapterHost();
-      window.addEventListener("orientationchange", refreshViewportLayout);
-      window.addEventListener("resize", refreshViewportLayout);
-      (_a = window.visualViewport) == null ? void 0 : _a.addEventListener("resize", refreshViewportLayout);
-      return () => {
-        var _a2;
-        window.removeEventListener("orientationchange", refreshViewportLayout);
-        window.removeEventListener("resize", refreshViewportLayout);
-        (_a2 = window.visualViewport) == null ? void 0 : _a2.removeEventListener("resize", refreshViewportLayout);
-      };
-    }, [isVideoSite, resizeAdapterHost]);
-    const startResize = (e) => {
-      e.preventDefault();
-      if (layout === "bottom") {
-        const startY = e.clientY;
-        const startHeight = sidebarHeight;
-        let currentHeight = startHeight;
-        const onMouseMove = (ev) => {
-          const viewport = getVisualViewportSize();
-          let newHeight = startHeight - (ev.clientY - startY);
-          if (newHeight < MIN_SIDEBAR_HEIGHT) newHeight = MIN_SIDEBAR_HEIGHT;
-          if (newHeight > viewport.height * 0.8) newHeight = viewport.height * 0.8;
-          newHeight = clampSidebarHeight(newHeight);
-          currentHeight = newHeight;
-          setSidebarHeight(newHeight);
-        };
-        const onMouseUp = () => {
-          document.removeEventListener("mousemove", onMouseMove);
-          document.removeEventListener("mouseup", onMouseUp);
-          ConfigService.set(`sidebar_height_${adapter.platformName}`, currentHeight.toString());
-          ConfigService.set("sidebar_height", currentHeight.toString());
-        };
-        document.addEventListener("mousemove", onMouseMove);
-        document.addEventListener("mouseup", onMouseUp);
-      } else {
-        const startX = e.clientX;
-        const startWidth = sidebarWidth;
-        let currentWidth = startWidth;
-        const onMouseMove = (ev) => {
-          const viewport = getVisualViewportSize();
-          let newWidth = startWidth - (ev.clientX - startX);
-          if (newWidth < MIN_SIDEBAR_WIDTH) newWidth = MIN_SIDEBAR_WIDTH;
-          if (newWidth > viewport.width * 0.8) newWidth = viewport.width * 0.8;
-          newWidth = clampSidebarWidth(newWidth);
-          currentWidth = newWidth;
-          setSidebarWidth(newWidth);
-        };
-        const onMouseUp = () => {
-          document.removeEventListener("mousemove", onMouseMove);
-          document.removeEventListener("mouseup", onMouseUp);
-          ConfigService.set(`sidebar_width_${adapter.platformName}`, currentWidth.toString());
-          ConfigService.set("sidebar_width", currentWidth.toString());
-        };
-        document.addEventListener("mousemove", onMouseMove);
-        document.addEventListener("mouseup", onMouseUp);
       }
     };
-    const wrapStyle = {
-      display: inVideo ? "flex" : "none",
-      width: layout === "right" ? clampSidebarWidth(sidebarWidth) : "100%",
-      height: layout === "bottom" ? clampSidebarHeight(sidebarHeight) : "calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-universal-widget-height, 0px) - env(safe-area-inset-bottom, 0px))",
-      pointerEvents: inVideo ? "auto" : "none",
-      "--linkual-theme": themeColor,
-      "--linkual-done": doneColor,
-      "--linkual-error": errorColor
+  }
+  function observeTimedText(win, onData) {
+    const observer = observers.get(win) ?? install(win);
+    observers.set(win, observer);
+    observer.listeners.add(onData);
+    return () => {
+      if (!observer.listeners.delete(onData) || observer.listeners.size) return;
+      observers.delete(win);
+      observer.restore();
     };
-    const handleListScroll = () => {
-      const listEl = listRef.current;
-      if (!listEl || renderLimit >= subs.length) return;
-      const distanceToBottom = listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight;
-      if (distanceToBottom < 160) {
-        setRenderLimit((prev) => Math.min(subs.length, prev + RENDER_BATCH_SIZE));
-      }
-    };
-    const visibleSubs = subs.slice(0, renderLimit);
-    const hasMoreSubs = visibleSubs.length < subs.length;
-    const showMobileFullscreenButton = isVideoSite && (mobileFullscreenMode === "always" || mobileFullscreenMode === "video" && inVideo);
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(ArticleTranslationProvider, { enabled: isArticleTranslationEnabled && !inVideo, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `linkual-wrap layout-${layout}`, style: wrapStyle, children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "resizer", onMouseDown: startResize, title: layout === "right" ? "左右拖拽调整宽度" : "上下拖拽调整高度" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "header", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-            "Link-ual Log [",
-            adapter.platformName,
-            "]"
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "settings-icon", onClick: () => setIsSettingsOpen(true), title: "全局设置", "aria-label": "全局设置", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Settings$2, { size: 17, strokeWidth: 2.2 }) }) })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "list", ref: listRef, onScroll: handleListScroll, children: subs.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "empty-tip", children: "等待字幕数据..." }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-          visibleSubs.map((sub2, index2) => /* @__PURE__ */ jsxRuntimeExports.jsx(SubtitleItem, { data: sub2, index: index2, allSubs: subs, isActive: index2 === activeIndex, adapter }, index2)),
-          hasMoreSubs && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "load-more-tip", children: [
-            "向下滚动加载更多字幕（",
-            visibleSubs.length,
-            "/",
-            subs.length,
-            "）"
-          ] })
-        ] }) })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        UniversalVocabWidget,
-        {
-          onOpenSettings: () => setIsSettingsOpen(true)
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(ArticleTranslator, {}),
-      showMobileFullscreenButton && /* @__PURE__ */ jsxRuntimeExports.jsx(MobileFullscreenButton, { adapter }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(UpdateNotice, {}),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(VocabQueue, {}),
-      isSettingsOpen && /* @__PURE__ */ jsxRuntimeExports.jsx(Settings2, { adapter, onClose: () => setIsSettingsOpen(false) })
-    ] }) });
+  }
+  function fromJson(value) {
+    if (typeof value !== "string") return value;
+    try {
+      return JSON.parse(value);
+    } catch {
+      return null;
+    }
+  }
+  function numeric(value) {
+    if (typeof value === "number") return value;
+    if (typeof value === "string" && value.trim()) return Number(value);
+    return NaN;
+  }
+  const ENTITIES = {
+    amp: "&",
+    quot: '"',
+    apos: "'",
+    lt: "<",
+    gt: ">",
+    nbsp: " ",
+    lrm: "",
+    rlm: ""
   };
-  const PLAYER_RESPONSE_KEYS = [
+  function cleanText(text2) {
+    return text2.replace(/&(amp|quot|apos|lt|gt|nbsp|lrm|rlm|#\d+|#x[\da-f]+);/gi, (match, name) => {
+      const key = name.toLowerCase();
+      if (key[0] !== "#") return ENTITIES[key];
+      const code = key[1] === "x" ? parseInt(key.slice(2), 16) : Number(key.slice(1));
+      return code > 0 && code <= 1114111 ? String.fromCodePoint(code) : match;
+    }).replace(/[\u200b\u200e\u200f]/g, "").replace(/\s+/g, " ").trim();
+  }
+  function normalizeCues(cues) {
+    var _a;
+    const sorted = cues.filter((cue) => Number.isFinite(cue.start) && cue.start >= 0).sort((a, b) => a.start - b.start);
+    const rows = [];
+    const lines = /* @__PURE__ */ new Set();
+    for (const cue of sorted) {
+      const text2 = cleanText(cue.text);
+      if (!text2) continue;
+      const end = Number.isFinite(cue.end) && cue.end > cue.start ? cue.end : cue.start;
+      const previous = rows[rows.length - 1];
+      if (previous && previous.start === cue.start) {
+        if (!lines.has(text2)) previous.text += " " + text2;
+        previous.end = Math.max(previous.end, end);
+      } else {
+        lines.clear();
+        rows.push({ text: text2, start: cue.start, end });
+      }
+      lines.add(text2);
+    }
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      const nextStart = (_a = rows[i + 1]) == null ? void 0 : _a.start;
+      if (row.end <= row.start) row.end = row.start + 3;
+      if (nextStart !== void 0) row.end = Math.min(row.end, nextStart);
+    }
+    return rows;
+  }
+  function parseJsonTimedText(data) {
+    if (!Array.isArray(data == null ? void 0 : data.events)) return [];
+    const cues = [];
+    for (const event of data.events) {
+      if (!Array.isArray(event == null ? void 0 : event.segs)) continue;
+      const text2 = event.segs.map((seg) => typeof (seg == null ? void 0 : seg.utf8) === "string" ? seg.utf8 : "").join("");
+      const ms = numeric(event.tStartMs);
+      cues.push({ text: text2, start: ms / 1e3, end: (ms + numeric(event.dDurationMs)) / 1e3 });
+    }
+    return normalizeCues(cues);
+  }
+  function parseXmlTimedText(xml) {
+    if (typeof DOMParser === "undefined" || /<!doctype/i.test(xml)) return [];
+    const doc = tryRead(() => new DOMParser().parseFromString(xml, "text/xml"));
+    if (!doc || doc.querySelector("parsererror")) return [];
+    const cues = [];
+    for (const node of doc.querySelectorAll("transcript text[start], timedtext p[t]")) {
+      const legacy = node.hasAttribute("start");
+      const offset = numeric(node.getAttribute(legacy ? "start" : "t"));
+      const duration = numeric(node.getAttribute(legacy ? "dur" : "d"));
+      const scale = legacy ? 1 : 1e3;
+      for (const br of node.querySelectorAll("br")) br.replaceWith(" ");
+      cues.push({ text: node.textContent || "", start: offset / scale, end: (offset + duration) / scale });
+    }
+    return normalizeCues(cues);
+  }
+  function parseVttTime(value) {
+    if (!/^(?:\d+:)?\d{2}:\d{2}\.\d{3}$/.test(value)) return NaN;
+    return value.split(":").reduce((seconds, part) => 60 * seconds + Number(part), 0);
+  }
+  function parseWebVtt(text2, srt = false) {
+    var _a;
+    const cues = [];
+    let previousLine = "";
+    let previousEnd = 0;
+    for (const block of text2.replace(/\r\n?/g, "\n").split(/\n[ \t]*\n+/)) {
+      const lines = block.split("\n");
+      if (/^(WEBVTT|NOTE|STYLE|REGION)(?:\s|$)/.test(lines[0])) continue;
+      const index2 = lines[0].includes("-->") ? 0 : 1;
+      const timing = (_a = lines[index2]) == null ? void 0 : _a.match(/^\s*(\S+)\s+-->\s+(\S+)/);
+      if (!timing) continue;
+      const start = parseVttTime(timing[1].replace(",", "."));
+      const end = parseVttTime(timing[2].replace(",", "."));
+      if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) continue;
+      const content = lines.slice(index2 + 1).map((line) => line.replace(/<[^>]+>/g, "").trim()).filter(Boolean);
+      if (!content.length) continue;
+      if (!srt && start <= previousEnd + 0.02 && content[0] === previousLine && (content.length > 1 || end - start < 0.05)) {
+        content.shift();
+      }
+      previousEnd = end;
+      if (!content.length) continue;
+      previousLine = content[content.length - 1];
+      cues.push({ text: content.join(" "), start, end });
+    }
+    return normalizeCues(cues);
+  }
+  function parseYouTubeTimedTextPayload(payload) {
+    if (typeof payload !== "string") return parseJsonTimedText(payload);
+    const text2 = payload.trim();
+    if (text2.startsWith("WEBVTT")) return parseWebVtt(text2);
+    if (text2.startsWith("<")) return parseXmlTimedText(text2);
+    return text2.startsWith("{") ? parseJsonTimedText(fromJson(text2)) : [];
+  }
+  function parseSubtitleFile(text2) {
+    const input = text2.trim();
+    if (input.startsWith("WEBVTT") || input.startsWith("<") || input.startsWith("{")) {
+      return parseYouTubeTimedTextPayload(input);
+    }
+    return parseWebVtt(input, true);
+  }
+  const TRANSCRIPT_PANEL = "PAmodern_transcript_view";
+  function transcriptParams(data, videoId) {
+    var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k;
+    if (((_b = (_a = data == null ? void 0 : data.currentVideoEndpoint) == null ? void 0 : _a.watchEndpoint) == null ? void 0 : _b.videoId) !== videoId || !Array.isArray(data.engagementPanels)) return;
+    for (const panel of data.engagementPanels) {
+      const items = (_e = (_d = (_c = panel == null ? void 0 : panel.engagementPanelSectionListRenderer) == null ? void 0 : _c.content) == null ? void 0 : _d.structuredDescriptionContentRenderer) == null ? void 0 : _e.items;
+      if (!Array.isArray(items)) continue;
+      for (const item of items) {
+        const button = (_g = (_f = item == null ? void 0 : item.videoDescriptionTranscriptSectionRenderer) == null ? void 0 : _f.primaryButton) == null ? void 0 : _g.buttonRenderer;
+        const commands = (_i = (_h = button == null ? void 0 : button.command) == null ? void 0 : _h.commandExecutorCommand) == null ? void 0 : _i.commands;
+        if (!Array.isArray(commands) || button.isDisabled) continue;
+        for (const command of commands) {
+          const update = command == null ? void 0 : command.updateEngagementPanelContentCommand;
+          const params = (_j = update == null ? void 0 : update.globalConfiguration) == null ? void 0 : _j.params;
+          if (((_k = update == null ? void 0 : update.contentSourcePanelIdentifier) == null ? void 0 : _k.tag) === TRANSCRIPT_PANEL && typeof params === "string") return params;
+        }
+      }
+    }
+  }
+  function parseTranscriptPanel(data, videoId) {
+    var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n;
+    const sections = (_d = (_c = (_b = (_a = data == null ? void 0 : data.content) == null ? void 0 : _a.engagementPanelSectionListRenderer) == null ? void 0 : _b.content) == null ? void 0 : _c.sectionListRenderer) == null ? void 0 : _d.contents;
+    if (!Array.isArray(sections)) return [];
+    const ends = /* @__PURE__ */ new Map();
+    const mutations = (_f = (_e = data.frameworkUpdates) == null ? void 0 : _e.entityBatchUpdate) == null ? void 0 : _f.mutations;
+    for (const mutation of Array.isArray(mutations) ? mutations : []) {
+      const groups = (_i = (_h = (_g = mutation == null ? void 0 : mutation.payload) == null ? void 0 : _g.timedMarkersListSyncEntity) == null ? void 0 : _h.timedListData) == null ? void 0 : _i.sections;
+      if (!Array.isArray(groups)) continue;
+      for (const group of groups) {
+        if (!Array.isArray(group == null ? void 0 : group.timedSyncDataList)) continue;
+        for (const marker of group.timedSyncDataList) {
+          if (marker == null ? void 0 : marker.endTimeMs) ends.set(Number(marker.videoTimeMs), Number(marker.endTimeMs) / 1e3);
+        }
+      }
+    }
+    const cues = [];
+    for (const section of sections) {
+      const rows = (_j = section == null ? void 0 : section.itemSectionRenderer) == null ? void 0 : _j.contents;
+      if (!Array.isArray(rows)) continue;
+      for (const row of rows) {
+        const model = row == null ? void 0 : row.macroMarkersPanelItemViewModel;
+        const target = (_l = (_k = model == null ? void 0 : model.onTap) == null ? void 0 : _k.innertubeCommand) == null ? void 0 : _l.watchEndpoint;
+        const items = (_n = (_m = model == null ? void 0 : model.item) == null ? void 0 : _m.timelineItemViewModel) == null ? void 0 : _n.contentItems;
+        if ((target == null ? void 0 : target.videoId) !== videoId || !Array.isArray(items)) continue;
+        const start = numeric(target.startTimeSeconds);
+        const text2 = items.map((item) => {
+          var _a2;
+          return ((_a2 = item == null ? void 0 : item.transcriptSegmentViewModel) == null ? void 0 : _a2.simpleText) || "";
+        }).join(" ");
+        if (text2.trim()) cues.push({ text: text2, start, end: ends.get(Math.round(start * 1e3)) ?? start + 4 });
+      }
+    }
+    return normalizeCues(cues);
+  }
+  async function fetchTranscriptPanel(videoId, options, tried) {
+    var _a, _b, _c, _d, _e, _f, _g, _h;
+    const win = options.win || window;
+    const watch = document.querySelector("ytd-watch-flexy:not([hidden])");
+    const params = transcriptParams(watch == null ? void 0 : watch.data, videoId) || transcriptParams(win.ytInitialData, videoId);
+    const context = ((_b = (_a = win.ytcfg) == null ? void 0 : _a.get) == null ? void 0 : _b.call(_a, "INNERTUBE_CONTEXT")) ?? ((_d = (_c = win.ytcfg) == null ? void 0 : _c.data_) == null ? void 0 : _d.INNERTUBE_CONTEXT);
+    if (!params || !((_e = context == null ? void 0 : context.client) == null ? void 0 : _e.clientVersion) || tried.has(params)) return null;
+    tried.add(params);
+    const headers = {
+      "Content-Type": "application/json",
+      "X-YouTube-Client-Version": context.client.clientVersion
+    };
+    const name = (_g = (_f = win.ytcfg) == null ? void 0 : _f.get) == null ? void 0 : _g.call(_f, "INNERTUBE_CONTEXT_CLIENT_NAME");
+    if (name) headers["X-YouTube-Client-Name"] = String(name);
+    const url = new URL("/youtubei/v1/get_panel?prettyPrint=false", window.location.origin).href;
+    const response = await fetch(url, {
+      method: "POST",
+      credentials: "same-origin",
+      signal: options.signal,
+      headers,
+      body: JSON.stringify({
+        // Request English without changing the interface language of the page.
+        context: { ...context, client: { ...context.client, hl: "en" } },
+        panelId: TRANSCRIPT_PANEL,
+        params
+      })
+    });
+    if (response.status === 429) (_h = options.onRateLimit) == null ? void 0 : _h.call(options);
+    if (!response.ok) return null;
+    const subtitles = parseTranscriptPanel(await response.json(), videoId);
+    return subtitles.length ? { videoId, subtitles, url } : null;
+  }
+  function timedTextUrl(value) {
+    var _a;
+    try {
+      const url = new URL(value, ((_a = globalThis.location) == null ? void 0 : _a.href) ?? "https://www.youtube.com/");
+      if (url.pathname !== "/api/timedtext" || !/^https?:$/.test(url.protocol)) return null;
+      return /(^|\.)youtube(?:-nocookie)?\.com$/i.test(url.hostname) ? url : null;
+    } catch {
+      return null;
+    }
+  }
+  function getTimedTextVideoId(url) {
+    var _a;
+    return ((_a = timedTextUrl(url)) == null ? void 0 : _a.searchParams.get("v")) ?? null;
+  }
+  function isEnglish(lang) {
+    return typeof lang === "string" && /^en(?:[-_]|$)/i.test(lang);
+  }
+  function isEnglishTimedTextUrl(url) {
+    var _a;
+    const params = (_a = timedTextUrl(url)) == null ? void 0 : _a.searchParams;
+    return isEnglish((params == null ? void 0 : params.get("tlang")) || (params == null ? void 0 : params.get("lang")));
+  }
+  const RESPONSE_KEYS = [
     "playerResponse",
     "player_response",
     "captions",
@@ -33966,1542 +32676,3723 @@ ${appCss}`;
     "args",
     "data",
     "playerData",
-    "response"
+    "response",
+    "captionTracks"
   ];
-  const TARGET_CAPTION_LANGUAGE = "en";
-  function cleanCaptionText(text2) {
-    return text2.replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+  function collectTracks(value, tracks, videoId, owner, depth = 0) {
+    var _a;
+    if (depth > 7) return;
+    const data = fromJson(value);
+    if (!data || typeof data !== "object") return;
+    if (Array.isArray(data)) {
+      for (const item of data) collectTracks(item, tracks, videoId, owner, depth + 1);
+      return;
+    }
+    const sourceId = ((_a = data.videoDetails) == null ? void 0 : _a.videoId) || data.videoId || owner;
+    if (videoId && sourceId && sourceId !== videoId) return;
+    if (typeof data.baseUrl === "string") {
+      const url = timedTextUrl(data.baseUrl);
+      if (!url) return;
+      if (videoId && (url.searchParams.get("v") || sourceId) !== videoId) return;
+      if (!tracks.has(url.href)) tracks.set(url.href, data);
+      return;
+    }
+    for (const key of RESPONSE_KEYS) {
+      if (key in data) collectTracks(data[key], tracks, videoId, sourceId, depth + 1);
+    }
   }
-  function toNumber(value, fallback = 0) {
-    const num = Number(value);
-    return Number.isFinite(num) ? num : fallback;
+  function initialPlayerResponse(text2) {
+    const marker = text2.match(/ytInitialPlayerResponse["'\]]*\s*=\s*\{/);
+    if (!marker || marker.index === void 0) return;
+    const start = marker.index + marker[0].length - 1;
+    let depth = 0;
+    let quoted = false;
+    for (let i = start; i < text2.length; i++) {
+      if (quoted && text2[i] === "\\") {
+        i++;
+        continue;
+      }
+      if (text2[i] === '"') quoted = !quoted;
+      if (quoted) continue;
+      if (text2[i] === "{") depth++;
+      if (text2[i] === "}" && --depth === 0) return text2.slice(start, i + 1);
+    }
   }
-  function safeJsonParse(value) {
-    if (typeof value !== "string") return value;
+  function tryRead(fn) {
     try {
-      return JSON.parse(value);
-    } catch (error) {
+      return fn();
+    } catch {
+      return void 0;
+    }
+  }
+  function extractYouTubeCaptionTracks(options = {}) {
+    const { videoId, win = window } = options;
+    const player = options.playerEl === void 0 ? document.querySelector(".html5-video-player") : options.playerEl;
+    const tracks = /* @__PURE__ */ new Map();
+    const owner = tryRead(() => {
+      var _a, _b;
+      return (_b = (_a = player == null ? void 0 : player.getVideoData) == null ? void 0 : _a.call(player)) == null ? void 0 : _b.video_id;
+    });
+    const collect = (fn, id) => tryRead(() => collectTracks(fn(), tracks, videoId, id));
+    if (videoId) {
+      const entries = tryRead(() => {
+        var _a;
+        return (_a = win.performance) == null ? void 0 : _a.getEntriesByType("resource");
+      }) ?? [];
+      for (const { name, responseStatus } of entries.slice(-160).reverse()) {
+        if (responseStatus >= 400) continue;
+        if (name.includes("/api/timedtext") && getTimedTextVideoId(name) === videoId && isEnglishTimedTextUrl(name)) {
+          collect(() => ({ baseUrl: name }));
+          break;
+        }
+      }
+    }
+    collect(() => {
+      var _a;
+      return (_a = player == null ? void 0 : player.getPlayerResponse) == null ? void 0 : _a.call(player);
+    }, owner);
+    collect(() => {
+      var _a;
+      return (_a = player == null ? void 0 : player.getOption) == null ? void 0 : _a.call(player, "captions", "tracklist");
+    }, owner);
+    collect(() => {
+      var _a;
+      return (_a = player == null ? void 0 : player.getOption) == null ? void 0 : _a.call(player, "captions", "track");
+    }, owner);
+    collect(() => win.ytInitialPlayerResponse);
+    collect(() => {
+      var _a, _b, _c;
+      return (_c = (_b = (_a = win.ytplayer) == null ? void 0 : _a.config) == null ? void 0 : _b.args) == null ? void 0 : _c.player_response;
+    });
+    for (const el of [
+      player,
+      document.querySelector("ytd-reel-video-renderer[is-active], ytm-reel-item-renderer[is-active]"),
+      document.querySelector("ytd-watch-flexy:not([hidden]), ytm-watch"),
+      document.querySelector("ytd-player")
+    ]) {
+      if (!el) continue;
+      for (const key of ["data", "playerData", "playerResponse", "__data"]) collect(() => el[key]);
+    }
+    if (!tracks.size) {
+      for (const script2 of Array.from(document.scripts).slice(-40).reverse()) {
+        const source = script2.textContent;
+        if (source == null ? void 0 : source.includes("captionTracks")) collect(() => initialPlayerResponse(source));
+        if (tracks.size) break;
+      }
+    }
+    return [...tracks.values()];
+  }
+  function candidates(tracks, videoId) {
+    const requests = [];
+    for (const track2 of tracks) {
+      const url = timedTextUrl(track2.baseUrl);
+      if (!url) continue;
+      const params = url.searchParams;
+      const lang = params.get("lang") || track2.languageCode;
+      if (!lang) continue;
+      const nativeEnglish = isEnglish(lang);
+      if (!nativeEnglish && !track2.isTranslatable && !isEnglish(params.get("tlang"))) continue;
+      if (!params.get("lang")) params.set("lang", lang);
+      if (videoId && !params.get("v")) params.set("v", videoId);
+      if (nativeEnglish && params.has("tlang")) params.delete("tlang");
+      if (!nativeEnglish && !isEnglish(params.get("tlang"))) params.set("tlang", "en");
+      const automatic = track2.kind === "asr" || params.get("kind") === "asr" || /^a\./.test(track2.vssId || "");
+      if (automatic && !params.has("kind")) params.set("kind", "asr");
+      if (!params.has("fmt")) params.set("fmt", "json3");
+      const priority = (nativeEnglish ? 0 : 2) + (automatic ? 1 : 0);
+      requests.push({ url: url.href, priority });
+    }
+    return requests.sort((a, b) => a.priority - b.priority);
+  }
+  async function fetchInnertubeCaptionTracks(videoId, options) {
+    var _a;
+    const win = options.win || window;
+    const get = (key) => tryRead(() => {
+      var _a2, _b, _c, _d;
+      return ((_b = (_a2 = win.ytcfg) == null ? void 0 : _a2.get) == null ? void 0 : _b.call(_a2, key)) ?? ((_d = (_c = win.ytcfg) == null ? void 0 : _c.data_) == null ? void 0 : _d[key]);
+    });
+    const apiKey = get("INNERTUBE_API_KEY");
+    if (!apiKey) return [];
+    const context = get("INNERTUBE_CONTEXT") || {
+      client: {
+        clientName: get("INNERTUBE_CLIENT_NAME") || "WEB",
+        clientVersion: get("INNERTUBE_CLIENT_VERSION"),
+        hl: get("HL") || document.documentElement.lang || "en"
+      }
+    };
+    if (!((_a = context.client) == null ? void 0 : _a.clientVersion)) return [];
+    const headers = {
+      "Content-Type": "application/json",
+      "X-YouTube-Client-Version": context.client.clientVersion
+    };
+    const name = get("INNERTUBE_CONTEXT_CLIENT_NAME");
+    if (name) headers["X-YouTube-Client-Name"] = String(name);
+    const url = new URL("/youtubei/v1/player", window.location.origin);
+    url.searchParams.set("key", apiKey);
+    url.searchParams.set("prettyPrint", "false");
+    const response = await fetch(url.href, {
+      method: "POST",
+      credentials: "same-origin",
+      signal: options.signal,
+      headers,
+      body: JSON.stringify({ context, videoId })
+    });
+    if (!response.ok) return [];
+    const tracks = /* @__PURE__ */ new Map();
+    collectTracks(await response.json(), tracks, videoId, videoId);
+    return [...tracks.values()];
+  }
+  async function fetchYouTubeCaptionsFromPlayer(videoId, options = {}) {
+    const { signal } = options;
+    signal == null ? void 0 : signal.throwIfAborted();
+    const tried = options.tried ?? /* @__PURE__ */ new Set();
+    let limited = false;
+    async function tryTracks(tracks2, limit) {
+      var _a;
+      for (const { url } of candidates(tracks2, videoId)) {
+        if (tried.has(url)) continue;
+        if (limit-- <= 0) break;
+        signal == null ? void 0 : signal.throwIfAborted();
+        tried.add(url);
+        try {
+          const response = await fetch(url, { credentials: "include", signal });
+          if (response.status === 429) {
+            limited = true;
+            (_a = options.onRateLimit) == null ? void 0 : _a.call(options);
+            return null;
+          }
+          if (!response.ok) continue;
+          const subtitles = parseYouTubeTimedTextPayload(await response.text());
+          signal == null ? void 0 : signal.throwIfAborted();
+          if (subtitles.length) return { videoId: getTimedTextVideoId(url) || videoId, subtitles, url };
+        } catch {
+          signal == null ? void 0 : signal.throwIfAborted();
+        }
+      }
+      return null;
+    }
+    const tracks = extractYouTubeCaptionTracks({ ...options, videoId });
+    const english = tracks.filter((track2) => isEnglish(track2.languageCode) || isEnglishTimedTextUrl(track2.baseUrl));
+    const found = await tryTracks(english, 3);
+    signal == null ? void 0 : signal.throwIfAborted();
+    if (found || limited) return found;
+    if (videoId && (!tracks.length || english.length)) {
+      try {
+        const transcript = await fetchTranscriptPanel(videoId, {
+          ...options,
+          onRateLimit: () => {
+            var _a;
+            limited = true;
+            (_a = options.onRateLimit) == null ? void 0 : _a.call(options);
+          }
+        }, tried);
+        signal == null ? void 0 : signal.throwIfAborted();
+        if (transcript || limited) return transcript;
+      } catch {
+        signal == null ? void 0 : signal.throwIfAborted();
+      }
+    }
+    if (options.allowInnertube === false) return null;
+    const translated = await tryTracks(tracks, english.length ? 1 : 3);
+    if (translated || limited || !videoId) return translated;
+    try {
+      const fresh = await fetchInnertubeCaptionTracks(videoId, options);
+      signal == null ? void 0 : signal.throwIfAborted();
+      return await tryTracks(fresh, 1);
+    } catch {
+      signal == null ? void 0 : signal.throwIfAborted();
       return null;
     }
   }
-  function parseScriptString(value) {
-    try {
-      return JSON.parse(`"${value}"`);
-    } catch (error) {
-      return value;
-    }
-  }
-  function getScriptConfigValue(key) {
-    var _a;
-    const pattern = new RegExp(`"${key}"\\s*:\\s*"((?:\\\\.|[^"\\\\])*)"`);
-    const scripts = Array.from(document.scripts).reverse().slice(0, 60);
-    for (const script2 of scripts) {
-      const match = (_a = script2.textContent) == null ? void 0 : _a.match(pattern);
-      if (match) return parseScriptString(match[1]);
-    }
-    return null;
-  }
-  function getYtcfgValue(win, key) {
-    var _a, _b, _c, _d;
-    try {
-      const fromGetter = (_b = (_a = win == null ? void 0 : win.ytcfg) == null ? void 0 : _a.get) == null ? void 0 : _b.call(_a, key);
-      if (fromGetter !== void 0 && fromGetter !== null) return fromGetter;
-    } catch (error) {
-    }
-    try {
-      const fromData = (_d = (_c = win == null ? void 0 : win.ytcfg) == null ? void 0 : _c.data_) == null ? void 0 : _d[key];
-      if (fromData !== void 0 && fromData !== null) return fromData;
-    } catch (error) {
-    }
-    return getScriptConfigValue(key);
-  }
-  function parseJsonTimedText(data) {
-    const events = Array.isArray(data == null ? void 0 : data.events) ? data.events : [];
-    const subtitles = [];
-    events.forEach((event, index2) => {
-      var _a;
-      if (!(event == null ? void 0 : event.segs)) return;
-      const text2 = cleanCaptionText(event.segs.map((seg) => (seg == null ? void 0 : seg.utf8) || "").join(""));
-      if (!text2) return;
-      const start = toNumber(event.tStartMs) / 1e3;
-      const durationMs = toNumber(event.dDurationMs);
-      const nextStartMs = toNumber((_a = events[index2 + 1]) == null ? void 0 : _a.tStartMs, NaN);
-      const end = durationMs > 0 ? (toNumber(event.tStartMs) + durationMs) / 1e3 : Number.isFinite(nextStartMs) ? nextStartMs / 1e3 : start;
-      subtitles.push({ text: text2, start, end: Math.max(start, end) });
-    });
-    return subtitles;
-  }
-  function parseXmlTimedText(xmlText) {
-    const doc = new DOMParser().parseFromString(xmlText, "text/xml");
-    if (doc.querySelector("parsererror")) return [];
-    const transcriptNodes = Array.from(doc.querySelectorAll("transcript text"));
-    if (transcriptNodes.length > 0) {
-      return transcriptNodes.map((node) => {
-        const start = toNumber(node.getAttribute("start"));
-        const duration = toNumber(node.getAttribute("dur"));
-        return {
-          text: cleanCaptionText(node.textContent || ""),
-          start,
-          end: start + duration
-        };
-      }).filter((sub2) => sub2.text);
-    }
-    return Array.from(doc.querySelectorAll("p")).map((node) => {
-      const start = toNumber(node.getAttribute("t")) / 1e3;
-      const duration = toNumber(node.getAttribute("d")) / 1e3;
-      const segTexts = Array.from(node.querySelectorAll("s")).map((seg) => seg.textContent || "");
-      const text2 = cleanCaptionText(segTexts.length > 0 ? segTexts.join("") : node.textContent || "");
-      return { text: text2, start, end: start + duration };
-    }).filter((sub2) => sub2.text);
-  }
-  function parseYouTubeTimedTextPayload(payload) {
-    if (!payload) return [];
-    if (typeof payload === "string") {
-      const text2 = payload.trim();
-      if (!text2) return [];
-      if (text2.startsWith("{") || text2.startsWith("[")) {
-        const parsed = safeJsonParse(text2);
-        return parsed ? parseJsonTimedText(parsed) : [];
-      }
-      return parseXmlTimedText(text2);
-    }
-    if (typeof payload === "object") {
-      return parseJsonTimedText(payload);
+  function nativeCaptions(adapter) {
+    const video = adapter.video;
+    if (!video) return [];
+    for (const track2 of Array.from(video.textTracks)) {
+      if (!["captions", "subtitles"].includes(track2.kind) || !/^en(?:[-_]|$)/i.test(track2.language)) continue;
+      const cues = Array.from(track2.cues || [], (cue) => {
+        var _a;
+        const text2 = (_a = cue.text) == null ? void 0 : _a.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+        return { start: cue.startTime, end: cue.endTime, text: text2 };
+      }).filter((cue) => cue.text && cue.end > cue.start);
+      if (cues.length) return cues;
     }
     return [];
   }
-  function getTimedTextVideoId(url) {
-    try {
-      return new URL(url, window.location.href).searchParams.get("v");
-    } catch (error) {
-      const match = url.match(/[?&]v=([^&]+)/);
-      return match ? decodeURIComponent(match[1]) : null;
-    }
+  const cache = /* @__PURE__ */ new Map();
+  const listeners = /* @__PURE__ */ new Set();
+  function remember(id, track2) {
+    cache.delete(id);
+    cache.set(id, track2);
+    if (cache.size > 5) cache.delete(cache.keys().next().value);
+    listeners.forEach((listener) => listener(id, track2));
   }
-  function isTargetLanguage(value) {
-    if (!value) return false;
-    const language = String(value).toLowerCase().replace("_", "-");
-    return language === TARGET_CAPTION_LANGUAGE || language.startsWith(`${TARGET_CAPTION_LANGUAGE}-`);
+  function describe(url) {
+    const parsed = new URL(url, location.href);
+    if (parsed.pathname.endsWith("/get_panel")) return "转写文稿";
+    const params = parsed.searchParams;
+    return params.get("tlang") ? "自动译英" : params.get("kind") === "asr" ? "自动英语" : "英语";
   }
-  function getTimedTextLanguage(url, key) {
-    try {
-      return new URL(url, window.location.href).searchParams.get(key);
-    } catch (error) {
-      const match = url.match(new RegExp(`[?&]${key}=([^&]+)`));
-      return match ? decodeURIComponent(match[1]) : null;
-    }
-  }
-  function isEnglishTimedTextUrl(url) {
-    const translatedLanguage = getTimedTextLanguage(url, "tlang");
-    if (translatedLanguage) return isTargetLanguage(translatedLanguage);
-    return isTargetLanguage(getTimedTextLanguage(url, "lang"));
-  }
-  function isCaptionTrack(value) {
-    return Boolean(
-      value && typeof value === "object" && typeof value.baseUrl === "string" && value.baseUrl.includes("timedtext")
-    );
-  }
-  function addTracks(target, tracks) {
-    if (!Array.isArray(tracks)) return;
-    tracks.forEach((track2) => {
-      if (!isCaptionTrack(track2)) return;
-      const exists = target.some((item) => item.baseUrl === track2.baseUrl);
-      if (!exists) target.push(track2);
+  function listenForCaptions(win) {
+    return observeTimedText(win, (url, payload) => {
+      const id = getTimedTextVideoId(url);
+      if (!id || !isEnglishTimedTextUrl(url) || cache.has(id)) return;
+      const subtitles = parseYouTubeTimedTextPayload(payload);
+      if (subtitles.length) remember(id, { subtitles, source: describe(url) });
     });
   }
-  function collectCaptionTracks(value, target, seen = /* @__PURE__ */ new WeakSet(), depth = 0) {
-    var _a, _b, _c;
-    const data = safeJsonParse(value);
-    if (!data || typeof data !== "object") return;
-    if (depth > 6) return;
-    if (seen.has(data)) return;
-    seen.add(data);
-    addTracks(target, data.captionTracks);
-    addTracks(target, (_b = (_a = data == null ? void 0 : data.captions) == null ? void 0 : _a.playerCaptionsTracklistRenderer) == null ? void 0 : _b.captionTracks);
-    addTracks(target, (_c = data == null ? void 0 : data.playerCaptionsTracklistRenderer) == null ? void 0 : _c.captionTracks);
-    if (Array.isArray(data)) {
-      data.forEach((item) => collectCaptionTracks(item, target, seen, depth + 1));
+  function loadCaptions(adapter, onTrack, refresh) {
+    const { id } = adapter.page;
+    if (refresh) cache.delete(id);
+    const cached = cache.get(id);
+    if (cached) {
+      onTrack(cached);
       return;
     }
-    PLAYER_RESPONSE_KEYS.forEach((key) => {
-      if (key in data) collectCaptionTracks(data[key], target, seen, depth + 1);
-    });
-  }
-  function extractJsonObjectAfterMarker(text2, marker) {
-    const markerIndex = text2.indexOf(marker);
-    if (markerIndex < 0) return null;
-    const start = text2.indexOf("{", markerIndex);
-    if (start < 0) return null;
-    let depth = 0;
-    let inString = false;
-    let escaped = false;
-    for (let index2 = start; index2 < text2.length; index2++) {
-      const char = text2[index2];
-      if (inString) {
-        if (escaped) {
-          escaped = false;
-        } else if (char === "\\") {
-          escaped = true;
-        } else if (char === '"') {
-          inString = false;
+    const delays = [0, 750, 2200];
+    const tried = /* @__PURE__ */ new Set();
+    let limited = false;
+    function checkNative() {
+      const subtitles = nativeCaptions(adapter);
+      if (subtitles.length) remember(id, { subtitles, source: "英语" });
+    }
+    let timer = 0;
+    let request;
+    let stopped = false;
+    function stop() {
+      stopped = true;
+      window.clearTimeout(timer);
+      request == null ? void 0 : request.abort();
+      listeners.delete(receive);
+      document.removeEventListener("load", onLoad, true);
+      document.removeEventListener("loadedmetadata", checkNative, true);
+    }
+    function receive(videoId, track2) {
+      if (id !== videoId || stopped) return;
+      stop();
+      onTrack(track2);
+    }
+    async function attempt(index2) {
+      checkNative();
+      if (stopped) return;
+      const last = index2 === delays.length - 1;
+      request = new AbortController();
+      const timeout = window.setTimeout(() => request == null ? void 0 : request.abort(), 4800);
+      try {
+        const result = await fetchYouTubeCaptionsFromPlayer(id, {
+          playerEl: adapter.player,
+          win: typeof unsafeWindow === "undefined" ? window : unsafeWindow,
+          signal: request.signal,
+          allowInnertube: last,
+          tried,
+          onRateLimit: () => {
+            limited = true;
+          }
+        });
+        if (!stopped && (result == null ? void 0 : result.videoId) === id && result.subtitles.length) {
+          remember(id, { subtitles: result.subtitles, source: describe(result.url) });
         }
-        continue;
+      } catch {
+      } finally {
+        window.clearTimeout(timeout);
       }
-      if (char === '"') inString = true;
-      else if (char === "{") depth++;
-      else if (char === "}") {
-        depth--;
-        if (depth === 0) return text2.slice(start, index2 + 1);
-      }
+      if (stopped) return;
+      if (last || limited) onTrack(null);
+      else timer = window.setTimeout(() => void attempt(index2 + 1), delays[index2 + 1]);
     }
-    return null;
+    function onLoad(event) {
+      if (event.target instanceof HTMLTrackElement) checkNative();
+    }
+    listeners.add(receive);
+    document.addEventListener("load", onLoad, true);
+    document.addEventListener("loadedmetadata", checkNative, true);
+    void attempt(0);
+    return stop;
   }
-  function collectScriptCaptionTracks(target) {
-    const scripts = Array.from(document.scripts).reverse().slice(0, 40);
-    scripts.forEach((script2) => {
-      const text2 = script2.textContent || "";
-      if (!text2.includes("captionTracks") && !text2.includes("ytInitialPlayerResponse")) return;
-      const responseJson = extractJsonObjectAfterMarker(text2, "ytInitialPlayerResponse");
-      if (responseJson) collectCaptionTracks(responseJson, target);
+  const layoutCss = `html[data-linkual-youtube] {
+  --linkual-player-width: calc(100vw - var(--linkual-sidebar-width));
+  --linkual-player-height: calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-sidebar-height));
+}
+
+html[data-linkual-dock="right"]:not(.linkual-custom-fullscreen):not(:fullscreen):has(ytd-masthead):not(:has(:fullscreen, ytd-watch-flexy[fullscreen])) {
+  --linkual-dock-top: var(--ytd-masthead-height, 56px);
+}
+
+html[data-linkual-youtube="watch"][data-linkual-dock="right"]:not(.linkual-custom-fullscreen):has(ytm-mobile-topbar-renderer):not(:has(:fullscreen)) {
+  --linkual-dock-top: 48px;
+}
+
+/* Override YouTube's viewport-based minimums inside its flex page manager. */
+html[data-linkual-youtube="watch"] :is(ytd-watch-flexy, ytd-watch-grid, ytm-watch) {
+  margin-right: var(--linkual-sidebar-width) !important;
+  padding-bottom: var(--linkual-sidebar-height) !important;
+  min-width: 0 !important;
+  --ytd-watch-flexy-min-player-height: 0px !important;
+  --ytd-watch-flexy-min-player-width: 0px !important;
+}
+
+html[data-linkual-youtube="watch"] ytd-watch-flexy :is(#columns, #primary, #player-container-outer) {
+  min-width: 0 !important;
+}
+
+html[data-linkual-compact="true"] ytd-watch-flexy #columns {
+  display: block !important;
+}
+
+html[data-linkual-compact="true"] ytd-watch-flexy #secondary {
+  width: auto !important;
+  min-width: 0 !important;
+  margin-left: var(--ytd-watch-flexy-horizontal-page-margin, 16px) !important;
+}
+
+html[data-linkual-compact="true"] ytd-watch-flexy[split-scroll] #secondary-inner {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+html[data-linkual-youtube="watch"][data-linkual-dock="bottom"] ytd-watch-flexy:not([fullscreen]) {
+  --ytd-watch-flexy-max-player-height: calc(var(--linkual-player-height) - var(--ytd-watch-flexy-masthead-height, 56px) - var(--ytd-watch-flexy-top-padding, 12px)) !important;
+  --ytd-watch-flexy-max-player-width: calc(var(--ytd-watch-flexy-max-player-height) * var(--ytd-watch-flexy-width-ratio, 16) / var(--ytd-watch-flexy-height-ratio, 9)) !important;
+}
+
+html[data-linkual-youtube="watch"] ytd-watch-flexy:is([theater], [full-bleed-player]):not([fullscreen]) :is(#full-bleed-container, #player-theater-container) {
+  min-height: 0 !important;
+  max-height: calc(var(--linkual-player-height) - var(--ytd-watch-flexy-masthead-height, 56px)) !important;
+  height: calc(var(--linkual-player-width) * var(--ytd-watch-flexy-height-ratio, 9) / var(--ytd-watch-flexy-width-ratio, 16)) !important;
+}
+
+html[data-linkual-youtube="shorts"] ytd-shorts {
+  min-width: 0 !important;
+  margin-right: var(--linkual-sidebar-width) !important;
+  --ytd-shorts-player-height-subtraction: var(--linkual-sidebar-height) !important;
+  --ytd-reels-min-height: 0px !important;
+}
+
+html[data-linkual-youtube="shorts"] ytd-shorts #shorts-container {
+  height: calc(var(--linkual-player-height) - var(--ytd-shorts-masthead-height, 56px)) !important;
+}
+
+/* Mobile Shorts translates one player between full-height swipe slots. */
+html[data-linkual-youtube="shorts"] #player-shorts-container #carousel-player-slot {
+  max-width: var(--linkual-player-width) !important;
+  max-height: var(--linkual-player-height) !important;
+}
+
+html[data-linkual-youtube="watch"]:not(.linkual-custom-fullscreen) #player-container-id {
+  max-width: var(--linkual-player-width) !important;
+  max-height: calc(var(--linkual-player-height) - 48px) !important;
+}
+
+html[data-linkual-youtube] ytd-watch-flexy[fullscreen] #full-bleed-container,
+html[data-linkual-youtube="embed"] #player,
+html[data-linkual-youtube] :fullscreen > .html5-video-player {
+  width: var(--linkual-player-width) !important;
+  height: var(--linkual-player-height) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+/* The browser forces 100% dimensions here. Borders reserve the panel's
+   space outside the client area YouTube uses to position its controls. */
+html[data-linkual-youtube] .html5-video-player:fullscreen {
+  box-sizing: border-box !important;
+  border-right: var(--linkual-sidebar-width) solid black !important;
+  border-bottom: var(--linkual-sidebar-height) solid black !important;
+}
+
+html[data-linkual-youtube] .html5-video-player:fullscreen video.html5-main-video {
+  inset: 0 !important;
+  width: var(--linkual-player-width) !important;
+  height: var(--linkual-player-height) !important;
+  object-fit: contain !important;
+}
+
+html[data-linkual-youtube].linkual-custom-fullscreen,
+html[data-linkual-youtube].linkual-custom-fullscreen body {
+  overflow: hidden !important;
+}
+
+/* Layout containment otherwise clips the fixed player to one Shorts tile. */
+html[data-linkual-youtube="shorts"].linkual-custom-fullscreen #shorts-inner-container > div:has(#shorts-player) {
+  contain: none !important;
+}
+
+html[data-linkual-youtube="watch"].linkual-custom-fullscreen :is(ytd-watch-flexy #player-container, ytd-watch-flexy[player-unavailable] #error-screen, #player-container-id, #movie_player),
+html[data-linkual-youtube="embed"].linkual-custom-fullscreen #movie_player,
+html[data-linkual-youtube="shorts"].linkual-custom-fullscreen :is(#shorts-player, #player-shorts-container, ytd-reel-video-renderer[is-active] .html5-video-player) {
+  position: fixed !important;
+  inset: 0 auto auto 0 !important;
+  width: var(--linkual-player-width) !important;
+  height: var(--linkual-player-height) !important;
+  z-index: 2147483000 !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+}
+`;
+  let style;
+  let resizeFrame = 0;
+  let previousLayout = "";
+  function notifyPlayer() {
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      window.dispatchEvent(new Event("resize"));
     });
   }
-  function getActiveCaptionTrack(playerEl) {
-    const player = playerEl;
-    if (!player || typeof player.getOption !== "function") return null;
-    try {
-      return player.getOption("captions", "track");
-    } catch (error) {
-      return null;
+  function clearYouTubeLayout() {
+    if (!style) return;
+    style.remove();
+    style = void 0;
+    previousLayout = "";
+    const root2 = document.documentElement;
+    delete root2.dataset.linkualYoutube;
+    delete root2.dataset.linkualDock;
+    delete root2.dataset.linkualCompact;
+    root2.style.removeProperty("--linkual-sidebar-width");
+    root2.style.removeProperty("--linkual-sidebar-height");
+    notifyPlayer();
+  }
+  function applyYouTubeLayout(layout, size, shorts) {
+    const root2 = document.documentElement;
+    if (!size && !root2.classList.contains("linkual-custom-fullscreen")) {
+      clearYouTubeLayout();
+      return;
     }
-  }
-  function trackMatches(track2, activeTrack) {
-    if (!activeTrack) return false;
-    return Boolean(
-      track2.vssId && track2.vssId === activeTrack.vssId || track2.languageCode && track2.languageCode === activeTrack.languageCode
-    );
-  }
-  function selectCaptionTrack(tracks, playerEl) {
-    var _a;
-    const activeTrack = getActiveCaptionTrack(playerEl);
-    const activeMatch = tracks.find((track2) => trackMatches(track2, activeTrack));
-    if (activeMatch) return activeMatch;
-    return ((_a = tracks.map((track2, index2) => ({
-      track: track2,
-      score: (track2.kind === "asr" ? 0 : 10) + (track2.isTranslatable ? 0 : 1) - index2 / 100
-    })).sort((a, b) => b.score - a.score)[0]) == null ? void 0 : _a.track) || null;
-  }
-  function rankCaptionTracks(tracks, playerEl) {
-    const activeTrack = getActiveCaptionTrack(playerEl);
-    return tracks.map((track2, index2) => ({
-      track: track2,
-      score: (trackMatches(track2, activeTrack) ? 100 : 0) + (track2.kind === "asr" ? 0 : 10) + (track2.isTranslatable ? 0 : 1) - index2 / 100
-    })).sort((a, b) => b.score - a.score).map((item) => item.track);
-  }
-  function isEnglishOutputTrack(track2) {
-    if (track2.baseUrl && isEnglishTimedTextUrl(track2.baseUrl)) return true;
-    return isTargetLanguage(track2.languageCode);
-  }
-  function canTranslateTrackToEnglish(track2) {
-    return Boolean(track2.baseUrl && track2.isTranslatable && !isEnglishOutputTrack(track2));
-  }
-  function filterTracksForEnglish(tracks) {
-    const englishTracks = tracks.filter(isEnglishOutputTrack);
-    if (englishTracks.length > 0) return englishTracks;
-    return tracks.filter(canTranslateTrackToEnglish);
-  }
-  function buildTimedTextUrl(track2, videoId) {
-    const url = new URL(track2.baseUrl, window.location.href);
-    url.searchParams.set("fmt", "json3");
-    if (videoId && !url.searchParams.get("v")) url.searchParams.set("v", videoId);
-    if (!isEnglishOutputTrack(track2) && track2.isTranslatable) {
-      url.searchParams.set("tlang", TARGET_CAPTION_LANGUAGE);
+    const width = layout === "right" ? size : 0;
+    const height = layout === "bottom" ? size : 0;
+    const page2 = shorts ? "shorts" : location.pathname.startsWith("/embed/") ? "embed" : "watch";
+    const compact = page2 === "watch" && width > 0 && window.innerWidth - width < 1080;
+    const nextLayout = `${page2}:${layout}:${size}:${compact}`;
+    if ((style == null ? void 0 : style.isConnected) && previousLayout === nextLayout) return;
+    if (!(style == null ? void 0 : style.isConnected)) {
+      style = document.createElement("style");
+      style.id = "linkual-youtube-layout";
+      style.textContent = layoutCss;
+      document.head.append(style);
     }
-    return url.toString();
+    root2.dataset.linkualYoutube = page2;
+    root2.dataset.linkualDock = layout;
+    root2.dataset.linkualCompact = String(compact);
+    root2.style.setProperty("--linkual-sidebar-width", `${width}px`);
+    root2.style.setProperty("--linkual-sidebar-height", `${height}px`);
+    previousLayout = nextLayout;
+    notifyPlayer();
   }
-  function filterTracksForVideo(tracks, videoId) {
-    if (!videoId) return tracks;
-    return tracks.filter((track2) => {
-      if (!track2.baseUrl) return false;
-      const trackVideoId = getTimedTextVideoId(track2.baseUrl);
-      return !trackVideoId || trackVideoId === videoId;
-    });
-  }
-  function extractYouTubeCaptionTracks(options = {}) {
-    var _a, _b, _c;
-    const win = options.win || window;
-    const tracks = [];
-    const playerEl = options.playerEl || document.querySelector(".html5-video-player");
-    const player = playerEl;
-    try {
-      if (player && typeof player.getPlayerResponse === "function") {
-        collectCaptionTracks(player.getPlayerResponse(), tracks);
-      }
-    } catch (error) {
-    }
-    try {
-      if (player && typeof player.getOption === "function") {
-        collectCaptionTracks(player.getOption("captions", "tracklist"), tracks);
-      }
-    } catch (error) {
-    }
-    collectCaptionTracks(win == null ? void 0 : win.ytInitialPlayerResponse, tracks);
-    collectCaptionTracks((_c = (_b = (_a = win == null ? void 0 : win.ytplayer) == null ? void 0 : _a.config) == null ? void 0 : _b.args) == null ? void 0 : _c.player_response, tracks);
-    [
-      options.playerEl,
-      document.querySelector("ytd-reel-video-renderer[is-active]"),
-      document.querySelector("ytd-watch-flexy"),
-      document.querySelector("ytd-player")
-    ].forEach((element) => {
-      if (!element) return;
-      ["data", "playerData", "playerResponse", "__data"].forEach((key) => {
-        collectCaptionTracks(element[key], tracks);
-      });
-    });
-    if (tracks.length === 0) collectScriptCaptionTracks(tracks);
-    return tracks;
-  }
-  function getInnertubeContext(win) {
-    const configuredContext = getYtcfgValue(win, "INNERTUBE_CONTEXT");
-    if (configuredContext && typeof configuredContext === "object") return configuredContext;
+  const FULLSCREEN = "linkual-custom-fullscreen";
+  const layoutKey = { right: "sidebar_width", bottom: "sidebar_height" };
+  function viewport() {
+    var _a, _b;
     return {
-      client: {
-        clientName: getYtcfgValue(win, "INNERTUBE_CLIENT_NAME") || "WEB",
-        clientVersion: getYtcfgValue(win, "INNERTUBE_CLIENT_VERSION") || "2.20240101.00.00",
-        hl: getYtcfgValue(win, "HL") || document.documentElement.lang || "en",
-        gl: getYtcfgValue(win, "GL") || "US",
-        utcOffsetMinutes: -(/* @__PURE__ */ new Date()).getTimezoneOffset()
+      width: Math.round(((_a = window.visualViewport) == null ? void 0 : _a.width) || innerWidth),
+      height: Math.round(((_b = window.visualViewport) == null ? void 0 : _b.height) || innerHeight),
+      native: Boolean(document.fullscreenElement || document.webkitFullscreenElement)
+    };
+  }
+  function settings(platform) {
+    return {
+      dock: ConfigService.layout("layout_position", platform) === "bottom" ? "bottom" : "right",
+      right: Number(ConfigService.layout("sidebar_width", platform)) || 380,
+      bottom: Number(ConfigService.layout("sidebar_height", platform)) || 310,
+      collapsed: ConfigService.layout("panel_collapsed", platform) === "true",
+      canExpand: ConfigService.get("mobile_fullscreen_mode") !== "off"
+    };
+  }
+  function useVideoLayout(adapter, revision) {
+    const platform = adapter.platformName;
+    const [config, setConfig] = reactExports.useState(() => settings(platform));
+    const [frame, setFrame] = reactExports.useState(viewport);
+    const [full, setFull] = reactExports.useState(false);
+    const drag = reactExports.useRef(null);
+    const narrow = frame.width < 760 && frame.height > 460 || frame.width < 600;
+    const dock = narrow || config.dock === "bottom" ? "bottom" : "right";
+    const side = dock === "right";
+    const max = Math.floor(side ? frame.width * 0.49 : frame.height * 0.58);
+    const clamp = (v) => Math.min(max, Math.max(side ? 280 : 164, Math.round(v)));
+    const size = clamp(config[dock]);
+    reactExports.useLayoutEffect(() => {
+      const next = settings(platform);
+      setConfig(next);
+      if (!next.canExpand) setFull(false);
+    }, [platform, revision]);
+    reactExports.useLayoutEffect(() => {
+      var _a;
+      const resize = () => {
+        const next = viewport();
+        if (next.native) setFull(false);
+        setFrame((prev) => prev.width === next.width && prev.height === next.height && prev.native === next.native ? prev : next);
+      };
+      const escape2 = (event) => {
+        if (event.key === "Escape" && !event.defaultPrevented) setFull(false);
+      };
+      window.addEventListener("resize", resize);
+      (_a = window.visualViewport) == null ? void 0 : _a.addEventListener("resize", resize);
+      document.addEventListener("fullscreenchange", resize);
+      document.addEventListener("webkitfullscreenchange", resize);
+      window.addEventListener("keydown", escape2);
+      return () => {
+        var _a2;
+        window.removeEventListener("resize", resize);
+        (_a2 = window.visualViewport) == null ? void 0 : _a2.removeEventListener("resize", resize);
+        document.removeEventListener("fullscreenchange", resize);
+        document.removeEventListener("webkitfullscreenchange", resize);
+        window.removeEventListener("keydown", escape2);
+        document.documentElement.classList.remove(FULLSCREEN);
+        clearYouTubeLayout();
+      };
+    }, []);
+    reactExports.useLayoutEffect(() => {
+      const changed = document.documentElement.classList.contains(FULLSCREEN) !== full;
+      document.documentElement.classList.toggle(FULLSCREEN, full);
+      applyYouTubeLayout(dock, config.collapsed ? 0 : size, adapter.page.shorts);
+      if (changed) window.dispatchEvent(new Event("resize"));
+    }, [adapter, frame, full, dock, config.collapsed, size]);
+    const resizeTo = (value, save) => {
+      const nextSize = clamp(value);
+      if (save) ConfigService.setLayout(layoutKey[dock], platform, String(nextSize));
+      setConfig((c) => ({ ...c, [dock]: nextSize }));
+    };
+    const point = (event) => side ? event.clientX : event.clientY;
+    const move = (event, end = false) => {
+      if (!drag.current || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+      resizeTo(drag.current.size + drag.current.start - point(event), end);
+      if (end) drag.current = null;
+    };
+    return {
+      size,
+      dock,
+      narrow,
+      full,
+      collapsed: config.collapsed,
+      canExpand: !frame.native && config.canExpand,
+      toggleFull: () => setFull(!full),
+      toggleDock: () => {
+        const next = side ? "bottom" : "right";
+        ConfigService.setLayout("layout_position", platform, next);
+        setConfig({ ...config, dock: next });
+      },
+      toggleCollapsed: () => {
+        if (full) setFull(false);
+        ConfigService.setLayout("panel_collapsed", platform, String(!config.collapsed));
+        setConfig({ ...config, collapsed: !config.collapsed });
+      },
+      resizeProps: {
+        onPointerDown(event) {
+          if (event.button !== 0) return;
+          event.preventDefault();
+          drag.current = { start: point(event), size };
+          event.currentTarget.setPointerCapture(event.pointerId);
+        },
+        onPointerMove(event) {
+          move(event);
+        },
+        onPointerUp(event) {
+          move(event, true);
+        },
+        onLostPointerCapture() {
+          drag.current = null;
+        },
+        onKeyDown(event) {
+          const increase = side ? "ArrowLeft" : "ArrowUp";
+          const decrease = side ? "ArrowRight" : "ArrowDown";
+          if (event.key !== increase && event.key !== decrease) return;
+          event.preventDefault();
+          resizeTo(size + (event.key === increase ? 16 : -16), true);
+        }
       }
     };
   }
-  function getInnertubeEndpoint(win) {
-    const apiKey = getYtcfgValue(win, "INNERTUBE_API_KEY");
-    if (!apiKey) return null;
-    const endpoint = getYtcfgValue(win, "INNERTUBE_API_ENDPOINT") || "/youtubei/v1";
-    const url = new URL(`${String(endpoint).replace(/\/$/, "")}/player`, window.location.origin);
-    url.searchParams.set("key", String(apiKey));
-    url.searchParams.set("prettyPrint", "false");
-    return url.toString();
+  function getMeasurementKey(item) {
+    return typeof item === "object" ? item.key : item;
   }
-  async function fetchInnertubeCaptionTracks(videoId, options = {}) {
-    const win = options.win || window;
-    const endpoint = getInnertubeEndpoint(win);
-    if (!endpoint) return [];
-    const context = getInnertubeContext(win);
-    const client2 = (context == null ? void 0 : context.client) || {};
-    const headers = {
-      "Content-Type": "application/json"
-    };
-    const headerClientName = getYtcfgValue(win, "INNERTUBE_CONTEXT_CLIENT_NAME");
-    const headerClientVersion = client2.clientVersion || getYtcfgValue(win, "INNERTUBE_CLIENT_VERSION");
-    const visitorId = getYtcfgValue(win, "VISITOR_DATA");
-    if (headerClientName) headers["X-YouTube-Client-Name"] = String(headerClientName);
-    if (headerClientVersion) headers["X-YouTube-Client-Version"] = String(headerClientVersion);
-    if (visitorId) headers["X-Goog-Visitor-Id"] = String(visitorId);
-    const response = await fetch(endpoint, {
-      method: "POST",
-      credentials: "include",
-      headers,
-      body: JSON.stringify({
-        context,
-        videoId,
-        contentCheckOk: true,
-        racyCheckOk: true,
-        playbackContext: {
-          contentPlaybackContext: {
-            html5Preference: "HTML5_PREF_WANTS"
+  function createLazyMeasurementsView(cache2, flat) {
+    const count = cache2.length;
+    return new Proxy(cache2, {
+      get(target, prop, receiver) {
+        if (typeof prop === "string") {
+          const c = prop.charCodeAt(0);
+          if (c >= 48 && c <= 57) {
+            const i = +prop;
+            if (Number.isInteger(i) && i >= 0 && i < count) {
+              let v = target[i];
+              if (typeof v !== "object") {
+                const s = flat[i * 2];
+                v = target[i] = {
+                  index: i,
+                  key: v,
+                  start: s,
+                  size: flat[i * 2 + 1],
+                  end: s + flat[i * 2 + 1],
+                  lane: 0
+                };
+              }
+              return v;
+            }
           }
+          if (prop === "length") return count;
         }
-      })
+        return Reflect.get(target, prop, receiver);
+      }
     });
-    if (!response.ok) return [];
-    const tracks = [];
-    collectCaptionTracks(await response.json(), tracks);
-    return tracks;
   }
-  async function fetchYouTubeCaptionsFromPlayer(videoId, options = {}) {
-    const playerEl = options.playerEl || document.querySelector(".html5-video-player");
-    let tracks = filterTracksForEnglish(filterTracksForVideo(extractYouTubeCaptionTracks({ ...options, playerEl }), videoId));
-    if (tracks.length === 0 && videoId) {
-      tracks = filterTracksForEnglish(filterTracksForVideo(await fetchInnertubeCaptionTracks(videoId, { ...options }), videoId));
+  function memo(getDeps, fn, opts) {
+    let deps = opts.initialDeps ?? [];
+    let result;
+    let isInitial = true;
+    function memoizedFunction() {
+      const newDeps = getDeps();
+      const depsChanged = newDeps.length !== deps.length || newDeps.some((dep, index2) => deps[index2] !== dep);
+      if (!depsChanged) {
+        return result;
+      }
+      deps = newDeps;
+      result = fn(...newDeps);
+      if ((opts == null ? void 0 : opts.onChange) && !(isInitial && opts.skipInitialOnChange)) {
+        opts.onChange(result);
+      }
+      isInitial = false;
+      return result;
     }
-    const selectedTrack = selectCaptionTrack(tracks, playerEl);
-    const rankedTracks = rankCaptionTracks(
-      selectedTrack ? [selectedTrack, ...tracks.filter((track2) => track2.baseUrl !== selectedTrack.baseUrl)] : tracks,
-      playerEl
+    memoizedFunction.updateDeps = (newDeps) => {
+      deps = newDeps;
+    };
+    return memoizedFunction;
+  }
+  function notUndefined(value, msg) {
+    if (value === void 0) {
+      throw new Error(`Unexpected undefined${""}`);
+    } else {
+      return value;
+    }
+  }
+  const approxEqual = (a, b) => Math.abs(a - b) < 1.01;
+  const debounce = (targetWindow, fn, ms) => {
+    let timeoutId;
+    return Object.assign(
+      function(...args) {
+        targetWindow.clearTimeout(timeoutId);
+        timeoutId = targetWindow.setTimeout(() => fn.apply(this, args), ms);
+      },
+      {
+        // The handle is closure-local, so a caller that has already
+        // unsubscribed has no way to stop a queued call. Teardown paths use
+        // this to drop the pending invocation instead of letting it land.
+        cancel: () => {
+          targetWindow.clearTimeout(timeoutId);
+        }
+      }
     );
-    for (const track2 of rankedTracks) {
-      if (!(track2 == null ? void 0 : track2.baseUrl)) continue;
-      const url = buildTimedTextUrl(track2, videoId);
-      if (!isEnglishTimedTextUrl(url)) continue;
-      const response = await fetch(url, { credentials: "include" });
-      if (!response.ok) continue;
-      const subtitles = parseYouTubeTimedTextPayload(await response.text());
-      if (subtitles.length === 0) continue;
-      const resultVideoId = getTimedTextVideoId(url) || videoId;
-      if (videoId && resultVideoId && resultVideoId !== videoId) continue;
-      return {
-        videoId: resultVideoId,
-        subtitles,
-        url
-      };
+  };
+  function classifyScrollEvent({
+    offset,
+    isScrolling,
+    elementMax,
+    holdOffset,
+    scrollOffset,
+    pendingWrite,
+    clampedMaxAtWrite,
+    ownWriteAt
+  }) {
+    var _a;
+    if (isScrolling && pendingWrite === null && offset === scrollOffset) {
+      return "spurious";
     }
-    return null;
+    if (pendingWrite !== null && Math.abs(offset - pendingWrite.target) < 1.5) {
+      return "readBack";
+    }
+    if (pendingWrite !== null && !pendingWrite.smooth && elementMax !== null && pendingWrite.target > elementMax + holdOffset + 0.5 && Math.abs(offset - (elementMax + holdOffset)) < 1.5) {
+      return "clampedReadBack";
+    }
+    if (pendingWrite !== null && !pendingWrite.smooth && ((_a = pendingWrite.lowMaxes) == null ? void 0 : _a.some((max) => Math.abs(offset - max) < 1.5))) {
+      return "clampedReadBack";
+    }
+    if (clampedMaxAtWrite !== null && Math.abs(offset - clampedMaxAtWrite) < 1.5) {
+      return "clampedEcho";
+    }
+    if (!isScrolling && ownWriteAt !== null && Math.abs(offset - ownWriteAt) < 1.5) {
+      return "restEcho";
+    }
+    return "external";
   }
-  class YouTubeShortsAdapter {
-    constructor() {
-      __publicField(this, "platformName", "YouTube Shorts (Manual CC)");
-      __publicField(this, "cachedSubs", []);
-      __publicField(this, "listeners", []);
-      __publicField(this, "subsMap", /* @__PURE__ */ new Map());
-      __publicField(this, "resizeTimeout", null);
-      __publicField(this, "captionFetchTimeout", null);
-      __publicField(this, "captionFetchInFlight", null);
-      __publicField(this, "customFullscreenEnabled", false);
-      __publicField(this, "resumeOnCustomFullscreen", false);
-      this.initNetworkHook();
-      setInterval(() => this.syncSubsToCurrentVideo(), 500);
-      setInterval(() => this.requestCurrentCaptions(), 2e3);
-      window.addEventListener("yt-navigate-finish", () => {
-        if (this.match(window.location.href)) {
-          this.cachedSubs = [];
-          this.listeners.forEach((cb) => cb([]));
-          this.syncSubsToCurrentVideo();
-          this.requestCurrentCaptions(300);
-        }
-      });
+  const isAnimating = (phase) => phase === "smooth" || phase === "smoothFinishing";
+  function externalRetiresCommand({
+    kind,
+    offset,
+    command,
+    target
+  }) {
+    let fresh;
+    const freshTarget = () => fresh ?? (fresh = target());
+    return kind !== "spurious" && kind !== "readBack" && // Our own write, clamped (`clampedReadBack`, #1310): the command is not
+    // retired by it, and reconcile retargets below the new max.
+    kind !== "clampedReadBack" && (command == null ? void 0 : command.index) != null && // Nothing has been written for a command waiting for the tail; these
+    // are the fling's events.
+    command.phase !== "queued" && // A non-smooth write lands at once, so any other scroll event is the
+    // user's, even before reconcile saw the target reached (the target may
+    // keep moving, or iOS ignored the write under a finger). A write the
+    // browser clamped because the sizer hasn't grown yet reads back at the
+    // max, which is also where the fresh target clamps, so the check below
+    // keeps it reconciling (#1294). While a smooth scroll's animation may
+    // still report, its events look like a user's, so it yields only once it
+    // has landed.
+    !isAnimating(command.phase) && !approxEqual(offset, command.lastTargetOffset) && !approxEqual(offset, freshTarget()) && // Our own write reported again at rest (`restEcho`): nothing else has
+    // moved the element, but reconcile writes only a target that moved. Once
+    // the target has moved since the command wrote it, reconcile lands the
+    // command there (with `scrollend`, a correction's echo arrives before
+    // reconcile has run on the measurements behind it); while it has not,
+    // nothing will bring the element back, and the command ends here.
+    (kind !== "restEcho" || freshTarget() === command.lastTargetOffset) && // A compensation write's clamped echo (#1258) keeps the command. The
+    // order is deliberate, not tidiness: this clause stays after `target()`
+    // (and `clampedReadBack` before it) because `target()` can rebuild the
+    // measurements, so it must run for exactly the events it always did.
+    kind !== "clampedEcho";
+  }
+  const FLING_WINDOW_MS = 40;
+  function flingSpedUp(samples) {
+    const last = samples[samples.length - 1];
+    if (last === void 0) return false;
+    let j = samples.length - 2;
+    while (j >= 0 && last.t - samples[j].t < FLING_WINDOW_MS) j--;
+    if (j < 0) return false;
+    const mid = samples[j];
+    let k = j - 1;
+    while (k >= 0 && mid.t - samples[k].t < FLING_WINDOW_MS) k--;
+    if (k < 0) return false;
+    const first = samples[k];
+    const recent = (last.offset - mid.offset) / (last.t - mid.t);
+    const before = (mid.offset - first.offset) / (mid.t - first.t);
+    return recent * before >= 0 && Math.abs(recent) >= 2 * Math.abs(before) && Math.abs(recent) - Math.abs(before) >= 0.8;
+  }
+  function flingCaught(samples) {
+    const last = samples[samples.length - 1];
+    if (last === void 0) return false;
+    let j = samples.length - 2;
+    while (j >= 0 && last.t - samples[j].t < FLING_WINDOW_MS) j--;
+    if (j < 0) return false;
+    const from = samples[j];
+    return Math.abs(last.offset - from.offset) / (last.t - from.t) >= 0.05;
+  }
+  let _isIOSResult;
+  const isIOSWebKit = () => {
+    if (_isIOSResult !== void 0) return _isIOSResult;
+    if (typeof navigator === "undefined") return _isIOSResult = false;
+    if (/iP(hone|od|ad)/.test(navigator.userAgent)) return _isIOSResult = true;
+    const mtp = navigator.maxTouchPoints;
+    return _isIOSResult = navigator.platform === "MacIntel" && mtp !== void 0 && mtp > 0;
+  };
+  let _iosMomentumOverridesWritesResult;
+  const iosMomentumOverridesWrites = () => {
+    if (_iosMomentumOverridesWritesResult !== void 0) {
+      return _iosMomentumOverridesWritesResult;
     }
-    match(url) {
-      return url.includes("youtube.com/shorts/");
-    }
-    isVideoPage() {
-      return window.location.pathname.startsWith("/shorts/");
-    }
-    onSubtitleDetected(callback) {
-      this.listeners = [callback];
-      if (this.cachedSubs.length > 0) callback(this.cachedSubs);
-    }
-    getCurrentVideoId() {
-      const match = window.location.pathname.match(/\/shorts\/([^/?]+)/);
-      return match ? match[1] : null;
-    }
-    getVideoEl() {
-      const activeRenderer = document.querySelector("ytd-reel-video-renderer[is-active]");
-      if (activeRenderer) {
-        const v = activeRenderer.querySelector("video");
-        if (v) return v;
-      }
-      const videos = Array.from(document.querySelectorAll("video"));
-      const playingVideo = videos.find((v) => !v.paused && v.readyState > 0 && v.getBoundingClientRect().height > 0);
-      if (playingVideo) return playingVideo;
-      let bestVideo = null;
-      let minDiff = Infinity;
-      const centerY = window.innerHeight / 2;
-      for (const v of videos) {
-        const rect = v.getBoundingClientRect();
-        if (rect.height === 0 || rect.width === 0) continue;
-        const vCenter = rect.top + rect.height / 2;
-        const diff = Math.abs(vCenter - centerY);
-        if (diff < minDiff) {
-          minDiff = diff;
-          bestVideo = v;
-        }
-      }
-      return bestVideo;
-    }
-    getPlayerEl() {
-      const activeRenderer = document.querySelector("ytd-reel-video-renderer[is-active]");
-      const activePlayer = activeRenderer == null ? void 0 : activeRenderer.querySelector(".html5-video-player");
-      if (activePlayer) return activePlayer;
-      return document.querySelector(".html5-video-player");
-    }
-    callPlayerMethod(methodName, ...args) {
-      const player = this.getPlayerEl();
-      if (player && typeof player[methodName] === "function") {
-        try {
-          player[methodName](...args);
-        } catch (error) {
-        }
-      }
-    }
-    playActiveVideo() {
-      var _a;
-      this.callPlayerMethod("playVideo");
-      const playResult = (_a = this.getVideoEl()) == null ? void 0 : _a.play();
-      if (playResult && typeof playResult.catch === "function") {
-        playResult.catch(() => {
-        });
-      }
-    }
-    resumeActiveVideoSoon() {
-      const resume = () => {
-        if (this.customFullscreenEnabled && this.resumeOnCustomFullscreen) {
-          this.playActiveVideo();
-        }
-      };
-      resume();
-      window.setTimeout(resume, 80);
-      window.setTimeout(resume, 250);
-    }
-    syncSubsToCurrentVideo() {
-      if (!this.match(window.location.href)) return;
-      const currentVid = this.getCurrentVideoId();
-      if (!currentVid) return;
-      const targetSubs = this.subsMap.get(currentVid) || [];
-      if (targetSubs.length > 0 && this.cachedSubs !== targetSubs) {
-        this.cachedSubs = targetSubs;
-        this.listeners.forEach((cb) => cb(targetSubs));
-      }
-    }
-    mergeSubs(vid, newSubs) {
-      if (!vid || newSubs.length === 0) return false;
-      const existing = this.subsMap.get(vid) || [];
-      const existingKeys = new Set(existing.map((s) => `${Math.round(s.start * 1e3)}:${s.text}`));
-      const toAdd = newSubs.filter((s) => !existingKeys.has(`${Math.round(s.start * 1e3)}:${s.text}`));
-      if (toAdd.length === 0) return false;
-      const updated = [...existing, ...toAdd].sort((a, b) => a.start - b.start);
-      this.subsMap.set(vid, updated);
-      this.syncSubsToCurrentVideo();
-      return true;
-    }
-    requestCurrentCaptions(delay = 0) {
-      var _a;
-      if (!this.match(window.location.href)) return;
-      const vid = this.getCurrentVideoId();
-      if (!vid || (((_a = this.subsMap.get(vid)) == null ? void 0 : _a.length) || 0) > 0) return;
-      if (this.captionFetchTimeout !== null) clearTimeout(this.captionFetchTimeout);
-      this.captionFetchTimeout = window.setTimeout(() => {
-        var _a2;
-        if (!this.match(window.location.href)) return;
-        const currentVid = this.getCurrentVideoId();
-        if (!currentVid || (((_a2 = this.subsMap.get(currentVid)) == null ? void 0 : _a2.length) || 0) > 0) return;
-        if (this.captionFetchInFlight === currentVid) return;
-        this.captionFetchInFlight = currentVid;
-        fetchYouTubeCaptionsFromPlayer(currentVid, { playerEl: this.getPlayerEl(), win: typeof unsafeWindow !== "undefined" ? unsafeWindow : window }).then((result) => {
-          if (result == null ? void 0 : result.subtitles.length) {
-            this.mergeSubs(result.videoId || currentVid, result.subtitles);
-          }
-        }).catch(() => {
-        }).finally(() => {
-          if (this.captionFetchInFlight === currentVid) this.captionFetchInFlight = null;
-        });
-      }, delay);
-    }
-    initNetworkHook() {
-      try {
-        const win = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
-        const rawFetch = win.fetch;
-        if (rawFetch) {
-          win.fetch = async (...args) => {
-            const urlStr = args[0] instanceof Request ? args[0].url : args[0];
-            if (typeof urlStr !== "string" || !urlStr.includes("/api/timedtext")) return rawFetch.apply(win, args);
-            const vid = getTimedTextVideoId(urlStr);
-            const response = await rawFetch.apply(win, args);
-            if (isEnglishTimedTextUrl(urlStr)) {
-              response.clone().text().then((text2) => this.processSubs(text2, vid)).catch(() => {
-              });
-            }
-            return response;
-          };
-        }
-        if (win.XMLHttpRequest) {
-          const rawXHR = win.XMLHttpRequest.prototype.open;
-          const self = this;
-          win.XMLHttpRequest.prototype.open = function(m, urlStr) {
-            if (typeof urlStr === "string" && urlStr.includes("/api/timedtext")) {
-              const vid = getTimedTextVideoId(urlStr);
-              if (isEnglishTimedTextUrl(urlStr)) {
-                this.addEventListener("load", () => {
-                  try {
-                    self.processSubs(this.responseText, vid);
-                  } catch (e) {
-                  }
-                });
-              }
-            }
-            return rawXHR.apply(this, arguments);
-          };
-        }
-      } catch (error) {
-      }
-    }
-    processSubs(data, vid) {
-      this.mergeSubs(vid, parseYouTubeTimedTextPayload(data));
-    }
-    refreshCustomFullscreenLayout() {
-      const dispatchResize = () => {
+    return _iosMomentumOverridesWritesResult = isIOSWebKit() && typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("overflow-anchor: auto");
+  };
+  const momentumOverridesWrites = () => !isIOSWebKit() || iosMomentumOverridesWrites();
+  let _isWebKitResult;
+  const isWebKit = () => {
+    if (_isWebKitResult !== void 0) return _isWebKitResult;
+    if (typeof navigator === "undefined") return _isWebKitResult = false;
+    const ua = navigator.userAgent;
+    return _isWebKitResult = /AppleWebKit/.test(ua) && !/Chrome|Chromium|Android|jsdom|HappyDOM/.test(ua);
+  };
+  const touchListenerOptions = {
+    capture: true,
+    passive: true
+  };
+  class IosGesture {
+    constructor(host) {
+      this.host = host;
+      this._touch = null;
+      this.inMotion = () => this._touch !== null && this._touch.phase !== "lateFling";
+      this.dragging = () => {
         var _a;
-        const player = this.getPlayerEl();
-        window.dispatchEvent(new Event("resize"));
-        player == null ? void 0 : player.dispatchEvent(new Event("resize"));
-        (_a = this.getVideoEl()) == null ? void 0 : _a.dispatchEvent(new Event("resize"));
+        return ((_a = this._touch) == null ? void 0 : _a.phase) === "down" && this._touch.moved;
       };
-      dispatchResize();
-      window.setTimeout(dispatchResize, 80);
-      window.setTimeout(dispatchResize, 250);
-    }
-    restoreRegularPlayerLayout() {
-      var _a;
-      const player = this.getPlayerEl();
-      window.dispatchEvent(new Event("resize"));
-      player == null ? void 0 : player.dispatchEvent(new Event("resize"));
-      (_a = this.getVideoEl()) == null ? void 0 : _a.dispatchEvent(new Event("resize"));
-      window.setTimeout(() => window.dispatchEvent(new Event("resize")), 120);
-    }
-    resizeHost(width, height, layout) {
-      let styleEl = document.getElementById("linkual-style-patch-shorts");
-      if (width === 0 && height === 0 && !this.customFullscreenEnabled) {
-        document.documentElement.style.removeProperty("--linkual-sidebar-width");
-        document.documentElement.style.removeProperty("--linkual-sidebar-height");
-        if (styleEl) styleEl.textContent = "";
-        if (this.resizeTimeout !== null) clearTimeout(this.resizeTimeout);
-        this.resizeTimeout = window.setTimeout(() => window.dispatchEvent(new Event("resize")), 150);
-        return;
-      }
-      document.documentElement.style.setProperty("--linkual-sidebar-width", layout === "right" ? `${width}px` : "0px");
-      document.documentElement.style.setProperty("--linkual-sidebar-height", layout === "bottom" ? `${height}px` : "0px");
-      if (!styleEl) {
-        styleEl = document.createElement("style");
-        styleEl.id = "linkual-style-patch-shorts";
-        document.head.appendChild(styleEl);
-      }
-      const customFullscreenCss = `
-      html.linkual-custom-fullscreen,
-      html.linkual-custom-fullscreen body {
-        overflow: hidden !important;
-        background: #000 !important;
-      }
-      html.linkual-custom-fullscreen #masthead-container,
-      html.linkual-custom-fullscreen ytd-guide-renderer,
-      html.linkual-custom-fullscreen ytd-mini-guide-renderer,
-      html.linkual-custom-fullscreen tp-yt-app-drawer {
-        display: none !important;
-      }
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active],
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] #player-container,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] ytd-player,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .html5-video-player {
-        position: fixed !important;
-        inset: 0 auto auto 0 !important;
-        width: calc(100vw - var(--linkual-sidebar-width, 0px)) !important;
-        max-width: calc(100vw - var(--linkual-sidebar-width, 0px)) !important;
-        height: calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-sidebar-height, 0px) - var(--linkual-universal-widget-height, 0px)) !important;
-        max-height: calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-sidebar-height, 0px) - var(--linkual-universal-widget-height, 0px)) !important;
-        min-height: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        transform: none !important;
-        background: #000 !important;
-      }
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] {
-        overflow: hidden !important;
-        z-index: 2147483001 !important;
-      }
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] #player-container,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] ytd-player,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .html5-video-player,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .html5-video-container,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .html5-video-player video {
-        opacity: 1 !important;
-        visibility: visible !important;
-        z-index: 2147483002 !important;
-      }
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .html5-video-container {
-        position: absolute !important;
-        inset: 0 !important;
-        background: #000 !important;
-      }
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .html5-video-player video {
-        display: block !important;
-        position: absolute !important;
-      }
-      html.linkual-custom-fullscreen ytd-reel-player-header-renderer,
-      html.linkual-custom-fullscreen ytd-shorts-engagement-panel,
-      html.linkual-custom-fullscreen ytd-engagement-panel-section-list-renderer,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] #scrubber,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] #actions,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] #menu,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .metadata-container,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .actions,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .pivot-button,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .ytp-chrome-top,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .ytp-chrome-bottom,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .ytp-gradient-top,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .ytp-gradient-bottom,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .ytp-pause-overlay,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .ytp-cards-teaser,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .ytp-ce-element,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .ytp-iv-player-content,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .ytp-player-content,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .ytp-caption-window-container {
-        pointer-events: none !important;
-        visibility: hidden !important;
-      }
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .html5-video-container,
-      html.linkual-custom-fullscreen ytd-reel-video-renderer[is-active] .html5-video-player video {
-        width: 100% !important;
-        height: 100% !important;
-        left: 0 !important;
-        top: 0 !important;
-        margin: 0 !important;
-        object-fit: contain !important;
-      }
-    `;
-      if (layout === "right") {
-        styleEl.textContent = `
-        html, body { overflow-x: hidden !important; }
-        ytd-app, #masthead-container { width: calc(100vw - var(--linkual-sidebar-width)) !important; max-width: calc(100vw - var(--linkual-sidebar-width)) !important; left: 0 !important; right: auto !important; margin-bottom: var(--linkual-universal-widget-height, 0px) !important; }
-        ytd-shorts { width: calc(100vw - var(--linkual-sidebar-width)) !important; position: relative !important; }
-        #shorts-container, #shorts-inner-container, ytd-reel-video-renderer { width: 100% !important; max-width: 100% !important; }
-        ${customFullscreenCss}
-      `;
-      } else {
-        styleEl.textContent = `
-        html, body { overflow-x: hidden !important; }
-        ytd-app, #masthead-container { width: 100vw !important; max-width: 100vw !important; left: 0 !important; right: auto !important; margin-bottom: calc(var(--linkual-sidebar-height) + var(--linkual-universal-widget-height, 0px)) !important; }
-        ytd-shorts { height: calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-sidebar-height) - var(--linkual-universal-widget-height, 0px)) !important; width: 100% !important; position: relative !important; }
-        #shorts-container, #shorts-inner-container, ytd-reel-video-renderer { width: 100% !important; max-width: 100% !important; height: 100% !important; }
-        ${customFullscreenCss}
-      `;
-      }
-      if (this.resizeTimeout !== null) clearTimeout(this.resizeTimeout);
-      this.resizeTimeout = window.setTimeout(() => {
-        if (this.customFullscreenEnabled) {
-          this.refreshCustomFullscreenLayout();
-          this.resumeActiveVideoSoon();
-        } else {
-          this.restoreRegularPlayerLayout();
+      this.tail = () => {
+        var _a;
+        return ((_a = this._touch) == null ? void 0 : _a.phase) === "tail" ? this._touch.moved ? "fling" : "tap" : null;
+      };
+      this.onScroll = ({
+        isScrolling,
+        ownReadBack,
+        moved,
+        external
+      }) => {
+        var _a, _b, _c;
+        if (isScrolling && ((_a = this._touch) == null ? void 0 : _a.phase) === "tail") {
+          this._openTail(this._touch.moved || !ownReadBack, false);
+        } else if (((_b = this._touch) == null ? void 0 : _b.phase) === "lateFling") {
+          if (this.host.now() > this._touch.until) {
+            this._touch = null;
+          } else if (external && isScrolling && moved) {
+            this._openTail(true, false);
+          }
         }
-      }, 150);
-    }
-    setCustomFullscreen(enabled) {
-      const currentVideo = this.getVideoEl();
-      this.resumeOnCustomFullscreen = enabled ? Boolean(currentVideo && !currentVideo.paused) : false;
-      this.customFullscreenEnabled = enabled;
-      if (enabled) {
-        this.resumeActiveVideoSoon();
-      }
-      if (this.resizeTimeout !== null) clearTimeout(this.resizeTimeout);
-      this.resizeTimeout = window.setTimeout(() => {
-        if (enabled) {
-          this.refreshCustomFullscreenLayout();
-          this.resumeActiveVideoSoon();
-        } else {
-          this.restoreRegularPlayerLayout();
+        if (!ownReadBack && isScrolling && moved && ((_c = this._touch) == null ? void 0 : _c.phase) === "down") {
+          this._touch.moved = true;
+          return true;
         }
-      }, 150);
-    }
-    getCurrentTime() {
-      var _a;
-      return ((_a = this.getVideoEl()) == null ? void 0 : _a.currentTime) || 0;
-    }
-    getDuration() {
-      var _a;
-      const duration = ((_a = this.getVideoEl()) == null ? void 0 : _a.duration) || 0;
-      return Number.isFinite(duration) ? duration : 0;
-    }
-    isPaused() {
-      var _a;
-      return ((_a = this.getVideoEl()) == null ? void 0 : _a.paused) ?? true;
-    }
-    seekTo(time) {
-      this.callPlayerMethod("seekTo", time, true);
-      const v = this.getVideoEl();
-      if (v) v.currentTime = time;
-    }
-    play() {
-      this.resumeOnCustomFullscreen = true;
-      this.playActiveVideo();
-    }
-    pause() {
-      var _a;
-      this.resumeOnCustomFullscreen = false;
-      this.callPlayerMethod("pauseVideo");
-      (_a = this.getVideoEl()) == null ? void 0 : _a.pause();
-    }
-  }
-  const FULLSCREEN_CHANGE_EVENTS$1 = [
-    "fullscreenchange",
-    "webkitfullscreenchange",
-    "mozfullscreenchange",
-    "MSFullscreenChange"
-  ];
-  function getBrowserFullscreenElement$1() {
-    const doc = document;
-    return document.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement || null;
-  }
-  class YouTubeAdapter {
-    constructor() {
-      __publicField(this, "platformName", "YouTube");
-      __publicField(this, "cachedSubs", []);
-      __publicField(this, "listeners", []);
-      __publicField(this, "subsMap", /* @__PURE__ */ new Map());
-      __publicField(this, "resizeTimeout", null);
-      __publicField(this, "captionFetchTimeout", null);
-      __publicField(this, "captionFetchInFlight", null);
-      __publicField(this, "autoTurnedOn", false);
-      __publicField(this, "forceRefreshDone", false);
-      __publicField(this, "customFullscreenEnabled", false);
-      this.initNetworkHook();
-      this.initFullscreenHook();
-      this.initAutoHotkey();
-      setInterval(() => this.syncSubsToCurrentVideo(), 500);
-      setInterval(() => this.requestCurrentCaptions(), 2e3);
-    }
-    match(url) {
-      return url.includes("youtube.com") && !url.includes("/shorts/");
-    }
-    isVideoPage() {
-      return window.location.pathname === "/watch";
-    }
-    onSubtitleDetected(callback) {
-      this.listeners = [callback];
-      if (this.cachedSubs.length > 0) callback(this.cachedSubs);
-    }
-    getCurrentVideoId() {
-      const urlParams = new URLSearchParams(window.location.search);
-      return urlParams.get("v");
-    }
-    syncSubsToCurrentVideo() {
-      if (!this.match(window.location.href)) return;
-      const currentVid = this.getCurrentVideoId();
-      if (!currentVid) return;
-      const targetSubs = this.subsMap.get(currentVid) || [];
-      if (targetSubs.length > 0 && this.cachedSubs !== targetSubs) {
-        this.cachedSubs = targetSubs;
-        this.listeners.forEach((cb) => cb(targetSubs));
-      }
-    }
-    mergeSubs(vid, newSubs) {
-      if (!vid || newSubs.length === 0) return false;
-      const existing = this.subsMap.get(vid) || [];
-      const existingKeys = new Set(existing.map((s) => `${Math.round(s.start * 1e3)}:${s.text}`));
-      const toAdd = newSubs.filter((s) => !existingKeys.has(`${Math.round(s.start * 1e3)}:${s.text}`));
-      if (toAdd.length === 0) return false;
-      const updated = [...existing, ...toAdd].sort((a, b) => a.start - b.start);
-      this.subsMap.set(vid, updated);
-      this.syncSubsToCurrentVideo();
-      return true;
-    }
-    getPlayerEl() {
-      return document.getElementById("movie_player") || document.querySelector(".html5-video-player");
-    }
-    callPlayerMethod(methodName) {
-      const player = this.getPlayerEl();
-      if (!player || typeof player[methodName] !== "function") return false;
-      try {
-        player[methodName]();
-        return true;
-      } catch (error) {
-        console.warn(`[Linkual] YouTube player method failed: ${methodName}`, error);
         return false;
-      }
-    }
-    requestCurrentCaptions(delay = 0) {
-      var _a;
-      if (!this.match(window.location.href)) return;
-      const vid = this.getCurrentVideoId();
-      if (!vid || (((_a = this.subsMap.get(vid)) == null ? void 0 : _a.length) || 0) > 0) return;
-      if (this.captionFetchTimeout !== null) clearTimeout(this.captionFetchTimeout);
-      this.captionFetchTimeout = window.setTimeout(() => {
-        var _a2;
-        if (!this.match(window.location.href)) return;
-        const currentVid = this.getCurrentVideoId();
-        if (!currentVid || (((_a2 = this.subsMap.get(currentVid)) == null ? void 0 : _a2.length) || 0) > 0) return;
-        if (this.captionFetchInFlight === currentVid) return;
-        this.captionFetchInFlight = currentVid;
-        fetchYouTubeCaptionsFromPlayer(currentVid, { playerEl: this.getPlayerEl(), win: typeof unsafeWindow !== "undefined" ? unsafeWindow : window }).then((result) => {
-          if (result == null ? void 0 : result.subtitles.length) {
-            this.mergeSubs(result.videoId || currentVid, result.subtitles);
-          }
-        }).catch(() => {
-        }).finally(() => {
-          if (this.captionFetchInFlight === currentVid) this.captionFetchInFlight = null;
-        });
-      }, delay);
-    }
-    setCaptionsState(state) {
-      this.callPlayerMethod(state === "on" ? "toggleSubtitlesOn" : "toggleSubtitlesOff");
-      setTimeout(() => {
-        try {
-          const ccButton = document.querySelector(".ytp-subtitles-button");
-          if (ccButton) {
-            const isCurrentlyOn = ccButton.getAttribute("aria-pressed") === "true";
-            if (state === "on" && !isCurrentlyOn) ccButton.click();
-            else if (state === "off" && isCurrentlyOn) ccButton.click();
-          }
-        } catch (error) {
-          console.warn("[Linkual] YouTube caption button toggle failed", error);
-        }
-      }, 150);
-    }
-    initAutoHotkey() {
-      const tryTriggerCC = () => {
-        let attempts = 0;
-        const interval = setInterval(() => {
-          if (!this.match(window.location.href)) {
-            clearInterval(interval);
-            return;
-          }
-          const vid = this.getCurrentVideoId();
-          if (!vid) return;
-          this.requestCurrentCaptions();
-          attempts++;
-          if (attempts > 30) {
-            clearInterval(interval);
-            return;
-          }
-          const video = this.getVideoEl();
-          if (!video || video.readyState === 0) return;
-          if (this.subsMap.has(vid) && this.subsMap.get(vid).length > 0) {
-            clearInterval(interval);
-            return;
-          }
-          const ccButton = document.querySelector(".ytp-subtitles-button");
-          if (ccButton && ccButton.style.display !== "none") {
-            const isPressed = ccButton.getAttribute("aria-pressed") === "true";
-            if (isPressed && !this.forceRefreshDone && attempts > 4) {
-              console.log("[Linkual] 字幕开启但错过了数据，强制拉取...");
-              this.forceRefreshDone = true;
-              this.setCaptionsState("off");
-              setTimeout(() => this.setCaptionsState("on"), 400);
-              return;
-            }
-            if (!isPressed) {
-              console.log("[Linkual] 模拟开启长视频字幕...");
-              this.autoTurnedOn = true;
-              this.setCaptionsState("on");
-              clearInterval(interval);
-            }
-          }
-        }, 500);
       };
-      tryTriggerCC();
-      window.addEventListener("yt-navigate-finish", () => {
-        if (this.match(window.location.href)) {
-          this.cachedSubs = [];
-          this.listeners.forEach((cb) => cb([]));
-          this.autoTurnedOn = false;
-          this.forceRefreshDone = false;
-          this.syncSubsToCurrentVideo();
-          this.requestCurrentCaptions(300);
-          setTimeout(tryTriggerCC, 500);
-        }
-      });
-    }
-    initNetworkHook() {
-      try {
-        const win = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
-        const rawFetch = win.fetch;
-        if (rawFetch) {
-          win.fetch = async (...args) => {
-            const urlStr = args[0] instanceof Request ? args[0].url : args[0];
-            if (typeof urlStr !== "string" || !urlStr.includes("/api/timedtext")) return rawFetch.apply(win, args);
-            const vid = getTimedTextVideoId(urlStr);
-            const response = await rawFetch.apply(win, args);
-            if (isEnglishTimedTextUrl(urlStr)) {
-              response.clone().text().then((text2) => this.processSubs(text2, vid)).catch(() => {
-              });
-            }
-            return response;
-          };
-        }
-        if (win.XMLHttpRequest) {
-          const rawXHR = win.XMLHttpRequest.prototype.open;
-          const self = this;
-          win.XMLHttpRequest.prototype.open = function(m, urlStr) {
-            if (typeof urlStr === "string" && urlStr.includes("/api/timedtext")) {
-              const vid = getTimedTextVideoId(urlStr);
-              if (isEnglishTimedTextUrl(urlStr)) {
-                this.addEventListener("load", () => {
-                  try {
-                    self.processSubs(this.responseText, vid);
-                  } catch (e) {
-                  }
-                });
-              }
-            }
-            return rawXHR.apply(this, arguments);
-          };
-        }
-      } catch (error) {
-      }
-    }
-    processSubs(data, vid) {
-      const newSubs = parseYouTubeTimedTextPayload(data);
-      if (newSubs.length > 0) {
-        this.mergeSubs(vid, newSubs);
-        if (this.autoTurnedOn && this.match(window.location.href) && vid === this.getCurrentVideoId()) {
-          this.autoTurnedOn = false;
-          let closeAttempts = 0;
-          const closeInterval = setInterval(() => {
-            closeAttempts++;
-            if (closeAttempts > 8) {
-              clearInterval(closeInterval);
-              return;
-            }
-            const ccBtn = document.querySelector(".ytp-subtitles-button");
-            if (ccBtn && ccBtn.getAttribute("aria-pressed") === "true") {
-              console.log(`[Linkual] 正在静默关闭长视频原生字幕 (第 ${closeAttempts} 次尝试)...`);
-              this.setCaptionsState("off");
-            } else {
-              clearInterval(closeInterval);
-            }
-          }, 500);
-        }
-      }
-    }
-    initFullscreenHook() {
-      const handleFullscreenChange = () => {
-        const root2 = document.getElementById("linkual-root");
-        if (!root2) return;
-        const fsElement = getBrowserFullscreenElement$1();
-        if (fsElement && (fsElement.classList.contains("html5-video-player") || fsElement.tagName === "YTD-WATCH-FLEXY")) {
-          fsElement.appendChild(root2);
-        } else if (!fsElement) {
-          document.body.appendChild(root2);
-        }
+      this.touchStart = () => {
+        this.end();
+        this._touch = { phase: "down", moved: false };
       };
-      FULLSCREEN_CHANGE_EVENTS$1.forEach((eventName) => {
-        document.addEventListener(eventName, handleFullscreenChange);
-      });
-    }
-    refreshCustomFullscreenLayout() {
-      const dispatchResize = () => {
+      this.touchEnd = () => {
         var _a;
-        window.dispatchEvent(new Event("resize"));
-        (_a = document.getElementById("movie_player")) == null ? void 0 : _a.dispatchEvent(new Event("resize"));
+        const moved = ((_a = this._touch) == null ? void 0 : _a.phase) === "down" && this._touch.moved;
+        this.end();
+        this._openTail(moved, moved);
       };
-      dispatchResize();
-      window.setTimeout(dispatchResize, 80);
-      window.setTimeout(dispatchResize, 250);
-    }
-    restoreRegularPlayerLayout() {
-      var _a;
-      window.dispatchEvent(new Event("resize"));
-      (_a = document.getElementById("movie_player")) == null ? void 0 : _a.dispatchEvent(new Event("resize"));
-      window.setTimeout(() => window.dispatchEvent(new Event("resize")), 120);
-    }
-    resizeHost(width, height, layout) {
-      let styleEl = document.getElementById("linkual-style-patch");
-      if (width === 0 && height === 0 && !this.customFullscreenEnabled) {
-        document.documentElement.style.removeProperty("--linkual-sidebar-width");
-        document.documentElement.style.removeProperty("--linkual-sidebar-height");
-        if (styleEl) styleEl.textContent = "";
-        if (this.resizeTimeout !== null) clearTimeout(this.resizeTimeout);
-        this.resizeTimeout = window.setTimeout(() => window.dispatchEvent(new Event("resize")), 150);
-        return;
-      }
-      document.documentElement.style.setProperty("--linkual-sidebar-width", layout === "right" ? `${width}px` : "0px");
-      document.documentElement.style.setProperty("--linkual-sidebar-height", layout === "bottom" ? `${height}px` : "0px");
-      if (!styleEl) {
-        styleEl = document.createElement("style");
-        styleEl.id = "linkual-style-patch";
-        document.head.appendChild(styleEl);
-      }
-      const customFullscreenCss = `
-      html.linkual-custom-fullscreen,
-      html.linkual-custom-fullscreen body {
-        overflow: hidden !important;
-      }
-      html.linkual-custom-fullscreen ytd-app {
-        position: fixed !important;
-        inset: 0 !important;
-        width: calc(100vw - var(--linkual-sidebar-width, 0px)) !important;
-        max-width: calc(100vw - var(--linkual-sidebar-width, 0px)) !important;
-        height: calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-sidebar-height, 0px) - var(--linkual-universal-widget-height, 0px)) !important;
-        max-height: calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-sidebar-height, 0px) - var(--linkual-universal-widget-height, 0px)) !important;
-        margin: 0 !important;
-        background: #000 !important;
-        z-index: 2147483000 !important;
-      }
-      html.linkual-custom-fullscreen ytd-watch-flexy,
-      html.linkual-custom-fullscreen #columns,
-      html.linkual-custom-fullscreen #primary,
-      html.linkual-custom-fullscreen #primary-inner {
-        display: block !important;
-        position: static !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        height: 100% !important;
-        min-height: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        transform: none !important;
-        background: #000 !important;
-      }
-      html.linkual-custom-fullscreen #masthead-container,
-      html.linkual-custom-fullscreen ytd-miniplayer,
-      html.linkual-custom-fullscreen ytd-guide-renderer,
-      html.linkual-custom-fullscreen #related,
-      html.linkual-custom-fullscreen #secondary,
-      html.linkual-custom-fullscreen #below,
-      html.linkual-custom-fullscreen #comments,
-      html.linkual-custom-fullscreen ytd-watch-metadata,
-      html.linkual-custom-fullscreen ytd-merch-shelf-renderer,
-      html.linkual-custom-fullscreen ytd-engagement-panel-section-list-renderer,
-      html.linkual-custom-fullscreen ytd-live-chat-frame {
-        display: none !important;
-      }
-      html.linkual-custom-fullscreen #player,
-      html.linkual-custom-fullscreen #player-container,
-      html.linkual-custom-fullscreen #player-container-inner,
-      html.linkual-custom-fullscreen #player-container-outer,
-      html.linkual-custom-fullscreen #player-theater-container,
-      html.linkual-custom-fullscreen #player-full-bleed-container,
-      html.linkual-custom-fullscreen #full-bleed-container,
-      html.linkual-custom-fullscreen ytd-player,
-      html.linkual-custom-fullscreen .html5-video-player {
-        position: absolute !important;
-        inset: 0 !important;
-        width: calc(100vw - var(--linkual-sidebar-width, 0px)) !important;
-        max-width: calc(100vw - var(--linkual-sidebar-width, 0px)) !important;
-        height: calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-sidebar-height, 0px) - var(--linkual-universal-widget-height, 0px)) !important;
-        max-height: calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-sidebar-height, 0px) - var(--linkual-universal-widget-height, 0px)) !important;
-        min-height: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        transform: none !important;
-        background: #000 !important;
-        overflow: hidden !important;
-      }
-      html.linkual-custom-fullscreen .html5-video-player .ytp-chrome-top,
-      html.linkual-custom-fullscreen .html5-video-player .ytp-chrome-bottom,
-      html.linkual-custom-fullscreen .html5-video-player .ytp-gradient-top,
-      html.linkual-custom-fullscreen .html5-video-player .ytp-gradient-bottom,
-      html.linkual-custom-fullscreen .html5-video-player .ytp-pause-overlay,
-      html.linkual-custom-fullscreen .html5-video-player .ytp-cards-teaser,
-      html.linkual-custom-fullscreen .html5-video-player .ytp-ce-element,
-      html.linkual-custom-fullscreen .html5-video-player .ytp-iv-player-content,
-      html.linkual-custom-fullscreen .html5-video-player .ytp-caption-window-container {
-        display: none !important;
-      }
-      html.linkual-custom-fullscreen .html5-video-container,
-      html.linkual-custom-fullscreen .html5-video-player video {
-        display: block !important;
-        opacity: 1 !important;
-        visibility: visible !important;
-        z-index: 2147483002 !important;
-      }
-      html.linkual-custom-fullscreen .html5-video-container {
-        position: absolute !important;
-        inset: 0 !important;
-        background: #000 !important;
-      }
-      html.linkual-custom-fullscreen .html5-video-container,
-      html.linkual-custom-fullscreen .html5-video-player video {
-        width: 100% !important;
-        height: 100% !important;
-        left: 0 !important;
-        top: 0 !important;
-        margin: 0 !important;
-        object-fit: contain !important;
-      }
-      html.linkual-custom-fullscreen .html5-video-player video {
-        position: absolute !important;
-        inset: 0 !important;
-        transform: none !important;
-      }
-    `;
-      if (layout === "right") {
-        styleEl.textContent = `
-        html, body { overflow-x: hidden !important; }
-        ytd-app, #masthead-container {
-          width: calc(100vw - var(--linkual-sidebar-width)) !important;
-          max-width: calc(100vw - var(--linkual-sidebar-width)) !important;
-          left: 0 !important; right: auto !important; margin-bottom: var(--linkual-universal-widget-height, 0px) !important;
+      this.end = () => {
+        var _a;
+        const win = this.host.getWindow();
+        if (((_a = this._touch) == null ? void 0 : _a.phase) === "tail" && win != null) {
+          win.clearTimeout(this._touch.timerId);
         }
-        ytd-watch-flexy[theater] #player-theater-container,
-        ytd-watch-flexy[theater] #player-full-bleed-container,
-        ytd-watch-flexy[theater] #full-bleed-container,
-        ytd-watch-flexy[theater] #cinematics-container,
-        ytd-watch-flexy[theater] #cinematics,
-        ytd-watch-flexy[theater] ytd-player,
-        ytd-watch-flexy[theater] .html5-video-player {
-          width: calc(100vw - var(--linkual-sidebar-width)) !important;
-          max-width: calc(100vw - var(--linkual-sidebar-width)) !important;
-          min-height: 0 !important;
-          height: calc((100vw - var(--linkual-sidebar-width)) * 9 / 16) !important;
-          max-height: calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-universal-widget-height, 0px) - 56px) !important;
-          margin: 0 !important; transform: none !important;
-        }
-        ytd-watch-flexy[theater] .html5-video-player .html5-video-container,
-        ytd-watch-flexy[theater] .html5-video-player video {
-          width: 100% !important; height: 100% !important; left: 0 !important; top: 0 !important; margin: 0 !important; object-fit: contain !important;
-        }
-        ${customFullscreenCss}
-      `;
-      } else {
-        styleEl.textContent = `
-        html, body { overflow-x: hidden !important; }
-        ytd-app, #masthead-container {
-          width: 100vw !important; max-width: 100vw !important; left: 0 !important; right: auto !important;
-          margin-bottom: calc(var(--linkual-sidebar-height) + var(--linkual-universal-widget-height, 0px)) !important;
-        }
-        ytd-watch-flexy[theater] #player-theater-container,
-        ytd-watch-flexy[theater] #player-full-bleed-container,
-        ytd-watch-flexy[theater] #full-bleed-container,
-        ytd-watch-flexy[theater] #cinematics-container,
-        ytd-watch-flexy[theater] #cinematics,
-        ytd-watch-flexy[theater] ytd-player,
-        ytd-watch-flexy[theater] .html5-video-player {
-          width: 100vw !important; max-width: 100vw !important; min-height: 0 !important;
-          height: calc(100vw * 9 / 16) !important;
-          max-height: calc(var(--linkual-visual-viewport-height, 100vh) - var(--linkual-sidebar-height) - var(--linkual-universal-widget-height, 0px) - 56px) !important;
-          margin: 0 auto !important; transform: none !important;
-        }
-        ytd-watch-flexy[theater] .html5-video-player .html5-video-container,
-        ytd-watch-flexy[theater] .html5-video-player video {
-          width: 100% !important; height: 100% !important; left: 0 !important; top: 0 !important; margin: 0 !important; object-fit: contain !important;
-        }
-        ${customFullscreenCss}
-      `;
-      }
-      if (this.resizeTimeout !== null) clearTimeout(this.resizeTimeout);
-      this.resizeTimeout = window.setTimeout(() => {
-        if (this.customFullscreenEnabled) {
-          this.refreshCustomFullscreenLayout();
-        } else {
-          this.restoreRegularPlayerLayout();
-        }
-      }, 150);
+        this._touch = null;
+      };
+      this.listen = (target) => {
+        const onTouchStart = () => this.touchStart();
+        const onTouchEnd = () => this.touchEnd();
+        target.addEventListener("touchstart", onTouchStart, touchListenerOptions);
+        target.addEventListener("touchend", onTouchEnd, touchListenerOptions);
+        target.addEventListener("touchcancel", onTouchEnd, touchListenerOptions);
+        return () => {
+          target.removeEventListener(
+            "touchstart",
+            onTouchStart,
+            touchListenerOptions
+          );
+          target.removeEventListener("touchend", onTouchEnd, touchListenerOptions);
+          target.removeEventListener(
+            "touchcancel",
+            onTouchEnd,
+            touchListenerOptions
+          );
+          this.end();
+        };
+      };
+      this._openTail = (moved, awaitingFling) => {
+        const win = this.host.getWindow();
+        if (win == null) return;
+        this.end();
+        const tail = {
+          phase: "tail",
+          moved,
+          awaitingFling,
+          // Only fires while this tail is current: `end` clears it otherwise.
+          timerId: win.setTimeout(() => {
+            if (this.host.tailStillMoving()) {
+              this._openTail(tail.moved, tail.awaitingFling);
+              return;
+            }
+            this._touch = tail.awaitingFling ? { phase: "lateFling", until: this.host.now() + 1e3 } : null;
+            this.host.onTailClosed();
+          }, 150)
+        };
+        this._touch = tail;
+      };
     }
-    setCustomFullscreen(enabled) {
-      this.customFullscreenEnabled = enabled;
-      if (enabled) {
-        this.setCaptionsState("off");
-      }
-      if (this.resizeTimeout !== null) clearTimeout(this.resizeTimeout);
-      this.resizeTimeout = window.setTimeout(() => {
-        if (enabled) {
-          this.refreshCustomFullscreenLayout();
-        } else {
-          this.restoreRegularPlayerLayout();
-        }
-      }, 150);
-    }
-    getVideoEl() {
-      return document.querySelector("video");
-    }
-    getCurrentTime() {
-      var _a;
-      return ((_a = this.getVideoEl()) == null ? void 0 : _a.currentTime) || 0;
-    }
-    getDuration() {
-      var _a;
-      const duration = ((_a = this.getVideoEl()) == null ? void 0 : _a.duration) || 0;
-      return Number.isFinite(duration) ? duration : 0;
-    }
-    isPaused() {
-      var _a;
-      return ((_a = this.getVideoEl()) == null ? void 0 : _a.paused) ?? true;
-    }
-    seekTo(time) {
-      const v = this.getVideoEl();
-      if (v) v.currentTime = time;
-    }
-    play() {
-      var _a;
-      (_a = this.getVideoEl()) == null ? void 0 : _a.play();
-    }
-    pause() {
-      var _a;
-      (_a = this.getVideoEl()) == null ? void 0 : _a.pause();
+    get touch() {
+      return this._touch;
     }
   }
-  class EmptyAdapter {
-    constructor() {
-      __publicField(this, "platformName", "Universal");
+  const getRect = (element) => {
+    const { clientWidth, clientHeight } = element;
+    return { width: clientWidth, height: clientHeight };
+  };
+  const createFrameQueue = (targetWindow) => {
+    const ids = /* @__PURE__ */ new Set();
+    return {
+      schedule: (fn) => {
+        const id = targetWindow.requestAnimationFrame(() => {
+          ids.delete(id);
+          fn();
+        });
+        ids.add(id);
+      },
+      cancel: () => {
+        ids.forEach((id) => targetWindow.cancelAnimationFrame(id));
+        ids.clear();
+      }
+    };
+  };
+  const defaultKeyExtractor = (index2) => index2;
+  const defaultRangeExtractor = (range) => {
+    const overscan = range.overscan * Math.max(range.lanes ?? 1, 1);
+    const start = Math.max(range.startIndex - overscan, 0);
+    const end = Math.min(range.endIndex + overscan, range.count - 1);
+    const len = end - start + 1;
+    const arr = new Array(len);
+    for (let i = 0; i < len; i++) {
+      arr[i] = start + i;
     }
-    match() {
-      return true;
+    return arr;
+  };
+  const observeElementRect = (instance, cb) => {
+    const element = instance.scrollElement;
+    if (!element) {
+      return;
     }
-    isVideoPage() {
-      return false;
+    const targetWindow = instance.targetWindow;
+    if (!targetWindow) {
+      return;
     }
-    onSubtitleDetected(callback) {
-      callback([]);
+    const handler = (rect) => {
+      const { width, height } = rect;
+      cb({ width: Math.round(width), height: Math.round(height) });
+    };
+    handler(getRect(element));
+    if (!targetWindow.ResizeObserver) {
+      return () => {
+      };
     }
-    getCurrentTime() {
+    const frames = createFrameQueue(targetWindow);
+    const observer = new targetWindow.ResizeObserver(() => {
+      const run = () => {
+        handler(getRect(element));
+      };
+      instance.options.useAnimationFrameWithResizeObserver ? frames.schedule(run) : run();
+    });
+    observer.observe(element, { box: "content-box" });
+    return () => {
+      observer.unobserve(element);
+      frames.cancel();
+    };
+  };
+  const addEventListenerOptions = {
+    passive: true
+  };
+  const supportsScrollend = typeof window == "undefined" ? true : "onscrollend" in window;
+  const observeOffset = (instance, cb, readOffset) => {
+    const element = instance.scrollElement;
+    if (!element) {
+      return;
+    }
+    const targetWindow = instance.targetWindow;
+    if (!targetWindow) {
+      return;
+    }
+    const registerScrollendEvent = instance.options.useScrollendEvent && supportsScrollend;
+    let offset = 0;
+    const fallback = registerScrollendEvent ? null : debounce(
+      targetWindow,
+      () => cb(readOffset(element), false),
+      instance.options.isScrollingResetDelay
+    );
+    const createHandler = (isScrolling) => () => {
+      offset = readOffset(element);
+      fallback == null ? void 0 : fallback();
+      cb(offset, isScrolling);
+    };
+    const handler = createHandler(true);
+    const endHandler = createHandler(false);
+    element.addEventListener("scroll", handler, addEventListenerOptions);
+    if (registerScrollendEvent) {
+      element.addEventListener("scrollend", endHandler, addEventListenerOptions);
+    }
+    return () => {
+      element.removeEventListener("scroll", handler);
+      if (registerScrollendEvent) {
+        element.removeEventListener("scrollend", endHandler);
+      }
+      fallback == null ? void 0 : fallback.cancel();
+    };
+  };
+  const observeElementOffset = (instance, cb) => observeOffset(instance, cb, (el) => {
+    const { horizontal, isRtl } = instance.options;
+    return horizontal ? el.scrollLeft * (isRtl && -1 || 1) : el.scrollTop;
+  });
+  const measureElement = (element, entry, instance) => {
+    if (instance.options.useCachedMeasurements) {
+      const index2 = instance.indexFromElement(element);
+      const key = instance.options.getItemKey(index2);
+      return instance.itemSizeCache.get(key) ?? instance.options.estimateSize(index2);
+    }
+    if (entry == null ? void 0 : entry.borderBoxSize) {
+      const box = entry.borderBoxSize[0];
+      if (box) {
+        const size = Math.round(
+          box[instance.options.horizontal ? "inlineSize" : "blockSize"]
+        );
+        return size;
+      }
+    }
+    if (!entry) {
+      const index2 = instance.indexFromElement(element);
+      const key = instance.options.getItemKey(index2);
+      const cachedSize = instance.itemSizeCache.get(key);
+      if (cachedSize !== void 0) {
+        return cachedSize;
+      }
+    }
+    return element[instance.options.horizontal ? "offsetWidth" : "offsetHeight"];
+  };
+  const scrollWithAdjustments = (offset, {
+    adjustments = 0,
+    behavior
+  }, instance) => {
+    var _a;
+    const { scrollElement, options } = instance;
+    const adjustedOffset = offset + adjustments;
+    const isRtl = options.horizontal && options.isRtl;
+    (_a = scrollElement == null ? void 0 : scrollElement.scrollTo) == null ? void 0 : _a.call(scrollElement, {
+      [options.horizontal ? "left" : "top"]: isRtl ? -adjustedOffset : adjustedOffset,
+      behavior
+    });
+  };
+  const elementScroll = scrollWithAdjustments;
+  const initialScrollPhase = (behavior, atTarget) => behavior === "smooth" ? atTarget ? "smoothLanded" : "smooth" : "instant";
+  const isSmoothScroll = (state) => (state == null ? void 0 : state.phase) === "smooth" || (state == null ? void 0 : state.phase) === "smoothLanded";
+  function isAppendWithTrim(prevCount, nextCount, getPreviousKey, getNextKey) {
+    if (nextCount === 0) return false;
+    const firstKey = getNextKey(0);
+    const removedKeys = /* @__PURE__ */ new Set();
+    let removedCount = 0;
+    while (removedCount < prevCount) {
+      const key = getPreviousKey(removedCount);
+      if (key === firstKey) break;
+      removedKeys.add(key);
+      removedCount++;
+    }
+    const retainedCount = prevCount - removedCount;
+    if (retainedCount === 0 || retainedCount >= nextCount) return false;
+    for (let i = 0; i < retainedCount; i++) {
+      if (getNextKey(i) !== getPreviousKey(removedCount + i)) return false;
+    }
+    for (let i = retainedCount; i < nextCount; i++) {
+      if (removedKeys.has(getNextKey(i))) return false;
+    }
+    return true;
+  }
+  class Virtualizer {
+    constructor(opts) {
+      this.unsubs = [];
+      this.scrollElement = null;
+      this.targetWindow = null;
+      this.isScrolling = false;
+      this._scrollState = null;
+      this.measurementsCache = [];
+      this._singleLaneMeasurements = null;
+      this.itemSizeCache = /* @__PURE__ */ new Map();
+      this.elementKeys = /* @__PURE__ */ new WeakMap();
+      this.itemSizeCacheVersion = 0;
+      this.builtMeasurementOptions = null;
+      this.builtItemSizeCacheVersion = -1;
+      this.pendingResizes = [];
+      this.laneAssignments = /* @__PURE__ */ new Map();
+      this.pendingMin = null;
+      this.prevLanes = void 0;
+      this.lanesChangedFlag = false;
+      this.lanesSettling = false;
+      this.initialMeasurementsCacheApplied = false;
+      this.pendingScrollAnchor = null;
+      this.scrollRect = null;
+      this.scrollOffset = null;
+      this.scrollDirection = null;
+      this._holdOffset = 0;
+      this._wheelTimer = null;
+      this._edgeFlushFrame = null;
+      this._reportedOverscroll = false;
+      this._trailing = 0;
+      this._drawnListEnd = Infinity;
+      this._iosGesture = new IosGesture({
+        getWindow: () => this.targetWindow,
+        now: () => this.now(),
+        // The end of a fling can move less than a pixel per scroll event, so
+        // events can stop for 150ms while the fling is still running (seen on
+        // an iPhone, 27.0.1). A command waiting for it would then be written
+        // into the fling and overridden. The element having moved since the
+        // last event means it has not ended: wait again. Not while our own
+        // write has yet to report: that moved it.
+        tailStillMoving: () => {
+          const state = this.scrollState;
+          if ((state == null ? void 0 : state.phase) !== "queued" || this.pendingWrite !== null) {
+            return false;
+          }
+          const now2 = this._readElementOffset();
+          if (now2 === null || this._lastElementOffset === null || Math.abs(now2 - this._lastElementOffset) < 1) {
+            return false;
+          }
+          this._lastElementOffset = now2;
+          state.samples = [...state.samples ?? [], { t: this.now(), offset: now2 }];
+          return true;
+        },
+        onTailClosed: () => {
+          const state = this.scrollState;
+          if ((state == null ? void 0 : state.phase) === "queued" && flingCaught(state.samples ?? [])) {
+            this.scrollState = null;
+          }
+          this._flushHoldIfReady(true);
+          this._writeAwaitingCommand();
+          this._retryClampedAdjustment();
+        }
+      });
+      this._lastElementOffset = null;
+      this.pendingWrite = null;
+      this._ownWriteAt = null;
+      this._clampedAdjustment = null;
+      this.elementsCache = /* @__PURE__ */ new Map();
+      this._resizeBatch = null;
+      this._dropQueued = false;
+      this._remountedNodes = /* @__PURE__ */ new WeakSet();
+      this._measuringRemount = false;
+      this.now = () => {
+        var _a, _b, _c;
+        return ((_c = (_b = (_a = this.targetWindow) == null ? void 0 : _a.performance) == null ? void 0 : _b.now) == null ? void 0 : _c.call(_b)) ?? Date.now();
+      };
+      this.observer = /* @__PURE__ */ (() => {
+        let _ro = null;
+        let _frames = null;
+        let delivering = false;
+        let observeQueued = false;
+        const pendingObservations = /* @__PURE__ */ new Set();
+        const get = () => {
+          if (_ro) {
+            return _ro;
+          }
+          const targetWindow = this.targetWindow;
+          if (!targetWindow || !targetWindow.ResizeObserver) {
+            return null;
+          }
+          const frames = _frames = createFrameQueue(targetWindow);
+          return _ro = new targetWindow.ResizeObserver((entries) => {
+            const run = () => {
+              const batch = { sync: false };
+              this._resizeBatch = batch;
+              try {
+                entries.forEach(measureEntry);
+              } finally {
+                this._resizeBatch = null;
+                if (batch.notify) {
+                  this.notify(batch.sync);
+                  this._noteClampMax();
+                  this._flushHoldIfReady(true);
+                  this._retryClampedAdjustment();
+                  this.measureElement(null);
+                }
+              }
+            };
+            if (this.options.useAnimationFrameWithResizeObserver) {
+              frames.schedule(run);
+            } else {
+              delivering = true;
+              try {
+                run();
+              } finally {
+                delivering = false;
+              }
+            }
+          });
+        };
+        const measureEntry = (entry) => {
+          const node = entry.target;
+          const index2 = this.indexFromElement(node);
+          if (!node.isConnected) {
+            this.observer.unobserve(node);
+            for (const [cacheKey, cachedNode] of this.elementsCache) {
+              if (cachedNode === node) {
+                this.elementsCache.delete(cacheKey);
+                break;
+              }
+            }
+            return;
+          }
+          if (!this.isIndexInRange(index2)) return;
+          const remounted = this._remountedNodes.delete(node);
+          if (this.shouldMeasureDuringScroll(index2)) {
+            this._measuringRemount = remounted;
+            try {
+              this.resizeItem(index2, this.options.measureElement(node, entry, this));
+            } finally {
+              this._measuringRemount = false;
+            }
+          }
+        };
+        return {
+          disconnect: () => {
+            var _a;
+            (_a = get()) == null ? void 0 : _a.disconnect();
+            _frames == null ? void 0 : _frames.cancel();
+            pendingObservations.clear();
+            observeQueued = false;
+            _ro = null;
+            _frames = null;
+          },
+          observe: (target) => {
+            const observer = get();
+            if (!observer) return;
+            if (!delivering) {
+              observer.observe(target, { box: "border-box" });
+              return;
+            }
+            pendingObservations.add(target);
+            if (!observeQueued) {
+              observeQueued = true;
+              _frames == null ? void 0 : _frames.schedule(() => {
+                observeQueued = false;
+                pendingObservations.forEach((node) => {
+                  if (node.isConnected) _ro == null ? void 0 : _ro.observe(node, { box: "border-box" });
+                });
+                pendingObservations.clear();
+              });
+            }
+          },
+          unobserve: (target) => {
+            var _a;
+            pendingObservations.delete(target);
+            (_a = get()) == null ? void 0 : _a.unobserve(target);
+          },
+          isDelivering: () => delivering,
+          asDelivery: (fn) => {
+            const prev = delivering;
+            delivering = true;
+            try {
+              fn();
+            } finally {
+              delivering = prev;
+            }
+          }
+        };
+      })();
+      this.range = null;
+      this.setOptions = (opts2) => {
+        var _a;
+        const merged = {
+          debug: false,
+          initialOffset: 0,
+          overscan: 1,
+          paddingStart: 0,
+          paddingEnd: 0,
+          scrollPaddingStart: 0,
+          scrollPaddingEnd: 0,
+          horizontal: false,
+          getItemKey: defaultKeyExtractor,
+          rangeExtractor: defaultRangeExtractor,
+          onChange: () => {
+          },
+          measureElement,
+          initialRect: { width: 0, height: 0 },
+          scrollMargin: 0,
+          gap: 0,
+          indexAttribute: "data-index",
+          initialMeasurementsCache: [],
+          lanes: 1,
+          anchorTo: "start",
+          followOnAppend: false,
+          scrollEndThreshold: 1,
+          isScrollingResetDelay: 150,
+          enabled: true,
+          isRtl: false,
+          useScrollendEvent: false,
+          useAnimationFrameWithResizeObserver: false,
+          laneAssignmentMode: "estimate",
+          useCachedMeasurements: false
+        };
+        for (const key in opts2) {
+          const v = opts2[key];
+          if (v !== void 0) merged[key] = v;
+        }
+        const prevOptions = this.options;
+        let anchor = null;
+        let followOnAppend = null;
+        let edgeKeysChanged = false;
+        if (prevOptions !== void 0 && prevOptions.enabled && merged.enabled && merged.anchorTo === "end" && this.scrollElement !== null) {
+          const prevCount = prevOptions.count;
+          const nextCount = merged.count;
+          const measurements = this.getMeasurements();
+          const previousItems = ((_a = this._singleLaneMeasurements) == null ? void 0 : _a.items) ?? measurements;
+          const getPreviousKey = (index2) => getMeasurementKey(previousItems[index2]);
+          const prevFirstKey = prevCount > 0 ? getPreviousKey(0) : null;
+          const prevLastKey = prevCount > 0 ? getPreviousKey(prevCount - 1) : null;
+          const didCountChange = nextCount !== prevCount;
+          const didEdgeKeysChange = didCountChange || prevCount > 0 && nextCount > 0 && (merged.getItemKey(0) !== prevFirstKey || merged.getItemKey(nextCount - 1) !== prevLastKey);
+          const didPaddingStartChange = merged.paddingStart !== prevOptions.paddingStart;
+          if (didEdgeKeysChange || didPaddingStartChange) {
+            edgeKeysChanged = didEdgeKeysChange;
+            const item = prevCount > 0 ? this.getVirtualItemForOffset(this.getScrollOffset()) ?? measurements[0] : null;
+            if (item) {
+              anchor = [item.key, this.getScrollOffset() - item.start];
+            }
+            const behavior = merged.followOnAppend === true ? "auto" : merged.followOnAppend || null;
+            if (behavior && nextCount > 0 && this.isAtEnd(prevOptions.scrollEndThreshold) && (prevCount === 0 || merged.getItemKey(nextCount - 1) !== prevLastKey)) {
+              if (nextCount > prevCount || isAppendWithTrim(
+                prevCount,
+                nextCount,
+                getPreviousKey,
+                merged.getItemKey
+              )) {
+                followOnAppend = behavior;
+              }
+            }
+          }
+        }
+        this.options = merged;
+        if (edgeKeysChanged) {
+          this.pendingMin = 0;
+          this.itemSizeCacheVersion++;
+        }
+        let anchorDelta = null;
+        if (anchor && this.scrollOffset !== null && !this._awaitingCommandReadBack()) {
+          const [anchorKey, anchorOffset] = anchor;
+          const newMeasurements = this.getMeasurements();
+          const { count, getItemKey } = this.options;
+          let idx = 0;
+          while (idx < count && getItemKey(idx) !== anchorKey) {
+            idx++;
+          }
+          if (idx < count) {
+            const anchorItem = newMeasurements[idx];
+            if (anchorItem) {
+              const newOffset = Math.max(0, anchorItem.start + anchorOffset);
+              if (!followOnAppend && newOffset !== this.scrollOffset) {
+                anchorDelta = newOffset - this.scrollOffset;
+                this.scrollOffset = newOffset;
+              }
+            }
+          }
+        }
+        if (followOnAppend) {
+          this.pendingScrollAnchor = { kind: "follow", behavior: followOnAppend };
+        } else if (anchorDelta !== null) {
+          if (this._canWriteScroll()) {
+            this.pendingScrollAnchor = { kind: "anchor", delta: anchorDelta };
+          } else {
+            this._holdOffset += anchorDelta;
+            this._followAnchor(anchorDelta);
+          }
+        }
+      };
+      this.notify = (sync) => {
+        var _a, _b;
+        (_b = (_a = this.options).onChange) == null ? void 0 : _b.call(_a, this, sync);
+      };
+      this.maybeNotify = memo(
+        () => {
+          this.calculateRange();
+          return [
+            this.isScrolling,
+            this.range ? this.range.startIndex : null,
+            this.range ? this.range.endIndex : null
+          ];
+        },
+        (isScrolling) => {
+          this.notify(isScrolling);
+        },
+        {
+          key: false,
+          debug: () => this.options.debug,
+          initialDeps: [
+            this.isScrolling,
+            this.range ? this.range.startIndex : null,
+            this.range ? this.range.endIndex : null
+          ]
+        }
+      );
+      this.cleanup = () => {
+        var _a;
+        this.unsubs.filter(Boolean).forEach((d) => d());
+        this.unsubs = [];
+        this.observer.disconnect();
+        if (this.rafId != null && this.targetWindow) {
+          this.targetWindow.cancelAnimationFrame(this.rafId);
+          this.rafId = null;
+        }
+        this.scrollState = null;
+        (_a = this._momentumStop) == null ? void 0 : _a.restore();
+        this._momentumStop = null;
+        this.isScrolling = false;
+        this.scrollDirection = null;
+        this._holdOffset = 0;
+        if (this.targetWindow) {
+          if (this._wheelTimer !== null) {
+            this.targetWindow.clearTimeout(this._wheelTimer);
+          }
+          if (this._edgeFlushFrame !== null) {
+            this.targetWindow.cancelAnimationFrame(this._edgeFlushFrame);
+          }
+        }
+        this._wheelTimer = null;
+        this._edgeFlushFrame = null;
+        this._reportedOverscroll = false;
+        this._trailing = 0;
+        this._clampedAdjustment = null;
+        this.pendingWrite = null;
+        this._ownWriteAt = null;
+        this.scrollElement = null;
+        this.targetWindow = null;
+      };
+      this._didMount = () => {
+        return () => {
+          this.cleanup();
+        };
+      };
+      this._willUpdate = () => {
+        var _a;
+        const scrollElement = this.options.enabled ? this.options.getScrollElement() : null;
+        if (this.scrollElement !== scrollElement) {
+          this.cleanup();
+          if (!scrollElement) {
+            this.maybeNotify();
+            return;
+          }
+          this.scrollElement = scrollElement;
+          if (this.scrollElement && "ownerDocument" in this.scrollElement) {
+            this.targetWindow = this.scrollElement.ownerDocument.defaultView;
+          } else {
+            this.targetWindow = ((_a = this.scrollElement) == null ? void 0 : _a.window) ?? null;
+          }
+          this.elementsCache.forEach((cached) => {
+            this.observer.observe(cached);
+          });
+          let observing = false;
+          this.unsubs.push(
+            this.options.observeElementRect(this, (rect) => {
+              this.scrollRect = rect;
+              this.maybeNotify();
+              if (observing) this.measureElement(null);
+            })
+          );
+          observing = true;
+          this.unsubs.push(
+            this.options.observeElementOffset(this, (offset, isScrolling) => {
+              var _a2, _b, _c, _d;
+              const elementMax = isScrolling ? this._elementMaxScrollOffset() : null;
+              this._readTrailing(elementMax);
+              const wasOverscrolled = this._reportedOverscroll;
+              this._reportedOverscroll = offset < 0 || elementMax !== null && offset > elementMax + 1;
+              const elementOffset = offset;
+              this._lastElementOffset = elementOffset;
+              offset = this._toLayoutOffset(offset);
+              const kind = this._classifyScrollEvent(
+                offset,
+                isScrolling,
+                elementMax
+              );
+              if (kind === "spurious") return;
+              if (kind === "readBack") {
+                offset = this.pendingWrite.target;
+              } else if (kind === "clampedReadBack" && ((_a2 = this.scrollState) == null ? void 0 : _a2.index) != null && // Not `elementMax`: an adapter can report the read-back at rest.
+              offset < this.getMaxScrollOffset() - 1.5) {
+                this.scrollState.lastTargetOffset = offset;
+              } else if (externalRetiresCommand({
+                kind,
+                offset,
+                command: this.scrollState,
+                target: () => this.getScrollStateTarget(this.scrollState)
+              })) {
+                this.scrollState = null;
+              }
+              this.pendingWrite = null;
+              if (kind === "readBack" || kind === "clampedReadBack" || kind === "clampedEcho") {
+                this._ownWriteAt = offset;
+              } else if (kind !== "restEcho") {
+                this._ownWriteAt = null;
+              }
+              if (this._clampedAdjustment !== null && Math.abs(offset - this._clampedAdjustment.maxAtWrite) >= 1.5) {
+                this._clampedAdjustment = null;
+              }
+              const prevOffset = this.getScrollOffset();
+              const prevDirection = this.scrollDirection;
+              this.scrollDirection = isScrolling ? prevOffset === offset ? this.scrollDirection : prevOffset < offset ? "forward" : "backward" : null;
+              this.scrollOffset = offset;
+              this.isScrolling = isScrolling;
+              const queued = this.scrollState;
+              if ((queued == null ? void 0 : queued.phase) === "queued" && kind === "external" && isScrolling) {
+                if (wasOverscrolled || this._reportedOverscroll) {
+                  queued.samples = [];
+                } else {
+                  const t = this.now();
+                  queued.samples = [
+                    ...(queued.samples ?? []).filter(
+                      (sample) => t - sample.t <= 200
+                    ),
+                    { t, offset: elementOffset }
+                  ];
+                  if (prevDirection !== null && this.scrollDirection !== prevDirection || flingSpedUp(queued.samples)) {
+                    this.scrollState = null;
+                  }
+                }
+              }
+              if (this._iosGesture.onScroll({
+                isScrolling,
+                ownReadBack: kind === "readBack",
+                moved: offset !== prevOffset,
+                // Neither our write's read-back nor a frame of our smooth
+                // animation: the user or a fling moved it.
+                external: kind === "external" && ((_b = this.scrollState) == null ? void 0 : _b.phase) !== "smooth" && ((_c = this.scrollState) == null ? void 0 : _c.phase) !== "smoothFinishing"
+              }) && // The user scrolls: a command still waiting for the tail is
+              // theirs to override, like a written one would be.
+              ((_d = this.scrollState) == null ? void 0 : _d.phase) === "queued") {
+                this.scrollState = null;
+              }
+              this._flushHoldIfReady(true);
+              this._flushHoldAtTop();
+              if (this.scrollState) {
+                this.scheduleScrollReconcile();
+              }
+              this.maybeNotify();
+            })
+          );
+          if ("addEventListener" in this.scrollElement) {
+            const target = this.scrollElement;
+            this.unsubs.push(this._iosGesture.listen(target));
+            if (isWebKit()) {
+              const onWheel = () => {
+                const win = this.targetWindow;
+                if (win === null) return;
+                if (this._wheelTimer !== null) win.clearTimeout(this._wheelTimer);
+                this._wheelTimer = win.setTimeout(() => {
+                  this._wheelTimer = null;
+                  this._flushHoldIfReady(true);
+                  this._retryClampedAdjustment();
+                }, 150);
+                this._flushHoldAtTop();
+              };
+              target.addEventListener("wheel", onWheel, addEventListenerOptions);
+              this.unsubs.push(() => target.removeEventListener("wheel", onWheel));
+            }
+          }
+          this._scrollToOffset(this.getScrollOffset());
+          this._readTrailing(this._elementMaxScrollOffset());
+          this.maybeNotify();
+        }
+        this._noteClampMax();
+        const anchor = this.pendingScrollAnchor;
+        this.pendingScrollAnchor = null;
+        if (anchor && this.scrollElement && this.options.enabled) {
+          if (anchor.kind === "anchor") {
+            this._clampedAdjustment = this._clampedBy(this.getScrollOffset());
+            if (!this._canWriteScroll()) {
+              this._holdOffset += anchor.delta;
+              this._followAnchor(anchor.delta);
+              this.notify(false);
+            } else if (isSmoothScroll(this.scrollState) && !this._landedBeforeAnchor(this.scrollState, anchor.delta)) {
+              this._clampedAdjustment = null;
+            } else {
+              this._followAnchor(anchor.delta);
+              this._scrollToOffset(this.getScrollOffset());
+            }
+          } else {
+            const replaced = this.scrollState;
+            const onSettled = (replaced == null ? void 0 : replaced.toEnd) ? replaced.onSettled : void 0;
+            if (replaced && onSettled) replaced.onSettled = void 0;
+            this.scrollToEnd({ behavior: anchor.behavior, onSettled });
+          }
+        }
+        this._flushHoldIfReady(false);
+        this._retryClampedAdjustment(true);
+      };
+      this._classifyScrollEvent = (offset, isScrolling, elementMax) => {
+        var _a;
+        return classifyScrollEvent({
+          offset,
+          isScrolling,
+          elementMax,
+          holdOffset: this._holdOffset,
+          scrollOffset: this.scrollOffset,
+          pendingWrite: this.pendingWrite,
+          clampedMaxAtWrite: ((_a = this._clampedAdjustment) == null ? void 0 : _a.maxAtWrite) ?? null,
+          ownWriteAt: this._ownWriteAt
+        });
+      };
+      this._retryClampedAdjustment = (committed = false) => {
+        if (this._clampedAdjustment === null || !this.scrollElement || !this.options.enabled || !this._canWriteScroll()) {
+          return;
+        }
+        const { target, maxAtWrite } = this._clampedAdjustment;
+        const max = this.getMaxScrollOffset();
+        if (max > maxAtWrite + 0.5) {
+          this._clampedAdjustment = target > max + 0.5 ? { target, maxAtWrite: max } : null;
+          this._scrollToOffset(target);
+        } else if (committed && this._isUnscrollable()) {
+          this._clampedAdjustment = null;
+          const moved = this.scrollOffset !== null && this.scrollOffset > 0;
+          if (moved) {
+            this.scrollOffset = 0;
+          }
+          if (this.pendingWrite !== null && approxEqual(this.pendingWrite.target, target)) {
+            this.pendingWrite.target = 0;
+          }
+          if (this.scrollState !== null && this.scrollState.index == null) {
+            this.scrollState.lastTargetOffset = 0;
+          }
+          if (moved) this.notify(false);
+        }
+      };
+      this._writeAwaitingCommand = () => {
+        const state = this.scrollState;
+        if (state === null || state.phase !== "queued") return;
+        const { behavior } = state;
+        this.getMeasurements();
+        if (state.index != null && state.align === "auto") {
+          const offsetInfo = this.getOffsetForIndex(state.index, "auto");
+          if (offsetInfo) state.align = offsetInfo[1];
+        }
+        const offset = this.getScrollStateTarget(state);
+        state.lastTargetOffset = offset;
+        this._clampedAdjustment = null;
+        state.phase = initialScrollPhase(
+          behavior,
+          state.index != null && approxEqual(offset, this.getScrollOffset())
+        );
+        this._scrollToOffset(offset, { behavior });
+        this.scheduleScrollReconcile();
+      };
+      this._readElementOffset = () => {
+        const el = this.scrollElement;
+        if (el == null) return null;
+        const { horizontal, isRtl } = this.options;
+        if (typeof el.scrollTop === "number") {
+          return horizontal ? el.scrollLeft * (isRtl && -1 || 1) : el.scrollTop;
+        }
+        if (typeof el.scrollY === "number") {
+          return horizontal ? el.scrollX * (isRtl && -1 || 1) : el.scrollY;
+        }
+        return null;
+      };
+      this._canWriteScroll = () => !(isIOSWebKit() && this._iosGesture.inMotion()) && !this._reportedOverscroll && this._wheelTimer === null;
+      this._holdAtTop = () => {
+        if (this._holdOffset === 0) return false;
+        const offset = this._readElementOffset();
+        return offset !== null && Math.min(offset, offset + this._holdOffset) < this.options.scrollMargin + 1;
+      };
+      this._flushHoldAtTop = () => {
+        const win = this.targetWindow;
+        if (win === null || this._wheelTimer === null || this._edgeFlushFrame !== null || !this._holdAtTop()) {
+          return;
+        }
+        this._edgeFlushFrame = win.requestAnimationFrame(() => {
+          this._edgeFlushFrame = win.requestAnimationFrame(() => {
+            this._edgeFlushFrame = null;
+            if (this._wheelTimer === null || !this._holdAtTop()) return;
+            win.clearTimeout(this._wheelTimer);
+            this._wheelTimer = null;
+            this._flushHoldIfReady(true);
+            this._retryClampedAdjustment();
+          });
+        });
+      };
+      this._flushHoldIfReady = (sync) => {
+        var _a;
+        if (this._holdOffset === 0) return;
+        if (!this.scrollElement || !this.options.enabled) return;
+        if (!this._canWriteScroll()) return;
+        if (((_a = this.scrollState) == null ? void 0 : _a.phase) === "smooth") return;
+        this._holdOffset = 0;
+        if (this.scrollOffset !== null && this.scrollOffset < 0) {
+          this.scrollOffset = 0;
+        }
+        this.notify(sync);
+        const target = this.getCommandWrittenOffset() ?? this.getScrollOffset();
+        this._clampedAdjustment = this._clampedBy(target);
+        this._scrollToOffset(target);
+      };
+      this.rafId = null;
+      this.getSize = () => {
+        if (!this.options.enabled) {
+          this.scrollRect = null;
+          return 0;
+        }
+        this.scrollRect = this.scrollRect ?? this.options.initialRect;
+        return this.scrollRect[this.options.horizontal ? "width" : "height"];
+      };
+      this.getScrollOffset = () => {
+        if (!this.options.enabled) {
+          this.scrollOffset = null;
+          return 0;
+        }
+        this.scrollOffset = this.scrollOffset ?? (typeof this.options.initialOffset === "function" ? this.options.initialOffset(this) : this.options.initialOffset);
+        return this.scrollOffset;
+      };
+      this.getMeasurementOptions = memo(
+        () => [
+          this.options.count,
+          this.options.paddingStart,
+          this.options.scrollMargin,
+          this.options.getItemKey,
+          this.options.enabled,
+          this.options.lanes,
+          this.options.laneAssignmentMode,
+          this.options.gap
+        ],
+        (count, paddingStart, scrollMargin, getItemKey, enabled, lanes, laneAssignmentMode, gap) => {
+          const lanesChanged = this.prevLanes !== void 0 && this.prevLanes !== lanes;
+          if (lanesChanged) {
+            this.lanesChangedFlag = true;
+          }
+          this.prevLanes = lanes;
+          this.pendingMin = null;
+          return {
+            count,
+            paddingStart,
+            scrollMargin,
+            getItemKey,
+            enabled,
+            lanes,
+            laneAssignmentMode,
+            gap
+          };
+        },
+        {
+          key: false
+        }
+      );
+      this.isIndexInRange = (index2) => index2 >= 0 && index2 < this.options.count;
+      this.getMeasurements = memo(
+        () => [this.getMeasurementOptions(), this.itemSizeCacheVersion],
+        (measurementOptions, itemSizeCacheVersion) => {
+          var _a;
+          const {
+            count,
+            paddingStart,
+            scrollMargin,
+            getItemKey,
+            enabled,
+            lanes,
+            laneAssignmentMode,
+            gap
+          } = measurementOptions;
+          this.builtMeasurementOptions = measurementOptions;
+          this.builtItemSizeCacheVersion = itemSizeCacheVersion;
+          this.pendingResizes = [];
+          const itemSizeCache = this.itemSizeCache;
+          if (!enabled) {
+            this.measurementsCache = [];
+            this._singleLaneMeasurements = null;
+            this.itemSizeCache.clear();
+            this.laneAssignments.clear();
+            this.initialMeasurementsCacheApplied = false;
+            return [];
+          }
+          if (this.laneAssignments.size > count) {
+            for (const index2 of this.laneAssignments.keys()) {
+              if (index2 >= count) {
+                this.laneAssignments.delete(index2);
+              }
+            }
+          }
+          if (this.lanesChangedFlag) {
+            this.lanesChangedFlag = false;
+            this.lanesSettling = true;
+            this.measurementsCache = [];
+            this._singleLaneMeasurements = null;
+            this.itemSizeCache.clear();
+            this.laneAssignments.clear();
+            this.pendingMin = null;
+          }
+          if (!this.initialMeasurementsCacheApplied && this.measurementsCache.length === 0 && !this.lanesSettling) {
+            this.initialMeasurementsCacheApplied = true;
+            this.measurementsCache = this.options.initialMeasurementsCache;
+            this.measurementsCache.forEach((item) => {
+              this.itemSizeCache.set(item.key, item.size);
+              if (lanes > 1 && item.index >= lanes && item.index < count && Number.isInteger(item.lane) && item.lane >= 0 && item.lane < lanes && getItemKey(item.index) === item.key) {
+                this.laneAssignments.set(item.index, item.lane);
+              }
+            });
+          }
+          const min = this.lanesSettling ? 0 : this.pendingMin ?? 0;
+          this.pendingMin = null;
+          if (this.lanesSettling && this.measurementsCache.length === count) {
+            this.lanesSettling = false;
+          }
+          if (lanes === 1) {
+            const need = count * 2;
+            let flat = (_a = this._singleLaneMeasurements) == null ? void 0 : _a.flat;
+            if (!flat || flat.length < need) {
+              const next = new Float64Array(need);
+              if (flat && min > 0) next.set(flat.subarray(0, min * 2));
+              flat = next;
+            }
+            const items = min === 0 ? new Array(count) : this._singleLaneMeasurements.items.slice();
+            let runningStart;
+            if (min === 0) {
+              runningStart = paddingStart + scrollMargin;
+            } else {
+              const prevIdx = min - 1;
+              runningStart = flat[prevIdx * 2] + flat[prevIdx * 2 + 1] + gap;
+            }
+            for (let i = min; i < count; i++) {
+              const key = getItemKey(i);
+              items[i] = key;
+              const measuredSize = itemSizeCache.get(key);
+              const size = typeof measuredSize === "number" ? measuredSize : this.options.estimateSize(i);
+              flat[i * 2] = runningStart;
+              flat[i * 2 + 1] = size;
+              runningStart += size + gap;
+            }
+            this._singleLaneMeasurements = { flat, items };
+            const view = createLazyMeasurementsView(items, flat);
+            this.measurementsCache = view;
+            return view;
+          }
+          const measurements = this.measurementsCache.slice(0, min);
+          const laneLastIndex = new Array(lanes).fill(
+            void 0
+          );
+          const laneEnds = new Float64Array(lanes);
+          let filledLanes = 0;
+          for (let m = 0; m < min; m++) {
+            const item = measurements[m];
+            if (item) {
+              if (laneLastIndex[item.lane] === void 0) filledLanes++;
+              laneLastIndex[item.lane] = m;
+              laneEnds[item.lane] = item.end;
+            }
+          }
+          for (let i = min; i < count; i++) {
+            const key = getItemKey(i);
+            const cachedLane = this.laneAssignments.get(i);
+            let lane;
+            let start;
+            const shouldCacheLane = laneAssignmentMode === "estimate" || itemSizeCache.has(key);
+            if (cachedLane !== void 0 && this.options.lanes > 1) {
+              lane = cachedLane;
+              const prevIndex = laneLastIndex[lane];
+              const prevInLane = prevIndex !== void 0 ? measurements[prevIndex] : void 0;
+              start = prevInLane ? prevInLane.end + gap : paddingStart + scrollMargin;
+            } else if (filledLanes === lanes) {
+              let bestLane = 0;
+              let bestEnd = laneEnds[0];
+              let bestIdx = laneLastIndex[0];
+              for (let l = 1; l < lanes; l++) {
+                const e = laneEnds[l];
+                if (e < bestEnd || e === bestEnd && laneLastIndex[l] < bestIdx) {
+                  bestLane = l;
+                  bestEnd = e;
+                  bestIdx = laneLastIndex[l];
+                }
+              }
+              lane = bestLane;
+              start = bestEnd + gap;
+              if (shouldCacheLane) {
+                this.laneAssignments.set(i, lane);
+              }
+            } else {
+              lane = i % this.options.lanes;
+              start = paddingStart + scrollMargin;
+              if (shouldCacheLane) {
+                this.laneAssignments.set(i, lane);
+              }
+            }
+            const measuredSize = itemSizeCache.get(key);
+            const size = typeof measuredSize === "number" ? measuredSize : this.options.estimateSize(i);
+            const end = start + size;
+            measurements[i] = {
+              index: i,
+              start,
+              size,
+              end,
+              key,
+              lane
+            };
+            if (laneLastIndex[lane] === void 0) filledLanes++;
+            laneLastIndex[lane] = i;
+            laneEnds[lane] = end;
+          }
+          this.measurementsCache = measurements;
+          return measurements;
+        },
+        {
+          key: false,
+          debug: () => this.options.debug
+        }
+      );
+      this.calculateRange = memo(
+        () => [
+          this.getMeasurements(),
+          this.getSize(),
+          this.getScrollOffset(),
+          this.options.lanes,
+          // scrollOffset is measured in the scroll element and the layout total
+          // from the list start, so the list ends scrollMargin further down.
+          this._getLayoutTotalSize() + this.options.scrollMargin,
+          this._trailing
+        ],
+        (measurements, outerSize, scrollOffset, lanes, listEnd, trailing) => {
+          if (measurements.length === 0 || outerSize === 0) {
+            this.range = null;
+            return null;
+          }
+          const maxScrollOffset = Math.max(listEnd + trailing - outerSize, 0);
+          this.range = calculateRangeImpl(
+            measurements,
+            outerSize,
+            Math.min(scrollOffset, maxScrollOffset),
+            lanes,
+            // Pass the typed array so binary search + forward-walk can read
+            // start/end directly from Float64Array, skipping the Proxy traps.
+            lanes === 1 && this._singleLaneMeasurements !== null ? this._singleLaneMeasurements.flat : null
+          );
+          return this.range;
+        },
+        {
+          key: false,
+          debug: () => this.options.debug
+        }
+      );
+      this.getVirtualIndexes = memo(
+        () => {
+          let startIndex = null;
+          let endIndex = null;
+          const range = this.calculateRange();
+          if (range) {
+            startIndex = range.startIndex;
+            endIndex = range.endIndex;
+          }
+          this.maybeNotify.updateDeps([this.isScrolling, startIndex, endIndex]);
+          return [
+            this.options.rangeExtractor,
+            this.options.overscan,
+            this.options.count,
+            startIndex,
+            endIndex,
+            this.options.lanes
+          ];
+        },
+        (rangeExtractor, overscan, count, startIndex, endIndex, lanes) => {
+          return startIndex === null || endIndex === null ? [] : rangeExtractor({
+            startIndex,
+            endIndex,
+            overscan,
+            count,
+            lanes
+          });
+        },
+        {
+          key: false,
+          debug: () => this.options.debug
+        }
+      );
+      this.indexFromElement = (node) => {
+        const attributeName = this.options.indexAttribute;
+        const indexStr = node.getAttribute(attributeName);
+        if (!indexStr) {
+          console.warn(
+            `Missing attribute name '${attributeName}={index}' on measured element.`
+          );
+          return -1;
+        }
+        return parseInt(indexStr, 10);
+      };
+      this.shouldMeasureDuringScroll = (index2) => {
+        var _a;
+        if (!isSmoothScroll(this.scrollState)) {
+          return true;
+        }
+        const scrollIndex = this.scrollState.index ?? ((_a = this.getVirtualItemForOffset(this.scrollState.lastTargetOffset)) == null ? void 0 : _a.index);
+        if (scrollIndex !== void 0 && this.range) {
+          const bufferSize = Math.max(
+            this.options.overscan,
+            Math.ceil((this.range.endIndex - this.range.startIndex) / 2)
+          );
+          const minIndex = Math.max(0, scrollIndex - bufferSize);
+          const maxIndex = Math.min(
+            this.options.count - 1,
+            scrollIndex + bufferSize
+          );
+          return index2 >= minIndex && index2 <= maxIndex;
+        }
+        return true;
+      };
+      this.dropDisconnected = () => {
+        this.elementsCache.forEach((cached, key) => {
+          if (!cached.isConnected) {
+            this.observer.unobserve(cached);
+            this.elementsCache.delete(key);
+          }
+        });
+      };
+      this.measureElement = (node) => {
+        if (!node) {
+          this.dropDisconnected();
+          if (!this._dropQueued) {
+            this._dropQueued = true;
+            queueMicrotask(() => {
+              this._dropQueued = false;
+              this.dropDisconnected();
+            });
+          }
+          return;
+        }
+        if (!node.isConnected && !node.getAttribute(this.options.indexAttribute)) {
+          const delivering = this.observer.isDelivering();
+          queueMicrotask(() => {
+            if (!node.getAttribute(this.options.indexAttribute)) {
+              this.indexFromElement(node);
+            } else if (delivering) {
+              this.observer.asDelivery(() => this.measureElement(node));
+            } else {
+              this.measureElement(node);
+            }
+          });
+          return;
+        }
+        const index2 = this.indexFromElement(node);
+        if (!this.isIndexInRange(index2)) return;
+        const key = this.options.getItemKey(index2);
+        const prevNode = this.elementsCache.get(key);
+        if (prevNode !== node) {
+          if (prevNode) {
+            this.observer.unobserve(prevNode);
+          }
+          const prevKey = this.elementKeys.get(node);
+          if (prevKey !== void 0 && this.elementsCache.get(prevKey) === node) {
+            this.elementsCache.delete(prevKey);
+            this.observer.unobserve(node);
+          }
+          this.observer.observe(node);
+          this.elementsCache.set(key, node);
+          this.elementKeys.set(node, key);
+          if (prevKey !== void 0) {
+            this._remountedNodes.delete(node);
+          } else if (prevNode === void 0 && this.itemSizeCache.has(key)) {
+            this._remountedNodes.add(node);
+          }
+        }
+        if (node.isConnected && (!this.isScrolling || this.scrollState) && this.shouldMeasureDuringScroll(index2)) {
+          this.resizeItem(index2, this.options.measureElement(node, void 0, this));
+        }
+      };
+      this.onlyPendingResizesSinceBuild = () => this.itemSizeCacheVersion === this.builtItemSizeCacheVersion + this.pendingResizes.length;
+      this.canShiftFromPendingResizes = () => this.options.lanes === 1 && this._singleLaneMeasurements !== null && this.shouldAdjustScrollPositionOnItemSizeChange === void 0 && !this.lanesChangedFlag && !this.lanesSettling && this.getMeasurementOptions() === this.builtMeasurementOptions && this.onlyPendingResizesSinceBuild();
+      this.resizeItem = (index2, size) => {
+        var _a, _b, _c;
+        if (!this.isIndexInRange(index2)) return;
+        if (this.getMeasurementOptions() !== this.builtMeasurementOptions || !this.onlyPendingResizesSinceBuild()) {
+          this.getMeasurements();
+        }
+        let startShift = 0;
+        if ((_a = this._resizeBatch) == null ? void 0 : _a.sync) {
+          if (this.canShiftFromPendingResizes()) {
+            for (const resize of this.pendingResizes) {
+              if (resize.index < index2) startShift += resize.delta;
+            }
+          } else {
+            this.getMeasurements();
+          }
+        }
+        let cachedSize;
+        let itemStart;
+        let key;
+        const flat = (_b = this._singleLaneMeasurements) == null ? void 0 : _b.flat;
+        if (this.options.lanes === 1 && flat != null) {
+          key = this.options.getItemKey(index2);
+          itemStart = flat[index2 * 2] + startShift;
+          cachedSize = flat[index2 * 2 + 1];
+        } else {
+          const item = this.measurementsCache[index2];
+          if (!item) return;
+          key = item.key;
+          itemStart = item.start;
+          cachedSize = item.size;
+        }
+        const itemSize = this.itemSizeCache.get(key) ?? cachedSize;
+        const delta = size - itemSize;
+        if (delta !== 0) {
+          const wasAtEnd = this.options.anchorTo === "end" && !isSmoothScroll(this.scrollState) && this.getVirtualDistanceFromEnd() <= this.options.scrollEndThreshold;
+          const prevTotalSize = wasAtEnd ? this._getLayoutTotalSize() : 0;
+          const scrollOffset = this.getScrollOffset();
+          const isFirstMeasure = this._measuringRemount || !this.itemSizeCache.has(key);
+          const defaultShouldAdjust = isFirstMeasure ? (
+            // First measurement: compensate any item whose top sits above the
+            // fold — the estimate→actual delta must be corrected regardless of
+            // scroll direction, since the whole estimated block was above it.
+            // The same holds for a remounted row: the cached size is all the
+            // layout had for it while it was out of the range.
+            itemStart < scrollOffset
+          ) : (
+            // Re-measurement: only compensate an item that is ENTIRELY above the
+            // fold. An item that merely *spans* the fold (top above, bottom
+            // below — e.g. a streaming chat message growing at its bottom)
+            // changes size *below* the anchor point, so shifting scrollTop by the
+            // delta would drag the viewport downward on every growth (#1218).
+            // Also skip during backward scroll to avoid the "items jump while
+            // scrolling up" cascade.
+            itemStart + itemSize <= scrollOffset && this.scrollDirection !== "backward"
+          );
+          const shouldAdjustScroll = !isSmoothScroll(this.scrollState) && (this.shouldAdjustScrollPositionOnItemSizeChange !== void 0 ? this.shouldAdjustScrollPositionOnItemSizeChange(
+            // The callback expects a VirtualItem; build one lazily only
+            // when the consumer actually supplied a custom predicate.
+            this.measurementsCache[index2] ?? {
+              index: index2,
+              key,
+              start: itemStart,
+              size: cachedSize,
+              end: itemStart + cachedSize,
+              lane: 0
+            },
+            delta,
+            this
+          ) : defaultShouldAdjust);
+          if (this.pendingMin === null || index2 < this.pendingMin) {
+            this.pendingMin = index2;
+          }
+          this.itemSizeCache.set(key, size);
+          this.itemSizeCacheVersion++;
+          this.pendingResizes.push({ index: index2, delta });
+          let adjustedSync = false;
+          if (!this._awaitingCommandReadBack()) {
+            if (wasAtEnd) {
+              adjustedSync = this.applyScrollAdjustment(
+                this._getLayoutTotalSize() - prevTotalSize
+              );
+            } else if (shouldAdjustScroll) {
+              adjustedSync = this.applyScrollAdjustment(delta);
+            }
+          }
+          if (this._resizeBatch) {
+            this._resizeBatch.notify = true;
+            (_c = this._resizeBatch).sync || (_c.sync = adjustedSync);
+            return;
+          }
+          this.notify(adjustedSync);
+          this._noteClampMax();
+          this._flushHoldIfReady(true);
+          this._retryClampedAdjustment();
+        } else if (!this.options.useCachedMeasurements) {
+          if (!this.itemSizeCache.has(key)) this.itemSizeCache.set(key, size);
+          if (this.options.lanes > 1 && !this.laneAssignments.has(index2)) {
+            const item = this.getMeasurements()[index2];
+            if (item) this.laneAssignments.set(index2, item.lane);
+          }
+        }
+      };
+      this.getVirtualItems = memo(
+        () => [this.getVirtualIndexes(), this.getMeasurements(), this._holdOffset],
+        (indexes, measurements, hold) => {
+          const virtualItems = [];
+          for (let k = 0, len = indexes.length; k < len; k++) {
+            const i = indexes[k];
+            const measurement = measurements[i];
+            virtualItems.push(
+              hold === 0 ? measurement : {
+                ...measurement,
+                start: measurement.start - hold,
+                end: measurement.end - hold
+              }
+            );
+          }
+          return virtualItems;
+        },
+        {
+          key: false,
+          debug: () => this.options.debug
+        }
+      );
+      this.getVirtualItemForOffset = (offset) => {
+        var _a;
+        const measurements = this.getMeasurements();
+        if (measurements.length === 0) {
+          return void 0;
+        }
+        const flat = (_a = this._singleLaneMeasurements) == null ? void 0 : _a.flat;
+        const useFlat = this.options.lanes === 1 && flat != null;
+        const idx = findNearestBinarySearch(
+          0,
+          measurements.length - 1,
+          useFlat ? (i) => flat[i * 2] : (i) => notUndefined(measurements[i]).start,
+          offset
+        );
+        return notUndefined(measurements[idx]);
+      };
+      this._noteClampMax = () => {
+        if (!this._awaitingCommandReadBack()) return;
+        const elementMax = this._elementMaxScrollOffset();
+        if (elementMax === null) return;
+        const write2 = this.pendingWrite;
+        const max = Math.max(elementMax, 0) + this._holdOffset;
+        if (max >= write2.target) return;
+        const lowMaxes = write2.lowMaxes ?? (write2.lowMaxes = []);
+        if (lowMaxes[lowMaxes.length - 1] !== max) lowMaxes.push(max);
+      };
+      this.getMaxScrollOffset = () => (this._elementMaxScrollOffset() ?? 0) + this._holdOffset;
+      this._toLayoutOffset = (elementOffset) => {
+        var _a;
+        let offset = elementOffset + this._holdOffset;
+        if (((_a = this.pendingScrollAnchor) == null ? void 0 : _a.kind) === "anchor") {
+          offset += this.pendingScrollAnchor.delta;
+        }
+        return offset;
+      };
+      this._readTrailing = (elementMax) => {
+        if (elementMax === null) return;
+        const trailing = elementMax + this.getSize() - this._drawnListEnd;
+        this._trailing = trailing > 0 ? trailing : 0;
+      };
+      this._elementMaxScrollOffset = () => {
+        const el = this.scrollElement;
+        if (el === null) return null;
+        if ("scrollHeight" in el) {
+          return this.options.horizontal ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight;
+        }
+        if ("document" in el) {
+          const doc = el.document.documentElement;
+          return this.options.horizontal ? doc.scrollWidth - el.innerWidth : doc.scrollHeight - el.innerHeight;
+        }
+        return null;
+      };
+      this._momentumStop = null;
+      this._stopMomentum = (done) => {
+        const el = this.scrollElement;
+        const win = this.targetWindow;
+        if (el === null || win === null) return;
+        const scroller = "document" in el ? el.document.scrollingElement : el;
+        if (!(scroller == null ? void 0 : scroller.style)) return;
+        if (this._momentumStop) {
+          this._momentumStop.done = done;
+          return;
+        }
+        const { style: style2 } = scroller;
+        const property = this.options.horizontal ? "overflow-x" : "overflow-y";
+        const value = style2.getPropertyValue(property);
+        const priority = style2.getPropertyPriority(property);
+        const crossSize = () => this.options.horizontal ? scroller.clientHeight : scroller.clientWidth;
+        const crossSizeBefore = crossSize();
+        style2.setProperty(property, "hidden", "important");
+        if (crossSize() !== crossSizeBefore) {
+          style2.setProperty(property, value, priority);
+          return;
+        }
+        const stop = {
+          // False when the app replaced the hidden value: the fling may not
+          // have stopped.
+          restore: () => {
+            if (style2.getPropertyValue(property) !== "hidden" || style2.getPropertyPriority(property) !== "important") {
+              return false;
+            }
+            style2.setProperty(property, value, priority);
+            return true;
+          },
+          done
+        };
+        this._momentumStop = stop;
+        win.requestAnimationFrame(
+          () => win.requestAnimationFrame(() => {
+            if (this._momentumStop !== stop) return;
+            this._momentumStop = null;
+            if (stop.restore()) stop.done();
+          })
+        );
+      };
+      this._isUnscrollable = () => {
+        const layoutMax = this._getLayoutTotalSize() + this.options.scrollMargin - this.getSize();
+        if (layoutMax > 0) return false;
+        if (this._drawnListEnd !== Math.max(this._getLayoutTotalSize() - this._holdOffset, 0) + this.options.scrollMargin) {
+          return false;
+        }
+        const elementMax = this._elementMaxScrollOffset();
+        return elementMax !== null && elementMax <= 0.5;
+      };
+      this._clampedBy = (target) => {
+        const elementMax = this._elementMaxScrollOffset();
+        if (elementMax === null) return null;
+        const maxAtWrite = elementMax + this._holdOffset;
+        return target > maxAtWrite + 0.5 ? { target, maxAtWrite } : null;
+      };
+      this.getVirtualDistanceFromEnd = () => {
+        return Math.max(
+          this._getLayoutTotalSize() + this.options.scrollMargin - this.getSize() - this.getScrollOffset(),
+          0
+        );
+      };
+      this.getDistanceFromEnd = () => {
+        return Math.max(this.getMaxScrollOffset() - this.getScrollOffset(), 0);
+      };
+      this.isAtEnd = (threshold = this.options.scrollEndThreshold) => {
+        return this.getDistanceFromEnd() <= threshold;
+      };
+      this.getOffsetForAlignment = (toOffset, align, itemSize = 0) => {
+        if (!this.scrollElement) return 0;
+        const size = this.getSize();
+        const scrollOffset = this.getScrollOffset();
+        if (align === "auto") {
+          align = toOffset >= scrollOffset + size ? "end" : "start";
+        }
+        if (align === "center") {
+          toOffset += (itemSize - size) / 2;
+        } else if (align === "end") {
+          toOffset -= size;
+        }
+        const maxOffset = this.getMaxScrollOffset();
+        return Math.max(Math.min(maxOffset, toOffset), 0);
+      };
+      this.getOffsetForIndex = (index2, align = "auto") => {
+        index2 = Math.max(0, Math.min(index2, this.options.count - 1));
+        const size = this.getSize();
+        const scrollOffset = this.getScrollOffset();
+        const item = this.getMeasurements()[index2];
+        if (!item) return;
+        if (align === "auto") {
+          const viewStart = scrollOffset + this.options.scrollPaddingStart;
+          const viewEnd = scrollOffset + size - this.options.scrollPaddingEnd;
+          const isLarger = size > 0 && item.size > viewEnd - viewStart;
+          if (isLarger && item.start <= viewStart && item.end >= viewEnd) {
+            return [scrollOffset, align];
+          } else if (item.end >= viewEnd) {
+            align = isLarger ? "start" : "end";
+          } else if (item.start <= viewStart) {
+            align = "start";
+          } else {
+            return [scrollOffset, align];
+          }
+        }
+        if (align === "end" && index2 === this.options.count - 1) {
+          const maxOffset = this.getMaxScrollOffset();
+          const {
+            lanes,
+            paddingEnd,
+            scrollMargin,
+            scrollPaddingStart,
+            scrollPaddingEnd
+          } = this.options;
+          let toOffset2 = maxOffset - paddingEnd + scrollPaddingEnd;
+          if (lanes > 1 && Math.min(toOffset2, maxOffset) + scrollPaddingStart > item.start) {
+            const tallestEnd = this._getLayoutTotalSize() + scrollMargin - paddingEnd;
+            toOffset2 = Math.max(
+              toOffset2 - (tallestEnd - item.end),
+              item.end + scrollPaddingEnd - this.getSize()
+            );
+          }
+          return [Math.max(Math.min(toOffset2, maxOffset), 0), align];
+        }
+        const toOffset = align === "end" ? item.end + this.options.scrollPaddingEnd : item.start - this.options.scrollPaddingStart;
+        return [
+          this.getOffsetForAlignment(toOffset, align, item.size),
+          align
+        ];
+      };
+      this.scrollToOffset = (toOffset, {
+        align = "start",
+        behavior = "auto",
+        onSettled
+      } = {}) => {
+        this._startScroll(
+          { index: null, align },
+          this.getOffsetForAlignment(toOffset, align),
+          behavior,
+          "absolute",
+          onSettled
+        );
+      };
+      this.scrollToIndex = (index2, {
+        align: initialAlign = "auto",
+        behavior = "auto",
+        onSettled
+      } = {}) => {
+        index2 = Math.max(0, Math.min(index2, this.options.count - 1));
+        const offsetInfo = this.getOffsetForIndex(index2, initialAlign);
+        if (!offsetInfo) {
+          if (onSettled) queueMicrotask(() => onSettled(false));
+          return;
+        }
+        const [offset, align] = offsetInfo;
+        this._startScroll({ index: index2, align }, offset, behavior, "absolute", onSettled);
+      };
+      this.scrollBy = (delta, { behavior = "auto", onSettled } = {}) => {
+        const offset = this.getOffsetForAlignment(
+          (this.getCommandWrittenOffset() ?? this.getScrollOffset()) + delta,
+          "start"
+        );
+        this._startScroll(
+          { index: null, align: "start" },
+          offset,
+          behavior,
+          "relative",
+          onSettled
+        );
+      };
+      this.scrollToEnd = ({ behavior = "auto", onSettled } = {}) => {
+        if (this.options.count > 0) {
+          this._startScroll(
+            { index: this.options.count - 1, align: "end", toEnd: true },
+            Math.max(this.getMaxScrollOffset(), 0),
+            behavior,
+            "absolute",
+            onSettled
+          );
+          return;
+        }
+        this._startScroll(
+          { index: null, align: "start", toEnd: true },
+          this.getOffsetForAlignment(
+            Math.max(this.getTotalSize() - this.getSize(), 0),
+            "start"
+          ),
+          behavior,
+          "absolute",
+          onSettled
+        );
+      };
+      this.cancelScroll = () => {
+        if (this.rafId != null && this.targetWindow) {
+          this.targetWindow.cancelAnimationFrame(this.rafId);
+          this.rafId = null;
+        }
+        this.scrollState = null;
+      };
+      this.getTotalSize = () => {
+        const total = Math.max(this._getLayoutTotalSize() - this._holdOffset, 0);
+        this._drawnListEnd = total + this.options.scrollMargin;
+        return total;
+      };
+      this._getLayoutTotalSize = () => {
+        var _a, _b;
+        const measurements = this.getMeasurements();
+        let end;
+        if (measurements.length === 0) {
+          end = this.options.scrollMargin + this.options.paddingStart;
+        } else if (this.options.lanes === 1) {
+          const lastIdx = measurements.length - 1;
+          const flat = (_a = this._singleLaneMeasurements) == null ? void 0 : _a.flat;
+          if (flat != null) {
+            end = flat[lastIdx * 2] + flat[lastIdx * 2 + 1];
+          } else {
+            end = ((_b = measurements[lastIdx]) == null ? void 0 : _b.end) ?? 0;
+          }
+        } else {
+          const endByLane = Array(this.options.lanes).fill(null);
+          let endIndex = measurements.length - 1;
+          while (endIndex >= 0 && endByLane.some((val) => val === null)) {
+            const item = measurements[endIndex];
+            if (endByLane[item.lane] === null) {
+              endByLane[item.lane] = item.end;
+            }
+            endIndex--;
+          }
+          end = Math.max(...endByLane.filter((val) => val !== null));
+        }
+        return Math.max(
+          end - this.options.scrollMargin + this.options.paddingEnd,
+          0
+        );
+      };
+      this.takeSnapshot = () => {
+        const snapshot = [];
+        if (this.itemSizeCache.size === 0) return snapshot;
+        const m = this.getMeasurements();
+        for (const item of m) {
+          if (item && this.itemSizeCache.has(item.key)) {
+            snapshot.push({
+              index: item.index,
+              key: item.key,
+              start: item.start,
+              size: item.size,
+              end: item.end,
+              lane: item.lane
+            });
+          }
+        }
+        return snapshot;
+      };
+      this._scrollToOffset = (offset, {
+        adjustments,
+        behavior
+      } = {}) => {
+        const write2 = {
+          target: offset + (adjustments ?? 0),
+          smooth: behavior === "smooth"
+        };
+        this.pendingWrite = write2;
+        this.options.scrollToFn(
+          offset - this._holdOffset,
+          { behavior, adjustments },
+          this
+        );
+        return write2;
+      };
+      this.getCommandWrittenOffset = () => this.scrollState !== null && this.pendingWrite !== null && !this.pendingWrite.smooth ? this.pendingWrite.target : null;
+      this._awaitingCommandReadBack = () => {
+        const writtenOffset = this.getCommandWrittenOffset();
+        return !(isIOSWebKit() && this._iosGesture.dragging()) && writtenOffset !== null && !approxEqual(writtenOffset, this.getScrollOffset());
+      };
+      this._followOffsetTarget = (delta) => {
+        if (this.scrollState !== null && this.scrollState.index == null) {
+          this.scrollState.lastTargetOffset += delta;
+        }
+      };
+      this._landedBeforeAnchor = (state, delta) => state.phase !== "queued" && (state.stableFrames > 0 || approxEqual(this.getScrollOffset() - delta, state.lastTargetOffset));
+      this._followAnchor = (delta) => {
+        this._followOffsetTarget(delta);
+        const state = this.scrollState;
+        if ((state == null ? void 0 : state.index) != null && !state.toEnd && this._landedBeforeAnchor(state, delta)) {
+          state.reached = true;
+          this.scrollState = null;
+        }
+      };
+      this.measure = () => {
+        this.pendingMin = null;
+        this.itemSizeCache.clear();
+        this.laneAssignments.clear();
+        this.itemSizeCacheVersion++;
+        this.notify(false);
+      };
+      this.setOptions(opts);
+    }
+    // The in-flight command. Assigning here is the one way a command ends,
+    // whichever code path ends it, so its `onSettled` is called from the setter. A
+    // microtask keeps it out of the operation that ended the command, which
+    // may still be updating the position or about to notify.
+    get scrollState() {
+      return this._scrollState;
+    }
+    set scrollState(next) {
+      const prev = this._scrollState;
+      this._scrollState = next;
+      if (prev !== null && prev !== next && prev.onSettled) {
+        const { onSettled, reached = false } = prev;
+        queueMicrotask(() => onSettled(reached));
+      }
+    }
+    /**
+     * @deprecated Always 0: a scroll correction is folded into `scrollOffset`
+     * at once, so there is never an outstanding adjustment to add to it. Read
+     * `scrollOffset` alone.
+     */
+    get scrollAdjustments() {
       return 0;
     }
-    seekTo() {
-    }
-    play() {
-    }
-    pause() {
-    }
-  }
-  const adapterCache = /* @__PURE__ */ new Map();
-  function getCachedAdapter(key, createAdapter) {
-    const cached = adapterCache.get(key);
-    if (cached) return cached;
-    const adapter = createAdapter();
-    adapterCache.set(key, adapter);
-    return adapter;
-  }
-  function isYouTubeUrl(url) {
-    try {
-      return /(^|\.)youtube(?:-nocookie)?\.com$/i.test(new URL(url).hostname);
-    } catch {
-      return false;
-    }
-  }
-  function getAdapter() {
-    const url = window.location.href;
-    if (isYouTubeUrl(url)) {
-      const shortsAdapter = getCachedAdapter("youtubeShorts", () => new YouTubeShortsAdapter());
-      const youtubeAdapter = getCachedAdapter("youtube", () => new YouTubeAdapter());
-      if (shortsAdapter.match(url)) return shortsAdapter;
-      if (youtubeAdapter.match(url)) return youtubeAdapter;
-    }
-    return getCachedAdapter("empty", () => new EmptyAdapter());
-  }
-  let rootInstance = null;
-  let reactMountNode = null;
-  let navigationRefreshTimer = null;
-  const LINKUAL_NAVIGATION_EVENT = "linkual_navigation";
-  const LINKUAL_ROOT_ID = "linkual-root";
-  const LINKUAL_ROOT_RECOVER_EVENT = "linkual_root_recover";
-  const LINKUAL_CUSTOM_FULLSCREEN_CLASS = "linkual-custom-fullscreen";
-  const LINKUAL_MOBILE_FULLSCREEN_FALLBACK_CLASS = "linkual-mobile-fullscreen-fallback";
-  const FULLSCREEN_CHANGE_EVENTS = [
-    "fullscreenchange",
-    "webkitfullscreenchange",
-    "mozfullscreenchange",
-    "MSFullscreenChange"
-  ];
-  function isYouTubeHost() {
-    return /(^|\.)youtube(?:-nocookie)?\.com$/i.test(window.location.hostname);
-  }
-  function isGeminiHost() {
-    return /(^|\.)gemini\.google\.com$/i.test(window.location.hostname) || /(^|\.)bard\.google\.com$/i.test(window.location.hostname);
-  }
-  function shouldHookNavigation() {
-    return isYouTubeHost() || isOpenReviewHost();
-  }
-  function getPageWindow() {
-    try {
-      return typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
-    } catch {
-      return window;
-    }
-  }
-  function isolateRoot(app) {
-    app.dataset.linkualRoot = "true";
-    app.style.setProperty("all", "initial");
-    app.style.display = "block";
-    app.style.position = "fixed";
-    app.style.left = "0";
-    app.style.top = "0";
-    app.style.width = "0";
-    app.style.height = "0";
-    app.style.margin = "0";
-    app.style.padding = "0";
-    app.style.border = "0";
-    app.style.overflow = "visible";
-    app.style.zIndex = "2147483647";
-    app.style.pointerEvents = "none";
-    app.style.background = "transparent";
-    app.style.colorScheme = "normal";
-    app.style.contain = "style";
-  }
-  function getBrowserFullscreenElement() {
-    const doc = document;
-    return document.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement || null;
-  }
-  function exitBrowserFullscreen() {
-    const doc = document;
-    if (document.exitFullscreen) return document.exitFullscreen();
-    if (doc.webkitExitFullscreen) return doc.webkitExitFullscreen();
-    if (doc.mozCancelFullScreen) return doc.mozCancelFullScreen();
-    if (doc.msExitFullscreen) return doc.msExitFullscreen();
-  }
-  function isPromiseLike(value) {
-    return Boolean(value && typeof value.then === "function");
-  }
-  function getRootHost() {
-    const fullscreenElement = getBrowserFullscreenElement();
-    if (fullscreenElement instanceof HTMLElement && fullscreenElement.isConnected) {
-      return fullscreenElement;
-    }
-    return document.body;
-  }
-  function attachRootToActiveHost(app) {
-    const host = getRootHost();
-    if (host && app.parentElement !== host) {
-      host.append(app);
-    }
-  }
-  function recoverLinkualRoot() {
-    if (!document.body) return;
-    const app = document.getElementById(LINKUAL_ROOT_ID);
-    if (!app) {
-      mountApp();
-      return;
-    }
-    attachRootToActiveHost(app);
-    isolateRoot(app);
-  }
-  function scheduleRootRecover() {
-    recoverLinkualRoot();
-    window.setTimeout(recoverLinkualRoot, 80);
-    window.setTimeout(recoverLinkualRoot, 250);
-  }
-  function getShadowMount(app) {
-    const shadow = app.shadowRoot || app.attachShadow({ mode: "open" });
-    injectLinkualAppStyles(shadow);
-    let mount = shadow.getElementById(LINKUAL_ROOT_ID);
-    if (!mount) {
-      mount = document.createElement("div");
-      mount.id = LINKUAL_ROOT_ID;
-      shadow.append(mount);
-    }
-    return mount;
-  }
-  function mountApp() {
-    if (!document.body) return;
-    let app = document.getElementById(LINKUAL_ROOT_ID);
-    if (!app) {
-      app = document.createElement("div");
-      app.id = LINKUAL_ROOT_ID;
-    }
-    attachRootToActiveHost(app);
-    isolateRoot(app);
-    if (isArticleTranslationSupportedPage()) {
-      injectLinkualPageStyles();
-    }
-    const nextMountNode = getShadowMount(app);
-    const adapter = getAdapter();
-    const appElement = reactExports.createElement(App, { adapter });
-    if (rootInstance && reactMountNode === nextMountNode) {
-      rootInstance.render(appElement);
-    } else {
-      rootInstance == null ? void 0 : rootInstance.unmount();
-      reactMountNode = nextMountNode;
-      rootInstance = clientExports.createRoot(nextMountNode);
-      rootInstance.render(appElement);
-    }
-  }
-  function dispatchNavigationRefresh() {
-    window.dispatchEvent(new Event(LINKUAL_NAVIGATION_EVENT));
-    window.dispatchEvent(new Event("linkual_custom_layout_refresh"));
-    window.dispatchEvent(new Event("resize"));
-  }
-  function clearCustomFullscreenState() {
-    const root2 = document.documentElement;
-    const hadCustomFullscreen = root2.classList.contains(LINKUAL_CUSTOM_FULLSCREEN_CLASS) || root2.classList.contains(LINKUAL_MOBILE_FULLSCREEN_FALLBACK_CLASS);
-    root2.classList.remove(LINKUAL_CUSTOM_FULLSCREEN_CLASS);
-    root2.classList.remove(LINKUAL_MOBILE_FULLSCREEN_FALLBACK_CLASS);
-    scheduleRootRecover();
-    if (!hadCustomFullscreen) return;
-    window.dispatchEvent(new Event("linkual_custom_fullscreen_changed"));
-    window.dispatchEvent(new Event("linkual_custom_layout_refresh"));
-    window.dispatchEvent(new Event("resize"));
-  }
-  function handleFullscreenHostChange() {
-    if (!getBrowserFullscreenElement() && document.documentElement.classList.contains(LINKUAL_CUSTOM_FULLSCREEN_CLASS)) {
-      clearCustomFullscreenState();
-      return;
-    }
-    scheduleRootRecover();
-  }
-  function handleGlobalEscape(event) {
-    if (event.key !== "Escape" || !document.documentElement.classList.contains(LINKUAL_CUSTOM_FULLSCREEN_CLASS)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const browserFullscreenElement = getBrowserFullscreenElement();
-    clearCustomFullscreenState();
-    if (browserFullscreenElement) {
-      const browserFullscreenAction = exitBrowserFullscreen();
-      if (isPromiseLike(browserFullscreenAction)) {
-        browserFullscreenAction.catch((error) => console.warn("[Linkual] 浏览器全屏退出失败", error));
+    // Returns `true` when it performed a synchronous `scrollTop` write this
+    // tick, `false` when the delta was zero or the write was deferred (iOS).
+    // `resizeItem` uses that to decide whether the follow-up `notify` must be
+    // synchronous so the grown transforms commit in the same paint (#1227).
+    applyScrollAdjustment(delta, behavior) {
+      if (delta === 0) return false;
+      this._followOffsetTarget(delta);
+      if (!this._canWriteScroll()) {
+        this._holdOffset += delta;
+        if (this.scrollOffset !== null) this.scrollOffset += delta;
+        return true;
+      } else {
+        const offset = this.getScrollOffset();
+        this._clampedAdjustment = this._clampedBy(offset + delta);
+        const write2 = this._scrollToOffset(offset, {
+          adjustments: delta,
+          behavior
+        });
+        if (write2.target < 0) write2.target = 0;
+        const state = this.scrollState;
+        if (state !== null && state.index == null && state.lastTargetOffset < 0) {
+          state.lastTargetOffset = 0;
+        }
+        if (this.scrollOffset !== null) {
+          if (this.pendingWrite === write2) this.scrollOffset += delta;
+          if (this.scrollOffset < 0) this.scrollOffset = 0;
+        }
+        return true;
       }
     }
-  }
-  function scheduleNavigationRefresh() {
-    if (navigationRefreshTimer !== null) {
-      window.clearTimeout(navigationRefreshTimer);
+    scheduleScrollReconcile() {
+      if (!this.targetWindow) {
+        this.scrollState = null;
+        return;
+      }
+      if (this.rafId != null) return;
+      this.rafId = this.targetWindow.requestAnimationFrame(() => {
+        this.rafId = null;
+        this.reconcileScroll();
+      });
     }
-    navigationRefreshTimer = window.setTimeout(() => {
-      navigationRefreshTimer = null;
-      mountApp();
-      dispatchNavigationRefresh();
-    }, 80);
-  }
-  function installNavigationHooks() {
-    if (!shouldHookNavigation()) return;
-    const pageWindow = getPageWindow();
-    if (pageWindow.__linkualNavigationHooked) return;
-    pageWindow.__linkualNavigationHooked = true;
-    const wrapHistoryMethod = (methodName) => {
-      var _a;
-      const rawMethod = (_a = pageWindow.history) == null ? void 0 : _a[methodName];
-      if (typeof rawMethod !== "function") return;
-      try {
-        Object.defineProperty(pageWindow.history, methodName, {
-          configurable: true,
-          writable: true,
-          value(...args) {
-            const result = rawMethod.apply(this, args);
-            scheduleNavigationRefresh();
-            return result;
+    getScrollStateTarget(state) {
+      const offsetInfo = state.index == null ? void 0 : state.toEnd ? [Math.max(this.getMaxScrollOffset(), 0)] : this.getOffsetForIndex(state.index, state.align);
+      return offsetInfo ? offsetInfo[0] : state.lastTargetOffset;
+    }
+    reconcileScroll() {
+      if (!this.scrollState) return;
+      const el = this.scrollElement;
+      if (!el) return;
+      const MAX_RECONCILE_MS = 5e3;
+      if (this.now() - this.scrollState.startedAt > MAX_RECONCILE_MS) {
+        this.scrollState = null;
+        return;
+      }
+      if (this.scrollState.phase === "queued") {
+        this.scheduleScrollReconcile();
+        return;
+      }
+      if (this.scrollState.toEnd && this.scrollState.index == null && this.options.count > 0) {
+        this.scrollState.index = this.options.count - 1;
+        this.scrollState.align = "end";
+      }
+      this.getMeasurements();
+      const targetOffset = this.getScrollStateTarget(this.scrollState);
+      const STABLE_FRAMES = this.scrollState.index == null ? 1 : this.options.useAnimationFrameWithResizeObserver ? 3 : 2;
+      const targetChanged = targetOffset !== this.scrollState.lastTargetOffset;
+      if (!targetChanged && approxEqual(targetOffset, this.getScrollOffset())) {
+        if (this.scrollState.phase === "smooth") {
+          this.scrollState.phase = "smoothLanded";
+        } else if (this.scrollState.phase === "smoothFinishing") {
+          this.scrollState.phase = "instant";
+        }
+        this.scrollState.stableFrames++;
+        if (this.scrollState.stableFrames >= STABLE_FRAMES) {
+          const state = this.scrollState;
+          state.reached = true;
+          if (this.getScrollOffset() !== targetOffset) {
+            this._scrollToOffset(targetOffset, { behavior: "auto" });
           }
-        });
-      } catch {
+          if (this.scrollState === state) this.scrollState = null;
+          return;
+        }
+      } else {
+        this.scrollState.stableFrames = 0;
+        if (targetChanged) {
+          const viewport2 = this.getSize() || 600;
+          const distance = Math.abs(targetOffset - this.getScrollOffset());
+          const keepSmooth = isSmoothScroll(this.scrollState) && distance > viewport2;
+          this.scrollState.lastTargetOffset = targetOffset;
+          if (keepSmooth) {
+            this.scrollState.phase = "smooth";
+          } else if (this.scrollState.phase === "smooth") {
+            this.scrollState.phase = "smoothFinishing";
+          } else if (this.scrollState.phase === "smoothLanded") {
+            this.scrollState.phase = "instant";
+          }
+          this._scrollToOffset(targetOffset, {
+            behavior: keepSmooth ? "smooth" : "auto"
+          });
+        }
+      }
+      this.scheduleScrollReconcile();
+    }
+    // Every scroll command starts here: it becomes the in-flight command,
+    // writes its first target and leaves reconcile to retarget and retire it.
+    //
+    // Targets are layout offsets. A correction held for the wheel is written
+    // before the command (below). One held for a touch or a bounce is not
+    // dropped by a command: the write lands the element `_holdOffset` short
+    // of the target, under the rows exposed shifted by the same amount, and
+    // the flush moves both together once a write is possible. Unless the
+    // target is less than the hold (below).
+    //
+    // An index or end target that is already at its offset starts a smooth
+    // scroll as landed; an offset target never does, so its first scroll
+    // event is read as the user's (see the scroll handler in `_willUpdate`).
+    _startScroll(target, offset, behavior, kind, onSettled) {
+      if (this._wheelTimer !== null && this.targetWindow) {
+        this.targetWindow.clearTimeout(this._wheelTimer);
+        this._wheelTimer = null;
+        this.scrollState = null;
+        this._flushHoldIfReady(true);
+      }
+      this.pendingScrollAnchor = null;
+      this._clampedAdjustment = null;
+      const tail = this._iosGesture.tail();
+      if (kind === "absolute" && tail !== null) {
+        if (tail === "fling" && momentumOverridesWrites()) {
+          this._stopMomentum(() => {
+            const state = this.scrollState;
+            if ((state == null ? void 0 : state.phase) !== "queued" || // A finger came down: it owns the scroll until it lifts.
+            this._iosGesture.tail() !== "fling" || // In a bounce WebKit can drop the write (#1287): the tail
+            // decides, as without the stop. (Not `flingCaught`: our stop
+            // also ends the fling at speed, so a slow frame would read as
+            // a catch and the tail would drop the command.)
+            this._reportedOverscroll) {
+              return;
+            }
+            this._iosGesture.end();
+            this._flushHoldIfReady(true);
+            this._writeAwaitingCommand();
+          });
+          this.scrollState = {
+            ...target,
+            startedAt: this.now(),
+            lastTargetOffset: offset,
+            stableFrames: 0,
+            phase: "queued",
+            behavior,
+            samples: [],
+            onSettled
+          };
+          this.scheduleScrollReconcile();
+          return;
+        }
+        this._iosGesture.end();
+      }
+      if (offset < this._holdOffset && this._canWriteScroll()) {
+        this.scrollState = null;
+        this._flushHoldIfReady(true);
+        this._clampedAdjustment = null;
+        offset = Math.min(offset, Math.max(this.getMaxScrollOffset(), 0));
+      }
+      this.scrollState = {
+        ...target,
+        startedAt: this.now(),
+        lastTargetOffset: offset,
+        stableFrames: 0,
+        behavior,
+        phase: initialScrollPhase(
+          behavior,
+          target.index != null && approxEqual(offset, this.getScrollOffset())
+        ),
+        onSettled
+      };
+      this._scrollToOffset(offset, { behavior });
+      this.scheduleScrollReconcile();
+    }
+  }
+  const findNearestBinarySearch = (low, high, getCurrentValue, value) => {
+    while (low <= high) {
+      const middle = (low + high) / 2 | 0;
+      const currentValue = getCurrentValue(middle);
+      if (currentValue < value) {
+        low = middle + 1;
+      } else if (currentValue > value) {
+        high = middle - 1;
+      } else {
+        return middle;
+      }
+    }
+    if (low > 0) {
+      return low - 1;
+    } else {
+      return 0;
+    }
+  };
+  function findNearestBinarySearchFlat(flat, high, value) {
+    let low = 0;
+    while (low <= high) {
+      const middle = (low + high) / 2 | 0;
+      const currentValue = flat[middle * 2];
+      if (currentValue < value) {
+        low = middle + 1;
+      } else if (currentValue > value) {
+        high = middle - 1;
+      } else {
+        return middle;
+      }
+    }
+    return low > 0 ? low - 1 : 0;
+  }
+  function calculateRangeImpl(measurements, outerSize, scrollOffset, lanes, flat) {
+    const lastIndex = measurements.length - 1;
+    if (measurements.length <= lanes) {
+      return { startIndex: 0, endIndex: lastIndex };
+    }
+    if (lanes === 1 && flat !== null) {
+      const startIndex2 = findNearestBinarySearchFlat(
+        flat,
+        lastIndex,
+        scrollOffset
+      );
+      let endIndex2 = startIndex2;
+      const limit = scrollOffset + outerSize;
+      while (endIndex2 < lastIndex && flat[endIndex2 * 2] + flat[endIndex2 * 2 + 1] < limit) {
+        endIndex2++;
+      }
+      return { startIndex: startIndex2, endIndex: endIndex2 };
+    }
+    const getStart = (index2) => measurements[index2].start;
+    let startIndex = findNearestBinarySearch(0, lastIndex, getStart, scrollOffset);
+    let endIndex = startIndex;
+    if (lanes === 1) {
+      while (endIndex < lastIndex && measurements[endIndex].end < scrollOffset + outerSize) {
+        endIndex++;
+      }
+    } else if (lanes > 1) {
+      const endPerLane = Array(lanes).fill(0);
+      while (endIndex < lastIndex && endPerLane.some((pos) => pos < scrollOffset + outerSize)) {
+        const item = measurements[endIndex];
+        endPerLane[item.lane] = item.end;
+        endIndex++;
+      }
+      const startPerLane = Array(lanes).fill(scrollOffset + outerSize);
+      while (startIndex >= 0 && startPerLane.some((pos) => pos >= scrollOffset)) {
+        const item = measurements[startIndex];
+        startPerLane[item.lane] = item.start;
+        startIndex--;
+      }
+      startIndex = Math.max(0, startIndex - startIndex % lanes);
+      endIndex = Math.min(lastIndex, endIndex + (lanes - 1 - endIndex % lanes));
+    }
+    return { startIndex, endIndex };
+  }
+  const useIsomorphicLayoutEffect = typeof document !== "undefined" ? reactExports.useLayoutEffect : reactExports.useEffect;
+  function useVirtualizerBase({
+    useFlushSync = true,
+    directDomUpdates = false,
+    directDomUpdatesMode = "transform",
+    ...options
+  }) {
+    const [, dispatch] = reactExports.useReducer((x) => x + 1, 0);
+    const rerender = reactExports.useRef(dispatch).current;
+    const directRef = reactExports.useRef({
+      enabled: directDomUpdates,
+      mode: directDomUpdatesMode,
+      container: null,
+      lastSize: null,
+      // Keyed by the element itself so a remounted node (same key, new DOM
+      // node — e.g. when `enabled` is toggled off then on) is treated as fresh
+      // and gets its style written.
+      lastPositions: /* @__PURE__ */ new WeakMap(),
+      // The range and `isScrolling` of the last render.
+      renderedRange: null
+    });
+    directRef.current.enabled = directDomUpdates;
+    directRef.current.mode = directDomUpdatesMode;
+    const measuringFromRef = reactExports.useRef(false);
+    const applyContainerSize = (instance2) => {
+      const state = directRef.current;
+      if (!state.enabled || !state.container) return;
+      const totalSize = instance2.getTotalSize();
+      if (totalSize !== state.lastSize) {
+        state.lastSize = totalSize;
+        const sizeAxis = instance2.options.horizontal ? "width" : "height";
+        state.container.style[sizeAxis] = `${totalSize}px`;
       }
     };
-    wrapHistoryMethod("pushState");
-    wrapHistoryMethod("replaceState");
-    pageWindow.addEventListener("popstate", scheduleNavigationRefresh, true);
-    pageWindow.addEventListener("hashchange", scheduleNavigationRefresh, true);
-    window.addEventListener("pageshow", scheduleNavigationRefresh);
-  }
-  if (!isGeminiHost()) {
-    if (window.self !== window.top) {
-      throw new Error("[Linkual] 阻止在 iframe 中重复执行");
-    }
-    if (document.body) {
-      mountApp();
-    } else {
-      document.addEventListener("DOMContentLoaded", mountApp);
-    }
-    if (shouldHookNavigation()) {
-      installNavigationHooks();
-      if (isYouTubeHost()) {
-        window.addEventListener("yt-navigate-finish", scheduleNavigationRefresh);
+    const applyItemPosition = (instance2, item, el) => {
+      const state = directRef.current;
+      const horizontal = !!instance2.options.horizontal;
+      const next = item.start - instance2.options.scrollMargin;
+      if (state.lastPositions.get(el) === next) return;
+      state.lastPositions.set(el, next);
+      if (state.mode === "transform") {
+        el.style.transform = horizontal ? `translate3d(${next}px, 0, 0)` : `translate3d(0, ${next}px, 0)`;
+      } else {
+        el.style[horizontal ? "left" : "top"] = `${next}px`;
       }
-    }
-    FULLSCREEN_CHANGE_EVENTS.forEach((eventName) => {
-      document.addEventListener(eventName, handleFullscreenHostChange, true);
-    });
-    window.addEventListener("keydown", handleGlobalEscape, true);
-    window.addEventListener("keyup", handleGlobalEscape, true);
-    document.addEventListener("keydown", handleGlobalEscape, true);
-    document.addEventListener("keyup", handleGlobalEscape, true);
-    window.addEventListener(LINKUAL_ROOT_RECOVER_EVENT, scheduleRootRecover);
-    if (shouldHookNavigation() || isArticleTranslationSupportedPage()) {
-      const observer = new MutationObserver(() => {
-        if (document.body && !document.getElementById(LINKUAL_ROOT_ID)) {
-          console.log("[Linkual] 检测到根节点被意外移除，正在尝试恢复...");
-          mountApp();
-        } else {
-          const app = document.getElementById(LINKUAL_ROOT_ID);
-          if (app) attachRootToActiveHost(app);
+    };
+    const applyDirectStyles = (instance2) => {
+      const state = directRef.current;
+      if (!state.enabled || !state.container) return;
+      applyContainerSize(instance2);
+      for (const item of instance2.getVirtualItems()) {
+        const el = instance2.elementsCache.get(item.key);
+        if (el) applyItemPosition(instance2, item, el);
+      }
+    };
+    const resolvedOptions = {
+      ...options,
+      onChange: (instance2, sync) => {
+        var _a;
+        const state = directRef.current;
+        let shouldRerender = true;
+        if (state.enabled) {
+          applyDirectStyles(instance2);
+          const range = instance2.range;
+          const rendered = state.renderedRange;
+          shouldRerender = !rendered || rendered.isScrolling !== instance2.isScrolling || rendered.startIndex !== (range == null ? void 0 : range.startIndex) || rendered.endIndex !== (range == null ? void 0 : range.endIndex);
+        }
+        if (shouldRerender) {
+          if (useFlushSync && sync && !measuringFromRef.current) {
+            reactDomExports.flushSync(rerender);
+          } else {
+            rerender();
+          }
+        }
+        (_a = options.onChange) == null ? void 0 : _a.call(options, instance2, sync);
+      }
+    };
+    const [instance] = reactExports.useState(() => {
+      const v = new Virtualizer(
+        resolvedOptions
+      );
+      const measureElement2 = v.measureElement;
+      v.measureElement = (node) => {
+        measuringFromRef.current = true;
+        try {
+          measureElement2(node);
+        } finally {
+          measuringFromRef.current = false;
+        }
+        const state = directRef.current;
+        if (node !== null && state.enabled && state.container) {
+          const item = v.measurementsCache[v.indexFromElement(node)];
+          if (item) applyItemPosition(v, item, node);
+        }
+      };
+      return Object.assign(v, {
+        containerRef: (node) => {
+          const state = directRef.current;
+          state.container = node;
+          state.lastSize = null;
+          if (node !== null) {
+            applyDirectStyles(v);
+          }
         }
       });
-      if (document.body) {
-        observer.observe(document.documentElement, { childList: true, subtree: false });
-        observer.observe(document.body, { childList: true, subtree: false });
-      } else {
-        document.addEventListener("DOMContentLoaded", () => {
-          observer.observe(document.documentElement, { childList: true, subtree: false });
-          observer.observe(document.body, { childList: true, subtree: false });
-          installNavigationHooks();
-        });
+    });
+    instance.setOptions(resolvedOptions);
+    if (directDomUpdates) {
+      const range = instance.calculateRange();
+      directRef.current.renderedRange = range && {
+        startIndex: range.startIndex,
+        endIndex: range.endIndex,
+        isScrolling: instance.isScrolling
+      };
+    }
+    useIsomorphicLayoutEffect(() => {
+      return instance._didMount();
+    }, []);
+    useIsomorphicLayoutEffect(() => {
+      applyContainerSize(instance);
+      return instance._willUpdate();
+    });
+    useIsomorphicLayoutEffect(() => {
+      applyDirectStyles(instance);
+    });
+    return instance;
+  }
+  function useVirtualizer(options) {
+    return useVirtualizerBase({
+      observeElementRect,
+      observeElementOffset,
+      scrollToFn: elementScroll,
+      ...options
+    });
+  }
+  function indexAt(subs, time) {
+    let lo = 0;
+    let hi = subs.length;
+    while (lo < hi) {
+      const mid = lo + hi >>> 1;
+      if (subs[mid].start <= time) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo - 1;
+  }
+  function formatTime(seconds) {
+    const total = Number.isFinite(seconds) ? Math.floor(Math.max(0, seconds)) : 0;
+    const minutes = Math.floor(total / 60);
+    const padded = (n) => String(n).padStart(2, "0");
+    return (minutes >= 60 ? Math.floor(minutes / 60) + ":" + padded(minutes % 60) : minutes) + ":" + padded(total % 60);
+  }
+  function useVideoSync(subs, adapter) {
+    const [state, set] = reactExports.useState({ active: -1, paused: true, available: false, cursor: -1 });
+    const [loop, setLoop] = reactExports.useState(-1);
+    const looping = reactExports.useRef(-1);
+    const changeLoop = reactExports.useCallback((index2) => {
+      looping.current = index2;
+      setLoop(index2);
+    }, []);
+    const seek = reactExports.useCallback((index2, pause = false) => {
+      if (!subs[index2] || !adapter.video) return;
+      if (looping.current >= 0) changeLoop(pause ? -1 : index2);
+      adapter.seekTo(subs[index2].start);
+      if (pause) adapter.pause();
+      else adapter.play();
+    }, [adapter, subs, changeLoop]);
+    reactExports.useEffect(() => {
+      let timer = 0;
+      const sync = (event) => {
+        window.clearTimeout(timer);
+        const video = adapter.video;
+        const available = Boolean(video);
+        const paused = (video == null ? void 0 : video.paused) ?? true;
+        let time = (video == null ? void 0 : video.currentTime) ?? NaN;
+        const cue = subs[looping.current];
+        if (cue && video && (event == null ? void 0 : event.target) === video && event.type === "seeking" && (time < cue.start - 0.1 || time >= cue.end)) {
+          changeLoop(-1);
+        } else if (cue && video && !paused && !video.seeking && (time >= cue.end || time < cue.start - 0.1)) {
+          adapter.seekTo(cue.start);
+          time = cue.start;
+        }
+        const cursor = indexAt(subs, time);
+        const active = cursor >= 0 && time < subs[cursor].end + 0.08 ? cursor : -1;
+        set((prev) => prev.active === active && prev.paused === paused && prev.available === available && prev.cursor === cursor ? prev : { active, paused, available, cursor });
+        if (!paused && (!document.hidden || cue)) timer = window.setTimeout(sync, cue ? 45 : 120);
+      };
+      const events = ["timeupdate", "play", "pause", "seeking", "seeked", "loadedmetadata", "emptied", "visibilitychange", "yt-navigate-finish"];
+      events.forEach((event) => document.addEventListener(event, sync, true));
+      sync();
+      return () => {
+        window.clearTimeout(timer);
+        events.forEach((event) => document.removeEventListener(event, sync, true));
+      };
+    }, [subs, adapter, loop, changeLoop]);
+    return { ...state, loop, changeLoop, seek };
+  }
+  function contextRadius() {
+    const n = parseInt(ConfigService.get("api_ctxSize"), 10);
+    return Number.isFinite(n) ? Math.max(0, Math.min(10, n)) : 2;
+  }
+  function useAnalysis(subs) {
+    const [entries, setEntries] = reactExports.useState({});
+    const requests = reactExports.useRef(/* @__PURE__ */ new Map());
+    reactExports.useEffect(() => {
+      const active = requests.current;
+      return () => {
+        active.forEach((abort) => abort());
+        active.clear();
+      };
+    }, []);
+    const analyze = (index2, retry = false) => {
+      const update = (patch, chunk = "") => setEntries((prev) => {
+        const old = prev[index2];
+        return { ...prev, [index2]: { ...old, content: ((old == null ? void 0 : old.content) || "") + chunk, ...patch } };
+      });
+      if (entries[index2] && !retry) {
+        update({ expanded: !entries[index2].expanded });
+        return;
+      }
+      const apiKey = ConfigService.get("api_key").trim();
+      if (!apiKey) {
+        update({ status: "error", content: "请先在全局设置中填写 API Key。", expanded: true });
+        return;
+      }
+      const radius = contextRadius();
+      const first = Math.max(0, index2 - radius);
+      const context = subs.slice(first, index2 + radius + 1).map((sub2, i) => (first + i === index2 ? "【目标字幕】" : "【上下文】") + sub2.text).join("\n");
+      update({ content: "", status: "loading", expanded: true });
+      const { abort } = fetchLlmStream({
+        apiKey,
+        apiUrl: ConfigService.get("api_url").trim(),
+        apiModel: ConfigService.get("api_model").trim(),
+        systemPrompt: ConfigService.get("api_prompt"),
+        timeoutSec: parseInt(ConfigService.get("api_timeout"), 10) || 60,
+        userPrompt: "请结合上下文解释目标字幕。\n" + context,
+        onData: (text2) => update({}, text2),
+        onError: (error) => {
+          if (error === "ABORTED") return;
+          requests.current.delete(index2);
+          update({ status: "error", content: error });
+        },
+        onDone: () => {
+          requests.current.delete(index2);
+          update({ status: "done" });
+        }
+      });
+      requests.current.set(index2, abort);
+    };
+    const cancel = (index2) => {
+      var _a;
+      (_a = requests.current.get(index2)) == null ? void 0 : _a();
+      requests.current.delete(index2);
+      setEntries((prev) => ({ ...prev, [index2]: { content: "已停止解析", expanded: true, status: "error" } }));
+    };
+    return { entries, analyze, cancel };
+  }
+  function Highlight({ text: text2, query }) {
+    const pos = query ? text2.toLowerCase().indexOf(query) : -1;
+    return pos < 0 ? text2 : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      text2.slice(0, pos),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("mark", { children: text2.slice(pos, pos + query.length) }),
+      text2.slice(pos + query.length)
+    ] });
+  }
+  const SubtitleItem = reactExports.memo(function SubtitleItem2({ cue, index: index2, active, query, result, seek, analyze, cancel }) {
+    const time = formatTime(cue.start);
+    const loading = (result == null ? void 0 : result.status) === "loading";
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ll-cue", "aria-current": active ? "true" : void 0, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ll-cue-tools", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "ll-time", title: "从 " + time + " 播放", onClick: () => seek(index2), children: time }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "ll-pin", title: "定位并暂停", onClick: () => seek(index2, true), children: /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, {}) })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ll-text", "data-cue": index2, lang: "en", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Highlight, { text: cue.text, query }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
+        {
+          type: "button",
+          className: "ll-parse",
+          "data-status": result == null ? void 0 : result.status,
+          title: (result == null ? void 0 : result.expanded) ? "收起解析" : "解析字幕",
+          onClick: () => analyze(index2),
+          "aria-expanded": Boolean(result == null ? void 0 : result.expanded),
+          children: (result == null ? void 0 : result.expanded) ? /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronUp, {}) : /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, {})
+        }
+      ),
+      (result == null ? void 0 : result.expanded) && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ai-box", "data-status": result.status, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", title: loading ? "停止解析" : "重新解析", onClick: () => loading ? cancel(index2) : analyze(index2, true), children: loading ? /* @__PURE__ */ jsxRuntimeExports.jsx(Square, {}) : /* @__PURE__ */ jsxRuntimeExports.jsx(RefreshCw, {}) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(ArticleMarkdown, { text: result.content || (loading ? "解析中…" : "未收到解析结果"), mode: "block" })
+      ] })
+    ] });
+  });
+  function capture(list) {
+    var _a;
+    const root2 = list.getRootNode();
+    const selection = ((_a = root2.getSelection) == null ? void 0 : _a.call(root2)) || document.getSelection();
+    if (!(selection == null ? void 0 : selection.rangeCount) || selection.isCollapsed) return null;
+    let range = selection.getRangeAt(0);
+    if (!list.contains(range.startContainer) && selection.getComposedRanges) {
+      try {
+        range = selection.getComposedRanges({ shadowRoots: [root2] })[0] || range;
+      } catch {
       }
     }
-  } else {
-    console.info("[Linkual] Gemini 页面已禁用");
+    const startElement = range.startContainer.nodeType === Node.ELEMENT_NODE ? range.startContainer : range.startContainer.parentElement;
+    const endElement = range.endContainer.nodeType === Node.ELEMENT_NODE ? range.endContainer : range.endContainer.parentElement;
+    const line = startElement == null ? void 0 : startElement.closest("[data-cue]");
+    if (!line || !list.contains(line) || !line.contains(endElement)) return null;
+    const text2 = selection.toString().replace(/\s+/g, " ").trim();
+    if (text2.length > 80 || !/[\p{L}\p{N}]/u.test(text2)) return null;
+    return { text: text2, index: Number(line.dataset.cue), selection };
+  }
+  function SubtitleSelection({ list, adapter, subs, pauseFollow }) {
+    const [selected, setSelected] = reactExports.useState(null);
+    const [message, setMessage] = reactExports.useState("");
+    reactExports.useEffect(() => {
+      const container = list.current;
+      const root2 = container.getRootNode();
+      let timer = 0;
+      const update = () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          const result = capture(container);
+          if (result) pauseFollow();
+          setSelected(result);
+        }, 50);
+      };
+      const escape2 = (e) => {
+        if (e.key === "Escape") setSelected(null);
+      };
+      document.addEventListener("selectionchange", update);
+      root2.addEventListener("selectionchange", update);
+      container.addEventListener("pointerup", update);
+      window.addEventListener("keydown", escape2);
+      return () => {
+        window.clearTimeout(timer);
+        document.removeEventListener("selectionchange", update);
+        root2.removeEventListener("selectionchange", update);
+        container.removeEventListener("pointerup", update);
+        window.removeEventListener("keydown", escape2);
+      };
+    }, [list, pauseFollow]);
+    reactExports.useEffect(() => {
+      if (!message) return;
+      const timer = window.setTimeout(() => setMessage(""), 2e3);
+      return () => clearTimeout(timer);
+    }, [message]);
+    const save = () => {
+      if (!selected) return;
+      const { index: index2, text: text2, selection } = selected;
+      const radius = contextRadius();
+      try {
+        enqueueVocabTask({
+          word: text2,
+          context: subs.slice(Math.max(0, index2 - radius), index2 + radius + 1).map((sub2) => sub2.text).join(" "),
+          source: adapter.title,
+          youtube: { url: "https://www.youtube.com/watch?v=" + adapter.page.id, timestamp: Math.floor(subs[index2].start) }
+        });
+        setMessage("已加入制卡队列");
+        selection.removeAllRanges();
+        setSelected(null);
+      } catch {
+        setMessage("加入失败，请检查脚本存储权限");
+      }
+    };
+    if (message) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ll-message", role: "status", children: message });
+    return selected && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ll-save", type: "button", onPointerDown: (event) => event.preventDefault(), onClick: save, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(BadgePlus, {}),
+      " 收词 ",
+      /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: selected.text })
+    ] });
+  }
+  function Transcript({ adapter, track: track2, actions }) {
+    const { subtitles: subs, source } = track2;
+    const list = reactExports.useRef(null);
+    const [search, setSearch] = reactExports.useState("");
+    const [follow, setFollow] = reactExports.useState(true);
+    const { active, cursor, paused, available, loop, changeLoop, seek: seekVideo } = useVideoSync(subs, adapter);
+    const { entries, analyze, cancel } = useAnalysis(subs);
+    const query = search.trim().toLowerCase();
+    const indexes = reactExports.useMemo(() => subs.map((_, i) => i).filter((i) => !query || subs[i].text.toLowerCase().includes(query)), [query, subs]);
+    const key = reactExports.useCallback((i) => indexes[i], [indexes]);
+    const rows = useVirtualizer({
+      count: indexes.length,
+      getScrollElement: () => list.current,
+      estimateSize: () => 80,
+      getItemKey: key,
+      overscan: 5
+    });
+    const pauseFollow = reactExports.useCallback(() => setFollow(false), []);
+    const following = !query && follow;
+    reactExports.useLayoutEffect(() => {
+      if (!following) return;
+      rows.scrollToIndex(Math.max(0, cursor), { align: "center" });
+    }, [cursor, following, rows]);
+    reactExports.useLayoutEffect(() => {
+      if (query) rows.scrollToOffset(0);
+    }, [rows, query]);
+    const seek = reactExports.useCallback((index2, pause = false) => {
+      seekVideo(index2, pause);
+      setFollow(true);
+    }, [seekVideo]);
+    const toggleLoop = () => {
+      if (loop >= 0) changeLoop(-1);
+      else {
+        const index2 = Math.max(0, cursor);
+        changeLoop(index2);
+        seek(index2);
+      }
+    };
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ll-toolbar", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "ll-search", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Search, {}),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "input",
+            {
+              placeholder: "搜索字幕",
+              "aria-label": "搜索字幕",
+              value: search,
+              onKeyDown: (event) => {
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  setSearch("");
+                  event.currentTarget.blur();
+                }
+                if (event.key === "Enter" && indexes.length && !event.nativeEvent.isComposing) seek(indexes[0]);
+              },
+              onChange: (event) => setSearch(event.target.value)
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: query ? indexes.length + "/" + subs.length : source + " · " + subs.length }),
+          search && /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", title: "清空搜索", onClick: () => setSearch(""), children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, {}) })
+        ] }),
+        actions
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "div",
+        {
+          className: "ll-list",
+          tabIndex: 0,
+          ref: list,
+          onWheel: pauseFollow,
+          onTouchMove: pauseFollow,
+          onPointerDown: (event) => {
+            const target = event.target;
+            if (target === list.current || target.closest("[data-cue],.ai-box")) pauseFollow();
+          },
+          onKeyDown: (event) => {
+            if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"].includes(event.key)) pauseFollow();
+          },
+          children: [
+            indexes.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { role: "status", className: "ll-no-match", children: "没有匹配的字幕" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ll-scroll-area", style: { height: rows.getTotalSize() }, children: rows.getVirtualItems().map((row) => {
+              const i = indexes[row.index];
+              return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ll-row", "data-index": row.index, ref: rows.measureElement, style: { top: row.start }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+                SubtitleItem,
+                {
+                  index: i,
+                  cue: subs[i],
+                  query,
+                  active: active === i,
+                  seek,
+                  result: entries[i],
+                  analyze: (index2, retry) => {
+                    pauseFollow();
+                    analyze(index2, retry);
+                  },
+                  cancel
+                }
+              ) }, i);
+            }) })
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ll-footer", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(SubtitleSelection, { list, adapter, subs, pauseFollow }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", disabled: !available || cursor <= 0, title: "上一句", onClick: () => seek(cursor - 1), children: /* @__PURE__ */ jsxRuntimeExports.jsx(SkipBack, {}) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            disabled: !available,
+            className: "ll-play",
+            title: paused ? "播放" : "暂停",
+            onClick: () => paused ? adapter.play() : adapter.pause(),
+            children: paused ? /* @__PURE__ */ jsxRuntimeExports.jsx(Play, {}) : /* @__PURE__ */ jsxRuntimeExports.jsx(Pause, {})
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", disabled: !available || cursor >= subs.length - 1, title: "下一句", onClick: () => seek(cursor + 1), children: /* @__PURE__ */ jsxRuntimeExports.jsx(SkipForward, {}) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            disabled: !available,
+            title: loop >= 0 ? "取消单句循环" : "单句循环",
+            "aria-pressed": loop >= 0,
+            onClick: toggleLoop,
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx(Repeat1, {})
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            className: "ll-follow",
+            "aria-pressed": following,
+            title: following ? "暂停跟随" : "回到当前字幕",
+            onClick: () => {
+              setSearch("");
+              setFollow(!following);
+            },
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(LocateFixed, {}),
+              following ? "跟随中" : "回到当前"
+            ]
+          }
+        )
+      ] })
+    ] });
+  }
+  function QueueButton() {
+    const [count, setCount] = reactExports.useState(0);
+    reactExports.useEffect(() => {
+      const update = (event) => {
+        var _a;
+        return setCount(((_a = event.detail) == null ? void 0 : _a.pendingCount) || 0);
+      };
+      window.addEventListener(QUEUE_COUNT_EVENT, update);
+      window.dispatchEvent(new Event(QUEUE_REQUEST_COUNT_EVENT));
+      return () => window.removeEventListener(QUEUE_COUNT_EVENT, update);
+    }, []);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "button",
+      {
+        type: "button",
+        className: "ll-queue",
+        title: "制卡队列",
+        "aria-label": "制卡队列",
+        onClick: () => window.dispatchEvent(new Event(QUEUE_TOGGLE_EVENT)),
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(ListChecks, {}),
+          count > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: Math.min(99, count) })
+        ]
+      }
+    );
+  }
+  function VideoPanel(props) {
+    const { adapter, revision, openSettings, openWidget } = props;
+    const layout = useVideoLayout(adapter, revision);
+    const { dock, size, full, toggleCollapsed } = layout;
+    const [dark, setDark] = reactExports.useState(false);
+    reactExports.useEffect(() => {
+      const update = () => {
+        const root2 = document.documentElement;
+        setDark(root2.hasAttribute("dark") || root2.getAttribute("theme") === "dark" || !root2.hasAttribute("light") && !root2.hasAttribute("theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+      };
+      update();
+      const observer = new MutationObserver(update);
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ["dark", "light", "theme"] });
+      return () => observer.disconnect();
+    }, []);
+    const launcher = /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "ll-launcher", onClick: toggleCollapsed, title: "展开 Linkualog 字幕", "aria-label": "展开 Linkualog 字幕", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Captions, { size: 20 }),
+      " 字幕"
+    ] });
+    const theme = ConfigService.get("theme_color");
+    const style2 = {
+      [dock === "right" ? "width" : "height"]: size,
+      ...theme !== "#000000" && {
+        "--accent": `color-mix(in srgb, ${theme} 60%, var(--fg))`,
+        "--active": "color-mix(in srgb, var(--accent) 14%, var(--bg))"
+      },
+      "--linkual-done": ConfigService.get("done_color"),
+      "--linkual-error": ConfigService.get("error_color")
+    };
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      layout.collapsed && launcher,
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("aside", { hidden: layout.collapsed, onKeyDown: (e) => {
+        if (e.key === "Escape" && !e.defaultPrevented && full) layout.toggleFull();
+      }, className: "ll-panel ll-" + dock, style: style2, "data-dark": dark || full, "aria-label": "Linkualog 字幕", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "div",
+          {
+            className: "ll-resizer",
+            role: "separator",
+            tabIndex: 0,
+            title: "拖动调整面板大小",
+            "aria-label": "调整面板大小",
+            "aria-valuenow": size,
+            "aria-orientation": dock === "right" ? "vertical" : "horizontal",
+            ...layout.resizeProps
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ll-header", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: logo, width: "24", height: "24", alt: "" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Linkualog" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: openWidget, title: "手动收词", "aria-label": "手动收词", children: /* @__PURE__ */ jsxRuntimeExports.jsx(BookPlus, {}) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(QueueButton, {}),
+          !layout.narrow && /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: layout.toggleDock, title: dock === "right" ? "移到底部" : "移到右侧", children: dock === "right" ? /* @__PURE__ */ jsxRuntimeExports.jsx(PanelBottom, {}) : /* @__PURE__ */ jsxRuntimeExports.jsx(PanelRight, {}) }),
+          layout.canExpand && /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: layout.toggleFull, title: full ? "退出网页全屏" : "网页全屏", children: full ? /* @__PURE__ */ jsxRuntimeExports.jsx(Minimize, {}) : /* @__PURE__ */ jsxRuntimeExports.jsx(Maximize, {}) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: openSettings, title: "全局设置", "aria-label": "全局设置", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Settings$2, {}) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: toggleCollapsed, title: "收起字幕", "aria-label": "收起字幕", children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, {}) })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(VideoCaptions, { adapter, collapsed: layout.collapsed }, adapter.page.id)
+      ] })
+    ] });
+  }
+  function VideoCaptions({ adapter, collapsed }) {
+    const [track2, setTrack] = reactExports.useState();
+    const [attempt, setAttempt] = reactExports.useState(0);
+    const [error, setError] = reactExports.useState("");
+    const input = reactExports.useRef(null);
+    const loaded = Boolean(track2);
+    const fileId = reactExports.useRef(0);
+    const [fileVersion, setFileVersion] = reactExports.useState(0);
+    reactExports.useEffect(() => {
+      if (loaded || collapsed) return;
+      return loadCaptions(adapter, setTrack, attempt > 0);
+    }, [adapter, attempt, loaded, collapsed]);
+    const retry = () => {
+      fileId.current++;
+      setError("");
+      setTrack(void 0);
+      setAttempt((n) => n + 1);
+    };
+    const importFile = async (file) => {
+      if (!file) return;
+      const id = ++fileId.current;
+      try {
+        if (file.size > 8 * 1024 * 1024) throw new Error("请选择小于 8 MB 的字幕文件");
+        const subtitles = parseSubtitleFile(await file.text());
+        if (!subtitles.length) throw new Error("未读到时间轴，请检查字幕文件");
+        if (fileId.current !== id) return;
+        setError("");
+        setFileVersion(id);
+        setTrack({ subtitles, source: "本地字幕" });
+      } catch (err) {
+        if (fileId.current === id) setError(err instanceof Error ? err.message : "读取文件失败");
+      }
+    };
+    if (collapsed) return null;
+    const importButton = /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", onClick: () => {
+      var _a;
+      return (_a = input.current) == null ? void 0 : _a.click();
+    }, title: "导入本地字幕", "aria-label": "导入本地字幕", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(FileUp, {}),
+      !track2 && "导入字幕"
+    ] });
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "file", hidden: true, ref: input, accept: ".srt,.vtt,.json,.json3,.xml", onChange: (event) => {
+        var _a;
+        void importFile((_a = event.currentTarget.files) == null ? void 0 : _a[0]);
+        event.currentTarget.value = "";
+      } }),
+      error && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ll-error", role: "alert", children: error }),
+      track2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+        Transcript,
+        {
+          adapter,
+          track: track2,
+          actions: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+            importButton,
+            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: retry, title: "重新获取在线字幕", children: /* @__PURE__ */ jsxRuntimeExports.jsx(RefreshCw, {}) })
+          ] })
+        },
+        attempt + "-" + fileVersion
+      ) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ll-empty", role: "status", children: [
+        track2 === void 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "ll-busy" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(CaptionsOff, {}),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: track2 === void 0 ? "正在读取英语字幕…" : "暂未获取到英语字幕" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "可在 YouTube 开启英语字幕，或导入本地 SRT、VTT 文件。" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          track2 === null && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", onClick: retry, children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(RefreshCw, {}),
+            "重试"
+          ] }),
+          importButton
+        ] })
+      ] })
+    ] });
+  }
+  function App({ adapter }) {
+    const [settings2, setSettings] = reactExports.useState(false);
+    const [translation, setTranslation] = reactExports.useState(isArticleTranslationEnabledForPage);
+    const [revision, setRevision] = reactExports.useState(0);
+    const [widget, setWidget] = reactExports.useState(0);
+    reactExports.useEffect(() => {
+      const refresh = () => setTranslation(isArticleTranslationEnabledForPage());
+      const onSettings = () => {
+        refresh();
+        setRevision((v) => v + 1);
+      };
+      const interval = adapter ? void 0 : window.setInterval(refresh, 1200);
+      window.addEventListener("linkual_settings_updated", onSettings);
+      window.addEventListener("linkual_navigation", refresh);
+      window.addEventListener("popstate", refresh);
+      window.addEventListener("hashchange", refresh);
+      return () => {
+        window.clearInterval(interval);
+        window.removeEventListener("linkual_settings_updated", onSettings);
+        window.removeEventListener("linkual_navigation", refresh);
+        window.removeEventListener("popstate", refresh);
+        window.removeEventListener("hashchange", refresh);
+      };
+    }, [adapter]);
+    reactExports.useEffect(() => {
+      if (!adapter && translation) injectLinkualPageStyles();
+    }, [adapter, translation]);
+    const openSettings = () => setSettings(true);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(ArticleTranslationProvider, { enabled: translation && !adapter, children: [
+      adapter && /* @__PURE__ */ jsxRuntimeExports.jsx(
+        VideoPanel,
+        {
+          adapter,
+          revision,
+          openSettings,
+          openWidget: () => setWidget((n) => n + 1)
+        },
+        adapter.platformName
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(UniversalVocabWidget, { onOpenSettings: openSettings, video: Boolean(adapter), openRequest: widget }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(ArticleTranslator, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(UpdateNotice, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(VocabQueue, {}),
+      settings2 && /* @__PURE__ */ jsxRuntimeExports.jsx(Settings$1, { platform: (adapter == null ? void 0 : adapter.platformName) || "Universal", onClose: () => setSettings(false) })
+    ] });
+  }
+  function getVideoPage(location2) {
+    const { hostname, pathname, search } = location2;
+    if (!/(^|\.)(?:youtube|youtube-nocookie)\.com$/i.test(hostname)) return null;
+    const path2 = pathname.match(/^\/(shorts|live|embed)\/([\w-]+)\/?$/);
+    const id = path2 ? path2[2] : /^\/watch\/?$/.test(pathname) ? new URLSearchParams(search).get("v") : null;
+    return id && /^[\w-]+$/.test(id) ? { id, shorts: (path2 == null ? void 0 : path2[1]) === "shorts" } : null;
+  }
+  const ACTIVE_SHORT = "ytd-reel-video-renderer[is-active], ytm-reel-item-renderer[is-active], [is-active] #shorts-player";
+  const PLAYER = "#movie_player, #shorts-player, .html5-video-player";
+  const WATCH = "ytd-watch-flexy:not([hidden]), ytd-watch-grid:not([hidden]), ytm-watch, #player-container-id";
+  function videoData(player) {
+    var _a;
+    try {
+      return (_a = player == null ? void 0 : player.getVideoData) == null ? void 0 : _a.call(player);
+    } catch {
+      return void 0;
+    }
+  }
+  class YouTubeAdapter {
+    constructor(page2) {
+      __publicField(this, "videoEl", null);
+      __publicField(this, "playerEl", null);
+      __publicField(this, "renderer", null);
+      this.page = page2;
+    }
+    get platformName() {
+      return this.page.shorts ? "YouTube Shorts (Manual CC)" : "YouTube";
+    }
+    get player() {
+      var _a, _b, _c, _d;
+      const { shorts } = this.page;
+      if (!((_a = this.playerEl) == null ? void 0 : _a.isConnected) || shorts && !((_b = this.renderer) == null ? void 0 : _b.matches(ACTIVE_SHORT)) || ((_c = this.renderer) == null ? void 0 : _c.hasAttribute("hidden")) || this.renderer && !this.renderer.contains(this.playerEl)) {
+        this.renderer = document.querySelector(shorts ? ACTIVE_SHORT : WATCH);
+        if (!shorts) {
+          const scope = this.renderer || document;
+          this.playerEl = scope.querySelector("#movie_player") ?? ((_d = this.renderer) == null ? void 0 : _d.querySelector("#player-container-id .html5-video-player, #player .html5-video-player")) ?? null;
+        } else if (this.renderer) {
+          this.playerEl = this.renderer.matches(PLAYER) ? this.renderer : this.renderer.querySelector(PLAYER);
+        } else {
+          const players = Array.from(document.querySelectorAll(PLAYER));
+          this.playerEl = players.find((el) => {
+            var _a2;
+            return ((_a2 = videoData(el)) == null ? void 0 : _a2.video_id) === this.page.id;
+          }) ?? players.find((el) => {
+            const rect = el.getBoundingClientRect();
+            return rect.width > 0 && rect.top <= innerHeight / 2 && rect.bottom > innerHeight / 2;
+          }) ?? null;
+        }
+        this.videoEl = null;
+      }
+      return this.playerEl;
+    }
+    get video() {
+      var _a, _b, _c, _d;
+      const player = this.player;
+      if ((player == null ? void 0 : player.classList.contains("ad-showing")) || (player == null ? void 0 : player.classList.contains("ad-interrupting"))) return null;
+      const id = (_a = videoData(player)) == null ? void 0 : _a.video_id;
+      if (id && id !== this.page.id) return null;
+      if (!((_b = this.videoEl) == null ? void 0 : _b.isConnected) || player && !player.contains(this.videoEl)) {
+        const scope = player || (this.page.shorts ? this.renderer : ((_c = this.renderer) == null ? void 0 : _c.matches("#player-container-id")) ? this.renderer : (_d = this.renderer) == null ? void 0 : _d.querySelector("#player-container-id, #player"));
+        this.videoEl = (scope == null ? void 0 : scope.querySelector("video.html5-main-video")) ?? (scope == null ? void 0 : scope.querySelector("video")) ?? null;
+      }
+      return this.videoEl;
+    }
+    get title() {
+      var _a, _b, _c;
+      const data = videoData(this.player);
+      return (data == null ? void 0 : data.video_id) === this.page.id && ((_a = data.title) == null ? void 0 : _a.trim()) || !this.page.shorts && ((_c = (_b = document.querySelector("ytd-watch-metadata h1")) == null ? void 0 : _b.textContent) == null ? void 0 : _c.trim()) || document.title.replace(/^\(\d+\)\s+/, "").replace(/ - YouTube$/, "").trim();
+    }
+    seekTo(time) {
+      const video = this.video;
+      if (!video || !Number.isFinite(time)) return;
+      video.currentTime = Math.max(0, Math.min(time, video.duration || Infinity));
+    }
+    play() {
+      var _a, _b;
+      (_b = (_a = this.video) == null ? void 0 : _a.play()) == null ? void 0 : _b.catch(() => {
+      });
+    }
+    pause() {
+      var _a;
+      (_a = this.video) == null ? void 0 : _a.pause();
+    }
+  }
+  let current = null;
+  function getAdapter() {
+    const page2 = getVideoPage(window.location);
+    if (!page2) current = null;
+    else if ((current == null ? void 0 : current.page.id) !== page2.id || current.page.shorts !== page2.shorts) {
+      current = new YouTubeAdapter(page2);
+    }
+    return current;
+  }
+  const youtube = /(^|\.)youtube(?:-nocookie)?\.com$/i.test(location.hostname);
+  const page = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
+  function mount() {
+    if (!document.body || document.getElementById("linkual-root")) return;
+    const host = document.createElement("div");
+    host.id = "linkual-root";
+    host.dataset.linkualRoot = "true";
+    host.style.cssText = "all:initial;display:block;position:fixed;left:0;top:0;width:0;height:0;overflow:visible;z-index:2147483647;pointer-events:none;contain:style";
+    const shadow = host.attachShadow({ mode: "open" });
+    injectLinkualAppStyles(shadow);
+    const container = document.createElement("div");
+    container.id = "linkual-root";
+    shadow.append(container);
+    const root2 = clientExports.createRoot(container);
+    for (const event of ["keydown", "keyup", "keypress", "click", "dblclick", "pointerdown", "mousedown", "wheel"]) {
+      shadow.addEventListener(event, (e) => e.stopPropagation());
+    }
+    const recover = () => {
+      const fullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+      const parent = fullscreen && fullscreen !== document.documentElement && !(fullscreen instanceof HTMLVideoElement) ? fullscreen : document.body;
+      if (parent && host.parentNode !== parent) parent.append(host);
+    };
+    recover();
+    for (const event of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(event, recover, true);
+    if (youtube || isOpenReviewHost() || isArticleTranslationSupportedPage()) {
+      const observer = new MutationObserver(recover);
+      observer.observe(document.documentElement, { childList: true });
+      observer.observe(document.body, { childList: true });
+    }
+    function render3() {
+      recover();
+      if (isArticleTranslationSupportedPage()) injectLinkualPageStyles();
+      root2.render(/* @__PURE__ */ jsxRuntimeExports.jsx(App, { adapter: getAdapter() }));
+    }
+    render3();
+    if (!youtube && !isOpenReviewHost()) return;
+    let frame = 0;
+    function refresh() {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        render3();
+        window.dispatchEvent(new Event("linkual_navigation"));
+      });
+    }
+    for (const event of ["popstate", "hashchange", "pageshow", "yt-navigate-finish", "yt-page-data-updated"]) {
+      window.addEventListener(event, refresh, true);
+    }
+    const navigation2 = page.navigation;
+    if (navigation2) navigation2.addEventListener("currententrychange", refresh);
+    else {
+      for (const method of ["pushState", "replaceState"]) {
+        const original = page.history[method];
+        try {
+          page.history[method] = function(...args) {
+            original.apply(this, args);
+            refresh();
+          };
+        } catch {
+        }
+      }
+    }
+  }
+  if (window.self === window.top && !/(^|\.)(gemini|bard)\.google\.com$/i.test(location.hostname)) {
+    if (youtube) listenForCaptions(page);
+    if (document.body) mount();
+    else document.addEventListener("DOMContentLoaded", mount, { once: true });
   }
 
 })();

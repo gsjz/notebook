@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { localDate as getTodayLocalDateString } from '../utils/weeklyPack';
 import { createPortal } from 'react-dom';
 import UiIcon from './UiIcon';
 
@@ -62,7 +63,7 @@ const MANUAL_SORT_OPTIONS = [
   { value: 'recent', label: '最近' },
   { value: 'oldest', label: '最早' },
 ];
-const QUEUE_SOURCE_NAMES = new Set(['random', 'manual', 'todo', 'preprocess']);
+const QUEUE_SOURCE_NAMES = new Set(['random', 'manual', 'todo', 'preprocess', 'week']);
 const SEARCH_MODE_LOCAL = 'local';
 const SEARCH_MODE_LLM = 'llm';
 const ALL_RECOMMEND_SCOPE = '__all_recommend_scope__';
@@ -143,14 +144,6 @@ const RECOMMENDATION_STRATEGY_PRESETS = [
     },
   },
 ];
-
-const getTodayLocalDateString = () => {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const day = String(today.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
 
 const getStoredReviewCategory = () => {
   const savedReviewCategory = localStorage.getItem(REVIEW_CATEGORY_KEY);
@@ -1190,6 +1183,11 @@ export default function VocabularyReview({
   onVisibleScopeChange = null,
   onQueueSnapshotChange = null,
   onCurrentEntryActionsChange = null,
+  onReviewSaved = null,
+  onDeleteSaved = null,
+  weeklyReview = false,
+  exercise = null,
+  weekStatus = '',
   onQueueSettingsOpenChange = null,
   queueJumpRequest = null,
   prefetchedRefineRequest = null,
@@ -1347,13 +1345,13 @@ export default function VocabularyReview({
     setDesktopExampleNoteCollapsedOverrides((current) => {
       const currentCollapsed = Object.prototype.hasOwnProperty.call(current, key)
         ? Boolean(current[key])
-        : desktopContentDefaultCollapsed;
+        : weeklyReview || desktopContentDefaultCollapsed;
       return {
         ...current,
         [key]: !currentCollapsed,
       };
     });
-  }, [desktopContentDefaultCollapsed]);
+  }, [desktopContentDefaultCollapsed, weeklyReview]);
 
   const handleRelationGraphFullComponentChange = useCallback((enabled) => {
     const nextEnabled = Boolean(enabled);
@@ -1461,6 +1459,10 @@ export default function VocabularyReview({
       return normalizedRequestedSource;
     }
 
+    if (rememberedSource === 'week' && normalizedRequestedSource === 'manual') {
+      queueSourceByEntryIdRef.current.delete(normalizedEntryId);
+      return 'manual';
+    }
     if (rememberedSource) {
       return rememberedSource;
     }
@@ -1919,6 +1921,18 @@ export default function VocabularyReview({
           });
         }
       }
+      return;
+    }
+
+    // A worksheet may span multiple books. Keep the ordinary pool and its filters intact.
+    if (launchQueueSource === 'week') {
+      pendingLaunchRef.current = null;
+      queueMicrotask(() => {
+        void handleSelectEntry(
+          { category: targetCategory, file: `${targetFileKey}.json`, word: targetWord },
+          targetCategory, entries, { queueSource: 'week' },
+        );
+      });
       return;
     }
 
@@ -2588,6 +2602,11 @@ export default function VocabularyReview({
     }
   }, [savingRecommendPreferences]);
 
+  const inWeeklyReview = useRef(weeklyReview);
+  useEffect(() => {
+    inWeeklyReview.current = weeklyReview;
+  }, [weeklyReview]);
+
   const runRecommendationRefresh = useCallback(async (excludeKeys = [], options = {}) => {
     if (!recommendPreferenceHydratedRef.current) return null;
 
@@ -2607,7 +2626,7 @@ export default function VocabularyReview({
         recommendationMarkFilterFromEntryFilter(entryFilter),
         { randomize: true, seed: randomQueueSeed },
       );
-      if (recommendationRefreshRequestRef.current !== requestId) return null;
+      if (inWeeklyReview.current || recommendationRefreshRequestRef.current !== requestId) return null;
       recommendationQueueRequestRef.current += 1;
       setLoadingRecommendationQueue(false);
       const recommended = applyRecommendationResult(res, fallbackPool);
@@ -2620,7 +2639,7 @@ export default function VocabularyReview({
       }
       return null;
     } catch (error) {
-      if (recommendationRefreshRequestRef.current !== requestId) return null;
+      if (inWeeklyReview.current || recommendationRefreshRequestRef.current !== requestId) return null;
       console.error('推荐词条失败', error);
       if (fallbackOnEmpty) {
         handleDrawRandomEntry(fallbackPool, { queueSource: 'random' });
@@ -2706,7 +2725,9 @@ export default function VocabularyReview({
     let shouldAdvance = false;
     let saved = false;
     try {
-      await submitReviewScore(currentEntryCategory, currentEntry.file, score, getTodayLocalDateString());
+      const reviewDate = getTodayLocalDateString();
+      await submitReviewScore(currentEntryCategory, currentEntry.file, score, reviewDate);
+      onReviewSaved?.(currentEntryCategory, currentEntry.file, reviewDate);
       // Also stop the queue dock's auto-advance when the user already moved on.
       if (detailRequestRef.current !== selectionRequestId) return false;
       const res = await getVocabularyDetail(currentEntry.key || currentEntry.file || currentEntry.word, currentEntryCategory);
@@ -2725,7 +2746,7 @@ export default function VocabularyReview({
       }
     }
     return saved;
-  }, [applyDetailResponse, detailCategory, detailData, detailEntry, detailLoading, entries, handleRecommendationNext, resolveCurrentActionQueueSource, resolveEntryCandidate, resolveEntryCategory, selectedCategory, selectedEntry, selectedQueueSource, visibleEntries]);
+  }, [applyDetailResponse, detailCategory, detailData, detailEntry, detailLoading, entries, handleRecommendationNext, onReviewSaved, resolveCurrentActionQueueSource, resolveEntryCandidate, resolveEntryCategory, selectedCategory, selectedEntry, selectedQueueSource, visibleEntries]);
 
   const handleToggleReviewSuppression = useCallback(async () => {
     const currentEntry = detailEntry || selectedEntry || resolveEntryCandidate(detailData?.word, selectedCategory, entries);
@@ -2759,7 +2780,7 @@ export default function VocabularyReview({
   }, [applyDetailResponse, detailCategory, detailData, detailEntry, detailLoading, entries, invalidateRecommendationQueue, resolveCurrentActionQueueSource, resolveEntryCandidate, resolveEntryCategory, selectedCategory, selectedEntry, selectedQueueSource]);
 
   useEffect(() => {
-    if (!mobileSimple || !randomSelectionMode || !recommendPreferenceHydrated) return;
+    if (weeklyReview || !mobileSimple || !randomSelectionMode || !recommendPreferenceHydrated) return;
     if (loadingRecommendation) return;
     if (!selectedCategory) return;
     if (entriesCategory !== selectedCategory) return;
@@ -2807,7 +2828,7 @@ export default function VocabularyReview({
     queueMicrotask(() => {
       handleRecommendationNext(visibleEntries);
     });
-  }, [entriesCategory, entryFilter, handleRecommendationNext, loadingRecommendation, mobileSimple, normalizedWordQuery, randomSelectionMode, recommendPreferenceHydrated, selectedCategory, selectedEntryId, visibleEntries]);
+  }, [entriesCategory, entryFilter, handleRecommendationNext, loadingRecommendation, mobileSimple, normalizedWordQuery, randomSelectionMode, recommendPreferenceHydrated, selectedCategory, selectedEntryId, visibleEntries, weeklyReview]);
 
   useEffect(() => {
     if (!randomSelectionMode) {
@@ -2850,9 +2871,9 @@ export default function VocabularyReview({
 
   useEffect(() => {
     if (!detailData || (mobileSimple && !compactDesktop)) return;
-    setDesktopDefinitionsCollapsed(desktopContentDefaultCollapsed);
+    setDesktopDefinitionsCollapsed(weeklyReview || desktopContentDefaultCollapsed);
     setDesktopExampleNoteCollapsedOverrides({});
-  }, [compactDesktop, desktopContentDefaultCollapsed, detailData, mobileSimple]);
+  }, [compactDesktop, desktopContentDefaultCollapsed, detailData, mobileSimple, weeklyReview]);
 
   const handleToggleMarked = useCallback(async () => {
     const currentEntry = detailEntry || selectedEntry || resolveEntryCandidate(detailData?.word, selectedCategory, entries);
@@ -2922,6 +2943,7 @@ export default function VocabularyReview({
     setSavingMarked(true);
     try {
       await deleteVocabularyDetail(currentEntryCategory, currentEntry.file);
+      onDeleteSaved?.();
       const targetId = currentEntry.id;
       invalidateRecommendationQueue({ loading: true, reseed: false });
       setEntries((prev) => prev.filter((item) => item.id !== targetId));
@@ -2955,7 +2977,7 @@ export default function VocabularyReview({
       entryMutationPendingRef.current = false;
       setSavingMarked(false);
     }
-  }, [detailCategory, detailData?.word, detailEntry, detailLoading, entries, invalidateRecommendationQueue, refreshVocabularyPool, resolveEntryCandidate, resolveEntryCategory, selectedCategory, selectedEntry]);
+  }, [detailCategory, detailData?.word, detailEntry, detailLoading, entries, invalidateRecommendationQueue, onDeleteSaved, refreshVocabularyPool, resolveEntryCandidate, resolveEntryCategory, selectedCategory, selectedEntry]);
 
   const reviews = Array.isArray(detailData?.reviews) ? detailData.reviews : [];
   const definitions = Array.isArray(detailData?.definitions) ? detailData.definitions : [];
@@ -3990,7 +4012,9 @@ export default function VocabularyReview({
     </div>
   ) : null;
 
-  const detailNode = detailData ? (
+  const detailNode = weeklyReview && (!exercise || !detailData || !launchRequest) ? (
+    <div className="vocab-queue-empty" role="status">{detailLoading ? '正在读取词条…' : weekStatus}</div>
+  ) : detailData ? (
     <div className={`vocab-review-shell${detailLoading ? ' is-detail-loading' : ''}`}>
       {detailLoadingOverlayNode}
       <header className="study-entry-header">
@@ -4061,6 +4085,16 @@ export default function VocabularyReview({
         </div>
       ) : null}
 
+      {weeklyReview && exercise?.sentence && !detailLoading && (
+        <section className="week-exercise" aria-label="卷面例句" key={exercise.day + exercise.id}>
+          <span>{exercise.day.slice(5).replace('-', '/')} · 词汇第 {exercise.number} 题</span>
+          <p>{exercise.sentence}</p>
+          <details>
+            <summary>核对语境义与搭配</summary>
+            {exercise.meaning} · {exercise.phrase}
+          </details>
+        </section>
+      )}
       <div className="study-entry-layout">
         <section className="study-definitions">
           <div className="study-section-head">
@@ -4137,7 +4171,7 @@ export default function VocabularyReview({
             const normalizedFocus = normalizeFocusPositions(rawFocus, tokenizeFocusText(example.text).length);
             const renderedText = renderTextWithFocusPositions(example.text, rawFocus)
               || renderTextWithFocusWords(example.text, example.focusWords);
-            const noteCollapsed = desktopExampleNoteCollapsedOverrides[index] ?? desktopContentDefaultCollapsed;
+            const noteCollapsed = desktopExampleNoteCollapsedOverrides[index] ?? (weeklyReview || desktopContentDefaultCollapsed);
 
             return (
               <article key={index} className="study-example">

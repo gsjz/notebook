@@ -3,6 +3,8 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
+from core.storage import board_folder, board_local_url, board_week_start
+
 
 def _calendar_date(value: str) -> str:
     if date.fromisoformat(value).isoformat() != value:
@@ -96,16 +98,29 @@ class TemplatePatchPayload(BaseModel):
     default_block_color: str | None = None
 
 
+BoardFolder = Annotated[str, AfterValidator(board_folder)]
+BoardWeekStart = Annotated[str, AfterValidator(board_week_start)]
+BoardLocalUrl = Annotated[str, AfterValidator(board_local_url)]
+
+
 class BoardPayload(BaseModel):
     title: str = Field(min_length=1, max_length=120)
     description: str = ""
     color: str = "slate"
+    folder: BoardFolder = ""
+    week_start: BoardWeekStart = ""
+    plan_url: BoardLocalUrl = ""
+    print_url: BoardLocalUrl = ""
 
 
 class BoardPatchPayload(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=120)
     description: str | None = None
     color: str | None = None
+    folder: BoardFolder | None = None
+    week_start: BoardWeekStart | None = None
+    plan_url: BoardLocalUrl | None = None
+    print_url: BoardLocalUrl | None = None
 
 
 class LanePayload(BaseModel):

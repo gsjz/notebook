@@ -143,6 +143,9 @@ const readUrlState = () => {
 
   return {
     tab,
+    weeklyReview: tab === 'vocabulary' && params.get('review') === 'week'
+      ? { start: params.get('week') || '', day: params.get('day') || '', resume: params.get('word') || '', category: params.get('cat') || '' }
+      : null,
     dueReview: tab === 'vocabulary' && params.get('review') === 'due'
       ? { returnTo: localReturnPath(params.get('returnTo')) }
       : null,
@@ -153,7 +156,8 @@ const readUrlState = () => {
   };
 };
 
-const buildVocabularyLaunchRequest = ({ category = '', word = '' } = {}) => {
+const buildVocabularyLaunchRequest = ({ category = '', word = '', weeklyReview } = {}) => {
+  if (weeklyReview) return null;
   const normalizedWord = normalizeUrlWord(word);
   if (!normalizedWord) return null;
 
@@ -164,14 +168,18 @@ const buildVocabularyLaunchRequest = ({ category = '', word = '' } = {}) => {
   };
 };
 
-const writeUrlState = ({ tab, minimal, category, word, dueReview }) => {
+const writeUrlState = ({ tab, minimal, category, word, dueReview, weeklyReview }) => {
   if (typeof window === 'undefined') return;
 
   const params = new URLSearchParams();
   const normalizedTab = normalizeTab(tab) || DEFAULT_TAB;
   if (normalizedTab !== DEFAULT_TAB) params.set('tab', normalizedTab);
   if (minimal) params.set('minimal', '1');
-  if (dueReview) {
+  if (weeklyReview) {
+    params.set('review', 'week');
+    if (weeklyReview.start) params.set('week', weeklyReview.start);
+    if (weeklyReview.day) params.set('day', weeklyReview.day);
+  } else if (dueReview) {
     params.set('review', 'due');
     if (dueReview.returnTo) params.set('returnTo', dueReview.returnTo);
   }
@@ -189,13 +197,15 @@ const writeUrlState = ({ tab, minimal, category, word, dueReview }) => {
 };
 
 function DueReviewBar({ returnTo, onOpen }) {
+  const fromPlan = returnTo && new URL(returnTo, window.location.origin);
+  const day = fromPlan && fromPlan.searchParams.get('day');
+  const week = fromPlan && fromPlan.pathname.match(/\/(\d{4}-\d{2}-\d{2})\/?$/)?.[1];
   const [step, setStep] = useState(0);
   const [status, setStatus] = useState('');
   const [pending, setPending] = useState(true);
 
   useEffect(() => {
     const controller = new AbortController();
-    setPending(true);
     fetch(`${BACKEND_URL}/api/review/week`, { cache: 'no-store', signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error();
@@ -222,8 +232,11 @@ function DueReviewBar({ returnTo, onOpen }) {
   return (
     <div className="due-review-bar">
       {returnTo && <a href={returnTo}>返回计划</a>}
+      {week && day && (
+        <a href={`?${new URLSearchParams({ tab: 'vocabulary', review: 'week', week, day })}`}>当天词包</a>
+      )}
       <span role="status">{pending ? '正在读取…' : status}</span>
-      <button type="button" disabled={pending} onClick={() => setStep(value => value + 1)}>
+      <button type="button" disabled={pending} onClick={() => { setPending(true); setStep(value => value + 1); }}>
         下一到期词
       </button>
     </div>
@@ -232,6 +245,7 @@ function DueReviewBar({ returnTo, onOpen }) {
 
 function App() {
   const [initialUrlState] = useState(readUrlState);
+  const [weeklyReview, setWeeklyReview] = useState(initialUrlState.weeklyReview);
   const [dueReview, setDueReview] = useState(initialUrlState.dueReview);
   const [showConfig, setShowConfig] = useState(false);
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
@@ -320,6 +334,7 @@ function App() {
     const handlePopState = () => {
       const nextState = readUrlState();
       setDueReview(nextState.dueReview);
+      setWeeklyReview(nextState.weeklyReview);
       setCurrentTab(nextState.tab);
       setPreferDesktopMinimalMode(nextState.hasMinimal ? nextState.minimal : readDesktopMinimalMode());
       setVocabularyRouteState({
@@ -337,12 +352,13 @@ function App() {
     const shouldWriteVocabularyRoute = currentTab === 'vocabulary';
     writeUrlState({
       tab: currentTab,
+      weeklyReview: shouldWriteVocabularyRoute ? weeklyReview : null,
       dueReview: shouldWriteVocabularyRoute ? dueReview : null,
       minimal: preferDesktopMinimalMode,
       category: shouldWriteVocabularyRoute ? vocabularyRouteState.category : '',
       word: shouldWriteVocabularyRoute ? vocabularyRouteState.word : '',
     });
-  }, [currentTab, preferDesktopMinimalMode, vocabularyRouteState, dueReview]);
+  }, [currentTab, preferDesktopMinimalMode, vocabularyRouteState, dueReview, weeklyReview]);
 
   const handleAddVocabularyCategoryChange = (nextCategory) => {
     const finalCategory = String(nextCategory || '').trim();
@@ -361,6 +377,7 @@ function App() {
     if (!lookupWord) return;
 
     const nextCategory = String(category || '').trim();
+    setWeeklyReview(null);
     setVocabularyLaunchRequest({
       category: nextCategory,
       word: normalizedWord || lookupWord,
@@ -414,7 +431,17 @@ function App() {
     });
   }, []);
 
+  const handleWeeklyReviewChange = useCallback(request => {
+    setDueReview(null);
+    setWeeklyReview(request);
+    if (request) {
+      setVocabularyLaunchRequest(null);
+      setVocabularyRouteState({ category: '', word: '' });
+    }
+  }, []);
+
   const handleBrandReset = useCallback(() => {
+    setWeeklyReview(null);
     setDueReview(null);
     setShowConfig(false);
     setMobileToolsOpen(false);
@@ -622,6 +649,8 @@ function App() {
             aria-hidden={currentTab !== 'vocabulary'}
           >
             <VocabularyWorkspace
+              weeklyReview={weeklyReview}
+              onWeeklyReviewChange={handleWeeklyReviewChange}
               currentSelection={vocabularyRouteState}
               launchRequest={vocabularyLaunchRequest}
               mobileSimple={usesCompactLayout}

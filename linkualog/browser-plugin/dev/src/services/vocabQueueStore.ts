@@ -152,31 +152,24 @@ const parseQueueSnapshot = (rawValue: unknown): QueueSnapshot | null => {
   };
 };
 
-export const readStoredQueueSnapshot = (): QueueSnapshot => {
-  const snapshots: QueueSnapshot[] = [];
+function readStoredQueueSnapshot(): QueueSnapshot {
+  // A stale mirror in another origin must never replace the shared queue.
+  if (typeof GM_getValue !== 'undefined') {
+    const snapshot = parseQueueSnapshot(GM_getValue(QUEUE_STORAGE_KEY));
+    if (snapshot) return snapshot;
+  }
+  let raw;
+  try { raw = localStorage.getItem(QUEUE_STORAGE_KEY); } catch { /* Page storage may be disabled. */ }
+  const legacy = parseQueueSnapshot(raw);
+  if (legacy) return legacy;
+  return { tasks: [], updatedAt: 0 };
+}
 
-  try {
-    if (typeof GM_getValue !== 'undefined') {
-      const snapshot = parseQueueSnapshot(GM_getValue(QUEUE_STORAGE_KEY));
-      if (snapshot) snapshots.push(snapshot);
-    }
-  } catch (e) {}
-
-  try {
-    const snapshot = parseQueueSnapshot(localStorage.getItem(QUEUE_STORAGE_KEY));
-    if (snapshot) snapshots.push(snapshot);
-  } catch (e) {}
-
-  if (snapshots.length === 0) return { tasks: [], updatedAt: 0 };
-
-  return snapshots.reduce((latest, snapshot) => {
-    if (snapshot.updatedAt > latest.updatedAt) return snapshot;
-    if (snapshot.updatedAt === latest.updatedAt && snapshot.tasks.length > latest.tasks.length) return snapshot;
-    return latest;
-  });
+export const readStoredQueue = (): VocabTask[] => {
+  // Keep the panel usable if the stored JSON is damaged. Writes re-read it
+  // strictly so that an unreadable queue is never overwritten with an empty one.
+  try { return readStoredQueueSnapshot().tasks; } catch { return []; }
 };
-
-export const readStoredQueue = (): VocabTask[] => readStoredQueueSnapshot().tasks;
 
 const getNextUpdatedAt = (baseUpdatedAt = 0) => {
   const next = Math.max(Date.now(), lastQueueUpdatedAt + 1, baseUpdatedAt + 1);
@@ -193,22 +186,11 @@ export const writeStoredQueue = (tasks: VocabTask[]) => {
     tasks: tasks.map(sanitizeTask),
   };
   const serialized = JSON.stringify(envelope);
-  let wrote = false;
-
-  try {
-    if (typeof GM_setValue !== 'undefined') {
-      GM_setValue(QUEUE_STORAGE_KEY, serialized);
-      wrote = true;
-    }
-  } catch (e) {}
-
-  try {
+  if (typeof GM_setValue !== 'undefined') {
+    GM_setValue(QUEUE_STORAGE_KEY, serialized);
+    try { localStorage.removeItem(QUEUE_STORAGE_KEY); } catch {}
+  } else {
     localStorage.setItem(QUEUE_STORAGE_KEY, serialized);
-    wrote = true;
-  } catch (e) {}
-
-  if (!wrote) {
-    throw new Error('队列写入失败');
   }
 
   return envelope;
@@ -218,7 +200,7 @@ export const clearStoredQueue = () => {
   const envelope = writeStoredQueue([]);
   emitQueueCount(envelope.tasks);
   window.dispatchEvent(new CustomEvent(QUEUE_CHANGED_EVENT, {
-    detail: { tasks: envelope.tasks, updatedAt: envelope.updatedAt },
+    detail: { updatedAt: envelope.updatedAt },
   }));
 };
 
@@ -231,7 +213,7 @@ export const emitQueueCount = (tasks: VocabTask[]) => {
 export const emitQueueChanged = (tasks: VocabTask[], updatedAt?: number) => {
   emitQueueCount(tasks);
   window.dispatchEvent(new CustomEvent(QUEUE_CHANGED_EVENT, {
-    detail: { tasks, updatedAt },
+    detail: { updatedAt },
   }));
 };
 

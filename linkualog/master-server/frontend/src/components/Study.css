@@ -371,7 +371,8 @@
   .vocab-queue-dock.is-compact > :not(.vocab-queue-current), .vocab-queue-dock.is-compact .is-danger { display: none; }
   .vocab-queue-current { gap: 6px; }
   .vocab-queue-current-title strong { font-size: 15px; }
-  .vocab-queue-dock.is-compact .vocab-queue-current-actions { grid-template-columns: 1fr 1.5fr 38px; }
+  .vocab-queue-dock.is-compact .vocab-queue-current-actions { grid-template-columns: 1fr 1.3fr 1fr 34px; }
+  .vocab-queue-dock.is-compact .vocab-queue-current-action { padding-inline: 3px; }
   .vocab-queue-sheet-toggle { display: inline-flex; align-items: center; width: 34px; margin-right: 4px; }
 }
 @media (max-width: 520px) {
@@ -390,3 +391,66 @@
   .study-entry-header .vocab-review-word-actions .vocab-mode-switch.is-icon-only .vocab-mode-switch-copy { display: none !important; }
   .vocab-queue-tabs .vocab-queue-tab { font-size: 12px !important; }
 }
+
+/* A worksheet takes the place of the ordinary pool filters. */
+.week-pack-open, .week-pack-row, .week-pack-row a, .week-pack-row button,
+.week-pack-progress {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+.vocab-queue-dock .week-pack-open {
+  padding: 5px 9px;
+  border: 1px solid var(--ms-border-strong);
+  background: white;
+  color: var(--ms-text);
+}
+.week-pack { display: grid; gap: 12px; padding-block: 4px; }
+.week-pack-row, .week-pack-progress { justify-content: space-between; }
+.week-pack-row strong { font-size: 14px; font-variant-numeric: tabular-nums; }
+.week-pack-row a, .week-pack-row button {
+  color: var(--ms-text);
+  background: none;
+  padding: 4px;
+  border: 0;
+}
+.week-pack-row a:hover, .week-pack-row button:hover { text-decoration: underline; }
+.week-pack-days { display: flex; gap: 3px; }
+.week-pack-days button {
+  flex: 1;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--ms-text);
+  background: white;
+  border: 1px solid var(--ms-border);
+  padding: 6px 0;
+}
+.week-pack-days button:hover, .week-pack-open:hover { border-color: var(--ms-text); }
+.week-pack-days button[aria-pressed=true], .vocab-queue-dock .week-pack-open[aria-pressed=true] {
+  background: var(--ms-text);
+  border-color: var(--ms-text);
+  color: white;
+}
+.week-pack-progress, .week-pack-number { font-variant-numeric: tabular-nums; color: var(--ms-text-muted); }
+.week-pack-progress progress { accent-color: var(--ms-text); flex: 1; min-width: 0; height: 5px; margin-left: 6px; }
+.week-pack-number { font-size: 12px; width: 1.5em; text-align: right; }
+.is-week .vocab-queue-word { flex: 1; text-align: left; }
+.is-week .vocab-queue-item.is-current-entry { background: #f2f2f2; box-shadow: inset 2px 0 var(--ms-text); }
+.is-week .vocab-queue-item.is-current-entry .vocab-queue-word, .is-week .vocab-queue-status { color: var(--ms-text); }
+@media (max-width: 440px) {
+  .vocab-queue-title > span { display: none; }
+  .week-pack-row a { padding: 2px; }
+}
+
+
+.week-exercise {
+  margin-top: 18px;
+  padding: 0 14px;
+  border-left: 2px solid currentColor;
+  line-height: 1.7;
+}
+.week-exercise > span, .week-exercise summary { font-size: 13px; color: var(--ms-text-muted); }
+.week-exercise p { font-size: 17px; margin: 4px 0; }
+.week-exercise summary { cursor: pointer; }
+.week-exercise details[open] summary { margin-bottom: 4px; }

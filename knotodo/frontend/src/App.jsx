@@ -1,8 +1,11 @@
 import { memo, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Icon from './Icon'
+import useSidebars from './useSidebars'
 import useCardCompletion from './useCardCompletion'
 import Milestones from './Milestones'
 import MonthCalendar from './MonthCalendar'
+import { BoardDirectory, BoardResources, FolderField } from './BoardDirectory'
+import { boardLabel, boardTree, isCurrentWeek } from './utils/boardTree'
 import ReactMarkdown from 'react-markdown'
 import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
@@ -24,7 +27,7 @@ import {
   updateLane,
 } from './api/client'
 import { parseTimeToMinutes } from './utils/schedule'
-import { studyLinks } from './utils/studyLinks'
+import { studyLinks, withoutPlanReturn } from './utils/studyLinks'
 import 'katex/dist/katex.min.css'
 
 const COLOR_OPTIONS = [
@@ -493,7 +496,7 @@ const resolveCardFocus = (card, selectedDay, fallbackDay) => {
   return { day: selectedDay || fallbackDay, minutes: 8 * 60 }
 }
 
-const toCardForm = (card, selectedDay) => {
+const toCardForm = (card, selectedDay, planUrl) => {
   if (!card) {
     return {
       title: '',
@@ -518,7 +521,7 @@ const toCardForm = (card, selectedDay) => {
   const deadlineTiming = resolveDeadlineTiming(card.start_time, endTime)
   return {
     title: String(card.title || ''),
-    description: String(card.description || ''),
+    description: withoutPlanReturn(String(card.description || ''), planUrl),
     labels_text: joinCsv(card.labels),
     members_text: joinCsv(card.members),
     due_date: String(card.due_date || ''),
@@ -674,9 +677,9 @@ const RichText = memo(({ value, className = '' }) => (
 
 const stopPropagation = event => event.stopPropagation()
 
-const CardDescription = memo(({ description, checklist, compact = false }) => {
-  const resources = studyLinks(description, checklist)
-  const notes = resources?.notes ?? description
+const CardDescription = memo(({ description, checklist, planUrl, compact = false }) => {
+  const resources = studyLinks(description, checklist, planUrl)
+  const notes = resources?.notes ?? withoutPlanReturn(description, planUrl)
   return (
     <>
       {resources && (
@@ -724,6 +727,16 @@ function InlineChecklist({ card, onCheck, disabled }) {
   )
 }
 
+function PanelToggle({ panel, label, icon, expanded, disabled, onToggle }) {
+  const action = (expanded ? '收起' : '展开') + label
+  return (
+    <button type="button" className="knt-quiet knt-panel-toggle" aria-label={action} title={action}
+      aria-controls={panel} aria-expanded={expanded} disabled={disabled} onClick={() => onToggle(panel, !expanded)}>
+      <Icon name={icon} size={20} />
+    </button>
+  )
+}
+
 function App() {
   const [nowTime, setNowTime] = useState(() => new Date())
   const today = formatIso(nowTime)
@@ -750,21 +763,20 @@ function App() {
   const [error, setError] = useState('')
   const { toggle: checkCard, waitForChecks, pendingCheck } = useCardCompletion(setBoardView, setError)
   const [notice, setNotice] = useState('')
-  const [newBoardTitle, setNewBoardTitle] = useState('')
+  const directory = useMemo(() => boardTree(boards), [boards])
   const [newLaneTitle, setNewLaneTitle] = useState('')
   const [cardDrafts, setCardDrafts] = useState({})
   const [selectedCardId, setSelectedCardId] = useState('')
   const [selectedLaneId, setSelectedLaneId] = useState('')
   const [cardForm, setCardForm] = useState(() => toCardForm(null, selectedDay))
   const [timelineDraftPreview, setTimelineDraftPreview] = useState(null)
-  const [boardForm, setBoardForm] = useState({ title: '', description: '', color: 'slate' })
+  const [boardForm, setBoardForm] = useState({ title: '', description: '', color: 'slate', folder: '' })
   const [editingLaneId, setEditingLaneId] = useState('')
   const [editingLaneTitle, setEditingLaneTitle] = useState('')
   const [newChecklistText, setNewChecklistText] = useState('')
   const [menu, setMenu] = useState('')
-  const [showSchedule, setShowSchedule] = useState(
-    () => Boolean(boardLink.day && !boardLink.cardId) && window.matchMedia('(max-width: 1099px)').matches,
-  )
+  const { compact, drawer, isOpen, showPanel, closeDrawer } = useSidebars(boardLink.day && !boardLink.cardId)
+  const [newBoardFolder, setNewBoardFolder] = useState(null)
   const toggleMenu = (name) => setMenu(current => current === name ? '' : name)
   const [isCardDetailOpen, setIsCardDetailOpen] = useState(false)
   const [isBoardEditorOpen, setIsBoardEditorOpen] = useState(false)
@@ -943,7 +955,7 @@ function App() {
 
       const targetBoardId = items.some((item) => item.id === preferredBoardId)
         ? preferredBoardId
-        : items[0].id
+        : (items.find(item => isCurrentWeek(item, today)) || items[0]).id
       if (targetBoardId !== activeBoardId) {
         setActiveBoardId(targetBoardId)
       }
@@ -958,14 +970,9 @@ function App() {
       })
       setSelectedDay(viewPayload?.day || preferredDay)
       if (options.cardId && lanes.some(lane => lane.cards?.some(card => card.id === options.cardId))) {
-        setShowSchedule(false)
+        closeDrawer()
         setSelectedCardId(options.cardId)
       }
-      setBoardForm({
-        title: String(viewPayload?.board?.title || ''),
-        description: boardDescription(viewPayload?.board),
-        color: String(viewPayload?.board?.color || 'slate'),
-      })
       setError('')
       return true
     } catch (requestError) {
@@ -1067,7 +1074,7 @@ function App() {
   }, [])
 
   // Use the day at editor opening without resetting unsaved edits on calendar navigation.
-  const resetCardForm = useEffectEvent(card => setCardForm(toCardForm(card, selectedDay)))
+  const resetCardForm = useEffectEvent(card => setCardForm(toCardForm(card, selectedDay, activeBoard?.plan_url)))
   useEffect(() => {
     if (!selectedCard) return
     if (isCardDetailOpen && timelineDraftPreview?.card_id === selectedCard.id) return
@@ -1247,7 +1254,7 @@ function App() {
       if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
       if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return
       if (isInteractiveTextEntryTarget(event.target)) return
-      if (saving) return
+      if (saving || drawer || event.target.closest?.('.knt-boards')) return
 
       const lanes = boardView.lanes || []
 
@@ -1333,29 +1340,34 @@ function App() {
 
     window.addEventListener('keydown', handleGlobalArrowShortcut)
     return () => window.removeEventListener('keydown', handleGlobalArrowShortcut)
-  }, [boardView.lanes, filteredLanes, saving, selectedCard, selectedLaneId])
+  }, [boardView.lanes, filteredLanes, saving, selectedCard, selectedLaneId, drawer])
 
-  const handleSwitchBoard = async (boardId) => {
-    setActiveBoardId(boardId)
+  const handleSwitchBoard = async (board) => {
+    closeDrawer()
+    setMenu('')
     setSelectedCardId('')
     setSelectedLaneId('')
-    await loadBoardData(boardId, selectedDay)
+    setSearchText('')
+    setTimedOnly(false)
+    const day = board.week_start ? (isCurrentWeek(board, today) ? today : board.week_start) : selectedDay
+    if (await loadBoardData(board.id, day)) {
+      if (day !== selectedDay) scrollTimelineToDay(day, timelineRangeStart)
+      const url = new URL(window.location.href)
+      url.searchParams.set('board', board.id)
+      url.searchParams.delete('card')
+      url.searchParams.delete('day')
+      window.history.replaceState(window.history.state, '', url)
+    }
   }
 
-  const handleCreateBoard = async () => {
-    const title = String(newBoardTitle || '').trim()
-    if (!title) return
+  const handleCreateBoard = async (title, folder) => {
     const created = await runMutation(
-      () => createBoard({ title, color: 'slate', description: '' }),
+      () => createBoard({ title, folder, color: 'slate', description: '' }),
       { successMessage: '看板已创建' },
     )
-    setNewBoardTitle('')
-    const createdId = created?.item?.id
-    if (createdId) {
-      setMenu('')
-      setActiveBoardId(createdId)
-      await loadBoardData(createdId, selectedDay)
-    }
+    if (!created?.item) return false
+    await handleSwitchBoard(created.item)
+    return true
   }
 
   const handleSaveBoard = async () => {
@@ -1365,14 +1377,16 @@ function App() {
       setError('看板标题不能为空。')
       return
     }
-    await runMutation(
+    const saved = await runMutation(
       () => updateBoard(activeBoardId, {
         title,
+        folder: boardForm.folder,
         description: boardForm.description || '',
         color: boardForm.color || 'slate',
       }),
       { successMessage: '看板已更新' },
     )
+    if (saved) setIsBoardEditorOpen(false)
   }
 
   const handleDeleteBoard = async () => {
@@ -1485,7 +1499,7 @@ function App() {
     if (linkedCard?.lane_id) {
       setSelectedLaneId(linkedCard.lane_id)
     }
-    setShowSchedule(false)
+    closeDrawer()
     setSelectedCardId(cardId)
     setIsCardDetailOpen(true)
   }
@@ -2037,6 +2051,14 @@ function App() {
   }
 
   const isCardDetailVisible = Boolean(selectedCard && isCardDetailOpen)
+  const directoryDisabled = isCardDetailVisible || isBoardEditorOpen || loading || saving
+  const openNewList = () => {
+    if (activeBoardId) toggleMenu('lane')
+    else {
+      showPanel('directory')
+      setNewBoardFolder('')
+    }
+  }
 
   useEffect(() => {
     const dismiss = (event) => {
@@ -2045,11 +2067,11 @@ function App() {
     const keyboard = (event) => {
       if (event.key === 'Escape') {
         if (menu) setMenu('')
-        else if (showSchedule) setShowSchedule(false)
+        else if (drawer) closeDrawer()
         else if (isBoardEditorOpen) setIsBoardEditorOpen(false)
         else if (isCardDetailVisible) setIsCardDetailOpen(false)
       }
-      if (event.key === '/' && !isInteractiveTextEntryTarget(event.target) && !isBoardEditorOpen && !isCardDetailVisible) {
+      if (!drawer && event.key === '/' && !isInteractiveTextEntryTarget(event.target) && !isBoardEditorOpen && !isCardDetailVisible) {
         event.preventDefault()
         setMenu('')
         document.getElementById('board-search')?.focus()
@@ -2061,14 +2083,16 @@ function App() {
       document.removeEventListener('pointerdown', dismiss)
       document.removeEventListener('keydown', keyboard)
     }
-  }, [menu, showSchedule, isBoardEditorOpen, isCardDetailVisible])
+  }, [menu, drawer, isBoardEditorOpen, isCardDetailVisible])
 
   return (
     <div
       className="knt-app"
       onInputCapture={(event) => keepTextInputRightEdgeVisible(event.target)}
     >
-      <header className="knt-topbar">
+      <header className="knt-topbar" inert={Boolean(drawer)}>
+        <PanelToggle panel="schedule" label="日历和时间轴" icon={compact ? 'calendar' : 'panelLeft'}
+          expanded={isOpen('schedule')} onToggle={showPanel} />
         <h1 className="knt-brand">
           <img src={import.meta.env.BASE_URL + 'knotodo.svg'} alt="" width="34" height="34" />
           Knot Todo
@@ -2083,7 +2107,7 @@ function App() {
           <Milestones items={datedMilestones} onChange={setMilestones} today={today}
             onJump={day => {
               handlePickDay(day)
-              if (window.matchMedia('(max-width: 1099px)').matches) setShowSchedule(true)
+              showPanel('schedule')
             }} />
           <div className="knt-dropdown">
             <button className="knt-quiet" type="button" aria-label="快捷键与日程规则"
@@ -2103,83 +2127,65 @@ function App() {
               </section>
             )}
           </div>
+          <PanelToggle panel="directory" label="看板目录" icon={compact ? 'folder' : 'panelRight'}
+            expanded={isOpen('directory')} onToggle={showPanel} disabled={isCardDetailVisible} />
         </div>
       </header>
 
-      <section className="knt-board-head">
-        <div className="knt-heading">
-          <div className="knt-dropdown knt-switcher">
-            <button className="knt-board-title" type="button" aria-expanded={menu === 'boards'}
-              onClick={() => toggleMenu('boards')} disabled={isCardDetailVisible}>
-              <Icon name="folder" size={24} />
-              <span className="knt-board-prefix">看板</span>
-              <strong>{activeBoard?.title || (loading ? '加载中…' : '新建看板')}</strong>
-              <Icon name="down" />
-            </button>
-            {menu === 'boards' && (
-              <section className="knt-menu knt-boards">
-                <h3>我的看板 <span className="knt-count">{boards.length}</span></h3>
-                <div className="knt-board-list">
-                  {boards.map((board) => (
-                    <button key={board.id} type="button" className={`knt-board-item tone-${board.color || 'slate'}${activeBoardId === board.id ? ' is-active' : ''}`}
-                      onClick={() => { setMenu(''); void handleSwitchBoard(board.id) }}>
-                      <Icon name="boards" /><strong>{board.title}</strong><span>{board.card_count}</span>
-                    </button>
-                  ))}
-                </div>
-                <form className="knt-inline-actions" onSubmit={(event) => { event.preventDefault(); void handleCreateBoard() }}>
-                  <input id="new-board-title" aria-label="新看板名称" value={newBoardTitle}
-                    onChange={(event) => setNewBoardTitle(event.target.value)} placeholder="新看板名称" />
-                  <button className="knt-btn knt-btn--primary" disabled={saving || !newBoardTitle.trim()}>创建</button>
-                </form>
-              </section>
-            )}
-          </div>
-          <button className="knt-quiet knt-board-edit" aria-label="编辑看板" title="编辑看板"
-            disabled={!activeBoardId || isCardDetailVisible} onClick={() => setIsBoardEditorOpen(true)}>
-            <Icon name="edit" />
-          </button>
-          <div className="knt-dropdown knt-new-list">
-            <button className="knt-btn knt-btn--primary" disabled={isCardDetailVisible || loading}
-              onClick={() => toggleMenu(activeBoardId ? 'lane' : 'boards')} aria-expanded={menu === 'lane'}>
-              <Icon name="plus" />{activeBoardId ? '新建列表' : '新建看板'}
-            </button>
-            {menu === 'lane' && (
-              <form className="knt-menu knt-lane--new" onSubmit={(event) => { event.preventDefault(); void handleCreateLane() }}>
-                <h3>新建列表</h3>
-                <div className="knt-inline-actions">
-                  <input value={newLaneTitle} aria-label="列表名称" autoFocus
-                    onChange={(event) => setNewLaneTitle(event.target.value)} placeholder="列表名称" />
-                  <button className="knt-btn knt-btn--primary" disabled={saving || !newLaneTitle.trim()}>创建</button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-        {boardDescription(activeBoard) && <RichText value={boardDescription(activeBoard)} className="knt-board-description knt-richtext" />}
-        <div className="knt-toolbar">
-          <button className="knt-tab" aria-pressed={!timedOnly} onClick={() => setTimedOnly(false)}>
-            <Icon name="boards" />全部卡片 <span className="knt-count">{allCards.length}</span>
-          </button>
-          <button className="knt-tab" aria-pressed={timedOnly} onClick={() => setTimedOnly(true)}>
-            <Icon name="clock" />已排期 <span className="knt-count">{allCards.filter(card => card.event_type !== 'none').length}</span>
-          </button>
-          {checks.total > 0 && (
-            <span className="knt-progress"><Icon name="done" />检查项 {checks.done}/{checks.total}</span>
-          )}
-          <label className="knt-archive">
-            <input type="checkbox" checked={includeArchived} disabled={isCardDetailVisible}
-              onChange={(event) => setIncludeArchived(event.target.checked)} />
-            包含归档 <span className="knt-count">{activeBoard?.archived_card_count || 0}</span>
-          </label>
-          <button className="knt-quiet knt-schedule-toggle" aria-expanded={showSchedule}
-            onClick={() => setShowSchedule(!showSchedule)}>
-            <Icon name="calendar" />{showSchedule ? '收起日程' : '日程'}
-          </button>
-        </div>
-      </section>
-      <section className={`knt-layout${showSchedule ? ' has-schedule' : ''}`}>
-        <main className="knt-main">
+      <section className={`knt-layout${isOpen('schedule') ? ' has-schedule' : ''}${isOpen('directory') ? ' has-directory' : ''}`}>
+        <main className="knt-main" inert={Boolean(drawer)}>
+          <section className="knt-board-head">
+            <div className="knt-heading">
+              <h2 className="knt-board-title" title={activeBoard?.title}>
+                <span className="knt-board-prefix">{activeBoard?.folder?.replaceAll('/', ' / ') || '看板'}</span>
+                <strong>{boardLabel(activeBoard) || (loading ? '加载中…' : '新建看板')}</strong>
+              </h2>
+              <button className="knt-quiet knt-board-edit" aria-label="编辑看板" title="编辑看板"
+                disabled={!activeBoardId || isCardDetailVisible || loading || saving} onClick={() => {
+                  setBoardForm({
+                    title: activeBoard.title, color: activeBoard.color, folder: activeBoard.folder || '',
+                    description: boardDescription(activeBoard),
+                  })
+                  setIsBoardEditorOpen(true)
+                }}>
+                <Icon name="edit" />
+              </button>
+              <BoardResources board={activeBoard} today={today} />
+              <div className="knt-dropdown knt-new-list">
+                <button className="knt-btn knt-btn--primary" disabled={isCardDetailVisible || loading}
+                  onClick={openNewList} aria-expanded={menu === 'lane'}>
+                  <Icon name="plus" />{activeBoardId ? '新建列表' : '新建看板'}
+                </button>
+                {menu === 'lane' && (
+                  <form className="knt-menu knt-lane--new" onSubmit={(event) => { event.preventDefault(); void handleCreateLane() }}>
+                    <h3>新建列表</h3>
+                    <div className="knt-inline-actions">
+                      <input value={newLaneTitle} aria-label="列表名称" autoFocus
+                        onChange={(event) => setNewLaneTitle(event.target.value)} placeholder="列表名称" />
+                      <button className="knt-btn knt-btn--primary" disabled={saving || !newLaneTitle.trim()}>创建</button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </div>
+            {boardDescription(activeBoard) && <RichText value={boardDescription(activeBoard)} className="knt-board-description knt-richtext" />}
+            <div className="knt-toolbar">
+              <button className="knt-tab" aria-pressed={!timedOnly} onClick={() => setTimedOnly(false)}>
+                <Icon name="boards" />全部卡片 <span className="knt-count">{allCards.length}</span>
+              </button>
+              <button className="knt-tab" aria-pressed={timedOnly} onClick={() => setTimedOnly(true)}>
+                <Icon name="clock" />已排期 <span className="knt-count">{allCards.filter(card => card.event_type !== 'none').length}</span>
+              </button>
+              {checks.total > 0 && (
+                <span className="knt-progress"><Icon name="done" />检查项 {checks.done}/{checks.total}</span>
+              )}
+              <label className="knt-archive">
+                <input type="checkbox" checked={includeArchived} disabled={isCardDetailVisible}
+                  onChange={(event) => setIncludeArchived(event.target.checked)} />
+                包含归档 <span className="knt-count">{activeBoard?.archived_card_count || 0}</span>
+              </label>
+            </div>
+          </section>
           <section className="knt-lane-strip" ref={laneStripRef} inert={isCardDetailVisible}>
             {filteredLanes.map((lane) => {
               const sourceLane = (boardView.lanes || []).find((item) => item.id === lane.id)
@@ -2264,7 +2270,7 @@ function App() {
                             {card.labels.map((label) => <span key={label} className="knt-chip">{label}</span>)}
                           </div>
                         )}
-                        {card.description && <CardDescription description={card.description} checklist={card.checklist} compact />}
+                        {card.description && <CardDescription planUrl={activeBoard?.plan_url} description={card.description} checklist={card.checklist} compact />}
                         {card.checklist_total > 0 && (
                           <InlineChecklist card={card} onCheck={checkCard} disabled={loading || saving || card.archived} />
                         )}
@@ -2298,7 +2304,7 @@ function App() {
               <div className="knt-board-empty">
                 <Icon name="boards" size={36} />
                 {loading ? '正在加载看板…' : (
-                  <button className="knt-btn" onClick={() => toggleMenu(activeBoardId ? 'lane' : 'boards')}>
+                  <button className="knt-btn" onClick={openNewList}>
                     <Icon name="plus" />{activeBoardId ? '新建第一个列表' : '创建第一个看板'}
                   </button>
                 )}
@@ -2352,7 +2358,7 @@ function App() {
                   <div className="knt-form-row">
                     <label>预览</label>
                     <div className="knt-markdown-preview">
-                      <CardDescription description={cardForm.description || '_无描述_'} checklist={cardForm.checklist} />
+                      <CardDescription planUrl={activeBoard?.plan_url} description={cardForm.description || '_无描述_'} checklist={cardForm.checklist} />
                     </div>
                   </div>
                   <div className="knt-form-grid">
@@ -2607,14 +2613,14 @@ function App() {
           ) : null}
         </main>
 
-        {showSchedule && <button className="knt-backdrop" aria-label="关闭日程" onClick={() => setShowSchedule(false)} />}
-        <aside className="knt-sidebar">
+        {drawer && <button className="knt-backdrop" tabIndex={-1} aria-label="关闭侧栏" onClick={closeDrawer} />}
+        <aside className="knt-sidebar" id="schedule" aria-label="日历和时间轴" tabIndex={-1} inert={!isOpen('schedule')}>
           <MonthCalendar
             month={calendarMonth} getMonthCells={getMonthCells} today={today} selectedDay={selectedDay}
             milestones={datedMilestones}
             recurringId={selectedCard?.event_type === 'recurring' ? selectedCard.id : null}
             onShift={offset => setCalendarMonth(current => shiftMonthKey(current, offset))}
-            onToday={handleJumpNow} onPick={handlePickDay} onCloseSchedule={() => setShowSchedule(false)}
+            onToday={handleJumpNow} onPick={handlePickDay} onCloseSchedule={closeDrawer}
           />
 
           <section className={`knt-panel knt-panel--timeline${isCardDetailVisible ? ' is-card-detail-open' : ''}`}>
@@ -2909,6 +2915,9 @@ function App() {
             </div>
           </section>
         </aside>
+        <BoardDirectory tree={directory} active={activeBoard} today={today} visible={isOpen('directory')}
+          folder={newBoardFolder} setFolder={setNewBoardFolder} onClose={closeDrawer}
+          onPick={handleSwitchBoard} onCreate={handleCreateBoard} disabled={directoryDisabled} />
       </section>
 
       {(error || notice) ? (
@@ -2950,6 +2959,8 @@ function App() {
                   </select>
                 </div>
               </div>
+              <FolderField tree={directory} value={boardForm.folder}
+                onChange={folder => setBoardForm(current => ({ ...current, folder }))} />
               <div className="knt-form-row">
                 <label htmlFor="board-description">描述</label>
                 <textarea

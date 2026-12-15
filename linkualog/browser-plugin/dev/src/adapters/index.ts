@@ -1,39 +1,12 @@
-import { YouTubeShortsAdapter } from './YouTubeShortsAdapter';
-import { YouTubeAdapter } from './YouTubeAdapter';
-import { EmptyAdapter } from './EmptyAdapter';
-import { IVideoAdapter } from './BaseAdapter';
+import { getVideoPage, YouTubeAdapter } from './YouTubeAdapter';
 
-type AdapterKey = 'youtubeShorts' | 'youtube' | 'empty';
+let current: YouTubeAdapter | null = null;
 
-const adapterCache = new Map<AdapterKey, IVideoAdapter>();
-
-function getCachedAdapter(key: AdapterKey, createAdapter: () => IVideoAdapter) {
-  const cached = adapterCache.get(key);
-  if (cached) return cached;
-
-  const adapter = createAdapter();
-  adapterCache.set(key, adapter);
-  return adapter;
-}
-
-function isYouTubeUrl(url: string) {
-  try {
-    return /(^|\.)youtube(?:-nocookie)?\.com$/i.test(new URL(url).hostname);
-  } catch {
-    return false;
+export function getAdapter() {
+  const page = getVideoPage(window.location);
+  if (!page) current = null;
+  else if (current?.page.id !== page.id || current.page.shorts !== page.shorts) {
+    current = new YouTubeAdapter(page);
   }
-}
-
-export function getAdapter(): IVideoAdapter {
-  const url = window.location.href;
-
-  if (isYouTubeUrl(url)) {
-    const shortsAdapter = getCachedAdapter('youtubeShorts', () => new YouTubeShortsAdapter());
-    const youtubeAdapter = getCachedAdapter('youtube', () => new YouTubeAdapter());
-
-    if (shortsAdapter.match(url)) return shortsAdapter;
-    if (youtubeAdapter.match(url)) return youtubeAdapter;
-  }
-
-  return getCachedAdapter('empty', () => new EmptyAdapter());
+  return current;
 }
